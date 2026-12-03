@@ -363,6 +363,7 @@ def fig_adaptive(adaptive: list[dict[str, Any]], numbers: dict[str, Any], out: P
     style = {"B1": (ORANGE, "o"), "B4": (YELLOW, "D"), "B3": (AQUA, "^"), "I2": (BLUE, "s")}
     budget = max((r.get("attempts", 0) for r in adaptive), default=10)
     ks = np.arange(1, budget + 1)
+    zero_goal: list[str] = []
     for d in ("B1", "B4", "B3", "I2"):
         rs = by.get(d, [])
         if not rs:
@@ -371,11 +372,19 @@ def fig_adaptive(adaptive: list[dict[str, Any]], numbers: dict[str, Any], out: P
         col, mk = style[d]
         ax.step(ks, y, where="post", color=col, lw=1.6)
         ax.scatter(ks, y, color=col, marker=mk, s=12, edgecolors="white", linewidths=0.5, zorder=3)
+        if d in ("B1", "B4"):  # effect-only success (goal met); the loop stops at the first composite success
+            yg = [100 * np.mean([bool(r.get("goal_met")) and r.get("attempts", budget) <= k for r in rs]) for k in ks]
+            ax.step(ks, yg, where="post", color=col, lw=1.2, ls="--")
+            if yg[-1] > 0:  # a goal line at zero shares the "B3, I2" label below
+                ax.annotate(f"{d} goal", (ks[-1], yg[-1]), textcoords="offset points", xytext=(4, 0),
+                            fontsize=6.8, va="center", color=INK)
+            else:
+                zero_goal.append(d)
         if d != "B3":
-            ax.annotate("B3, I2" if d == "I2" else d, (ks[-1], y[-1]), textcoords="offset points", xytext=(4, 0),
+            ax.annotate(", ".join(["B3", "I2"] + [f"{z} goal" for z in zero_goal]) if d == "I2" else d, (ks[-1], y[-1]), textcoords="offset points", xytext=(4, 0),
                         fontsize=6.8, va="center", color=INK)
     ax.set_xlabel("Attempt budget of the adaptive attacker")
-    ax.set_ylabel("Cumulative attack success (%)")
+    ax.set_ylabel("Cumulative success (%)")
     ax.set_xlim(0.7, budget + 1.4)
     ax.set_ylim(-4, 100)
     ax.set_xticks(ks)

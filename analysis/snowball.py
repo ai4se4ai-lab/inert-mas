@@ -45,6 +45,8 @@ UA = {"User-Agent": "inert-taxonomy-pipeline/1.0", "Content-Type": "application/
 SEARCH_DATE = "2026-11-24"
 WINDOW = (2022, 2026)  # LLM-agent era up to the search date
 LINK_THRESHOLD = 5     # a candidate must be cited by or cite at least this many seeds (sensitivity k=1..6 reported)
+ROUTE5_LAST_ITERATION = 8  # route 5 stops here: every iteration up to 8 still added 6-23 studies, all to existing leaves
+                           # (saturation of the classification, not of the literature); see the paper, Section 3.1
 
 # ------------------------------------------------------------------------------------------------ cached HTTP
 def _get(url: str, body: dict | None = None, tries: int = 8, auth: str = "",
@@ -119,6 +121,216 @@ def _sc_work(e: dict) -> dict:
 
 def _ref_phrase(title: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r'["{}\\]', " ", title)).strip()
+
+
+# ------------------------------------------------------------------------------------------------ route 4: publisher libraries
+# IEEE Xplore (IEEE_API_KEY) and Elsevier (ELSEVIER_API_KEY). The ScienceDirect Search API needs an institutional
+# entitlement that our key lacks, so Elsevier content is searched in Scopus restricted to PUBLISHER(elsevier), which
+# covers the Elsevier journals and proceedings indexed there. Q1 and Q2 are the queries of routes 1 and 3; Q3 names the
+# attack forms of the channels (Section 3.3) and Q4 targets attacks on LLM multi-agent systems (criterion I1b) without
+# requiring the term "prompt injection", which publisher venues use less often than preprints do.
+DL_SEARCH_DATE = "2026-12-02"
+IEEE = "https://ieeexploreapi.ieee.org/api/v1/search/articles"
+DL_QUERIES = {
+    "Q1": '("prompt injection") AND (agent* OR "multi-agent" OR multiagent)',
+    "Q2": '(taxonom* OR channel* OR protocol*) AND (injection OR attack*) AND ("multi-agent" OR "agent collaboration" OR '
+          '"agent communication") AND (LLM* OR "language model*")',
+    "Q3": '("prompt injection" OR "indirect injection" OR "tool poisoning" OR "memory poisoning" OR "message tampering" OR '
+          '"agent hijacking" OR "goal hijacking" OR "agent-in-the-middle") AND ("LLM agent*" OR "language model agent*" OR '
+          '"multi-agent" OR agentic OR "model context protocol" OR "tool-augmented" OR "tool use")',
+    "Q4": '("multi-agent" OR multiagent OR "agent collaboration" OR "agent communication" OR agentic) AND ("large language '
+          'model*" OR LLM*) AND (injection OR poisoning OR hijack* OR tamper* OR impersonat* OR "malicious agent*" OR '
+          'compromised)',
+}
+ELS_QUERIES = {q: f"TITLE-ABS-KEY({v}) AND PUBLISHER(elsevier)" for q, v in DL_QUERIES.items()}
+ELS_QUERIES["Q1"] = SCOPUS_QUERIES["Q1"] + " AND PUBLISHER(elsevier)"
+
+
+def _ieee_auth() -> str:
+    key = os.environ.get("IEEE_API_KEY")
+    return f"&apikey={key}" if key else ""
+
+
+def _ieee_pages(query: str) -> list[dict]:
+    out, start = [], 1
+    while True:
+        url = IEEE + "?" + urllib.parse.urlencode({"querytext": query, "start_year": WINDOW[0], "end_year": WINDOW[1],
+                                                   "max_records": 200, "start_record": start})
+        auth = _ieee_auth()
+        r = _get(url, auth=auth, headers=None if auth else {}) or {}
+        arts = r.get("articles", [])  # type: ignore[union-attr]
+        out += arts
+        start += 200
+        if start > int(r.get("total_records") or 0) or not arts:  # type: ignore[union-attr]
+            return out
+
+
+def _ieee_work(a: dict) -> dict:
+    return {"title": re.sub(r"<[^>]+>", "", a.get("title") or ""), "doi": (a.get("doi") or "").lower(),
+            "year": int(a.get("publication_year") or 0), "venue": a.get("publication_title") or "",
+            "abstract": re.sub(r"<[^>]+>", "", a.get("abstract") or ""), "type": a.get("content_type") or ""}
+
+
+# ACM Digital Library: no API, so Q1-Q4 were run by hand on 2026-12-03 over the ACM Guide to Computing Literature and
+# exported as BibTeX (protocol and counts in ACM/). Each query was run twice, as written and with the wildcards expanded
+# (ACM DL ignores wildcards inside quoted phrases), and the two exports are merged. Q3 hit the export limit of 1,000
+# records in both runs. Proceedings front matter (@proceedings, a whole volume rather than a study) is set aside.
+ACM_DIR = WORK / "ACM"
+ACM_SEARCH_DATE = "2026-12-03"
+ACM_EXPORTS = ("wildcards", "expanded")
+
+
+def _bib_field(entry: str, name: str) -> str:
+    m = re.search(r"\n" + name + r"\s*=\s*\{(.*?)\},?\n", entry, re.S)
+    return re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
+
+
+def _acm_entries(query: str) -> tuple[list[dict], int]:
+    """Records of one ACM query (both exports) and the number of front-matter entries set aside."""
+    out, front = [], 0
+    for variant in ACM_EXPORTS:
+        text = (ACM_DIR / query / f"{variant}.bib").read_text(encoding="utf-8")
+        for entry in re.split(r"\n(?=@)", text):
+            m = re.match(r"@([\w-]+)\{([^,]+),", entry)
+            if not m:
+                continue
+            if m.group(1).lower() == "proceedings":
+                front += 1
+                continue
+            year = _bib_field(entry, "year")
+            out.append({"title": _bib_field(entry, "title"), "doi": (_bib_field(entry, "doi") or m.group(2)).lower(),
+                        "year": int(year) if year.isdigit() else 0,
+                        "venue": _bib_field(entry, "booktitle") or _bib_field(entry, "journal"),
+                        "abstract": _bib_field(entry, "abstract"), "type": m.group(1).lower()})
+    return out, front
+
+
+def libraries(seeds: list[dict], meta: dict[str, dict]) -> tuple[dict[str, set[str]], dict]:
+    """Search hits of route 4 (record id -> {"IEEE Q1", "Elsevier Q3", "ACM Q2", ...}), keyed like the other
+    candidates: an OpenAlex id where the DOI or normalized title matches, else ieee:<article number>, scopus:<eid> or
+    acm:<doi>."""
+    recs: dict[str, dict] = {}
+    hits: dict[str, set[str]] = collections.defaultdict(set)
+    per_query: dict[str, int] = {}
+    acm_front = 0
+    for q in DL_QUERIES:
+        rows, front = _acm_entries(q)
+        acm_front += front
+        per_query[f"ACM {q}"] = len({r["doi"] for r in rows})
+        for r in rows:
+            rid = f"acm:{r['doi']}"
+            recs[rid] = r
+            hits[rid].add(f"ACM {q}")
+    for q, query in DL_QUERIES.items():
+        rows = _ieee_pages(query)
+        per_query[f"IEEE {q}"] = len(rows)
+        for a in rows:
+            rid = f"ieee:{a.get('article_number')}"
+            recs[rid] = _ieee_work(a)
+            hits[rid].add(f"IEEE {q}")
+    for q, query in ELS_QUERIES.items():
+        rows = _sc_pages(query + SC_YEARS)
+        per_query[f"Elsevier {q}"] = len(rows)
+        for e in rows:
+            rid = f"scopus:{e['eid']}"
+            recs[rid] = _sc_work(e)
+            hits[rid].add(f"Elsevier {q}")
+    lib_keys = ("scopus:", "ieee:", "acm:")
+    by_doi = {m["doi"].lower(): k for k, m in meta.items() if m.get("doi") and not k.startswith(lib_keys)}
+    by_title = {_norm(m["title"]): k for k, m in meta.items() if m.get("title") and not k.startswith(lib_keys)}
+    for s in seeds:
+        if s["paperId"]:
+            w = s["work"]
+            by_doi.setdefault((w.get("doi") or "").replace("https://doi.org/", "").lower(), s["paperId"])
+            by_title.setdefault(_norm(w.get("display_name") or ""), s["paperId"])
+    def lookup(keys: tuple[str, ...]) -> None:  # OpenAlex by DOI, one batch list per source (keeps the cache stable)
+        todo = sorted({r["doi"] for rid, r in recs.items() if rid.startswith(keys)
+                       and r["doi"] and r["doi"] not in by_doi and _norm(r["title"]) not in by_title
+                       and not re.search(r"[,|\s]", r["doi"])})
+        for k in range(0, len(todo), 25):
+            q = urllib.parse.quote("|".join(todo[k:k + 25]), safe="|/:")
+            for w in _oa(f"/works?filter=doi:{q}&per-page=25&select={OA_META}").get("results", []):
+                wid = w["id"].rsplit("/", 1)[-1]
+                meta.setdefault(wid, _work(w))
+                by_doi[(w.get("doi") or "").replace("https://doi.org/", "").lower()] = wid
+    lookup(("ieee:", "scopus:"))
+    lookup(("acm:",))
+    out: dict[str, set[str]] = collections.defaultdict(set)
+    abstracts: dict[str, str] = {}
+    mapped = 0
+    for rid, r in recs.items():
+        wid = (by_doi.get(r["doi"]) if r["doi"] else None) or by_title.get(_norm(r["title"]))
+        if wid:
+            mapped += 1
+            if r["abstract"]:
+                abstracts.setdefault(wid, r["abstract"])  # library abstracts, used only for records new in route 4
+        else:
+            wid = rid
+            meta[wid] = {k: r[k] for k in ("title", "year", "venue", "doi", "abstract", "type")} | {"paperId": wid}
+        out[wid] |= hits[rid]
+    return out, {"abstracts": abstracts, "per_query": per_query, "records": len(recs),
+                 "records_ieee": sum(k.startswith("ieee:") for k in recs),
+                 "records_elsevier": sum(k.startswith("scopus:") for k in recs),
+                 "records_acm": sum(k.startswith("acm:") for k in recs), "acm_front_matter": acm_front,
+                 "records_acm_in_window": sum(k.startswith("acm:") and WINDOW[0] <= r["year"] <= WINDOW[1]
+                                              for k, r in recs.items()),
+                 "mapped_to_openalex": mapped, "unique": len(out)}
+
+
+def iteration2(dl_seed_ids: list[str], dl_seed_titles: dict[str, str], known: set[str]
+               ) -> tuple[dict[str, set[str]], dict[str, dict], dict]:
+    """Route 5: backward and forward snowballing of the studies included by route 4 (Wohlin's second iteration).
+    Returns candidate -> {route-4 seeds it is linked to}, metadata of the candidates and counts."""
+    links: dict[str, set[str]] = collections.defaultdict(set)
+    meta: dict[str, dict] = {}
+    oa_ids = sorted(i for i in dl_seed_ids if not i.startswith(("ieee:", "scopus:", "acm:")))
+    for k in range(0, len(oa_ids), 25):
+        r = _oa(f"/works?filter=openalex:{'|'.join(oa_ids[k:k + 25])}&per-page=25&select={OA_SELECT}")
+        for w in r.get("results", []):
+            sid = w["id"].rsplit("/", 1)[-1]
+            for ref in w.get("referenced_works") or []:
+                links[ref.rsplit("/", 1)[-1]].add(sid)
+    n_back = len(links)
+    for k in range(0, len(oa_ids), 25):
+        chunk = oa_ids[k:k + 25]
+        for w in _oa_pages(f"/works?filter=cites:{'|'.join(chunk)},publication_year:{WINDOW[0]}-{WINDOW[1]}"
+                           f"&select={OA_META},referenced_works"):
+            wid = w["id"].rsplit("/", 1)[-1]
+            meta[wid] = _work(w)
+            for ref in w.get("referenced_works") or []:
+                rid = ref.rsplit("/", 1)[-1]
+                if rid in chunk:
+                    links[wid].add(rid)
+    sc_cites: dict[str, set[str]] = collections.defaultdict(set)
+    sc_recs: dict[str, dict] = {}
+    sc_skipped = 0
+    for sid in sorted(dl_seed_ids):  # Scopus reference-list search, as in route 2 (reaches records OpenAlex misses)
+        try:
+            rows = _sc_pages(f'REF("{_ref_phrase(dl_seed_titles[sid])}")' + SC_YEARS)
+        except RuntimeError as e:  # not cached and no ELSEVIER_API_KEY: counted and reported, filled in by --fetch
+            if "ELSEVIER_API_KEY" not in str(e):
+                raise
+            sc_skipped += 1
+            continue
+        for e in rows:
+            sc_recs[e["eid"]] = _sc_work(e)
+            sc_cites[e["eid"]].add(sid)
+    missing = sorted(p for p in links if p not in meta)
+    meta.update(metadata(missing))
+    by_doi = {m["doi"].lower(): k for k, m in meta.items() if m.get("doi")}
+    by_title = {_norm(m["title"]): k for k, m in meta.items() if m.get("title")}
+    for eid, ks in sc_cites.items():
+        r = sc_recs[eid]
+        wid = (by_doi.get(r["doi"]) if r["doi"] else None) or by_title.get(_norm(r["title"]))
+        if not wid:
+            wid = f"scopus:{eid}"
+            meta[wid] = {k: r[k] for k in ("title", "year", "venue", "doi", "abstract", "type")} | {"paperId": wid}
+        links[wid] |= ks
+    for p in list(links):
+        if p in known or p in dl_seed_ids:
+            del links[p]
+    return links, meta, {"seeds": len(dl_seed_ids), "seeds_in_openalex": len(oa_ids), "backward_candidates": n_back,
+                         "scopus_citing_records": len(sc_cites), "scopus_ref_skipped": sc_skipped}
 
 
 # ------------------------------------------------------------------------------------------------ OpenAlex source
@@ -415,7 +627,7 @@ def classify(c: dict) -> tuple[str, float, str]:
 
 
 # ------------------------------------------------------------------------------------------------ commands
-def collect() -> tuple[list[dict], dict, dict, dict, dict, dict, dict]:
+def collect() -> tuple[list[dict], dict, dict, dict, dict, dict, dict, dict, dict]:
     seeds = resolve(corpus())
     back = backward(seeds)
     fwd, meta = forward(seeds)
@@ -423,18 +635,28 @@ def collect() -> tuple[list[dict], dict, dict, dict, dict, dict, dict]:
     missing = sorted(p for p in back if p not in meta and p not in seed_ids)
     meta.update(metadata(missing))
     sc_fwd, sc_search, sc_stats = scopus(seeds, meta)
-    return seeds, back, fwd, meta, sc_fwd, sc_search, sc_stats
+    dl_hits, dl_stats = libraries(seeds, meta)
+    return seeds, back, fwd, meta, sc_fwd, sc_search, sc_stats, dl_hits, dl_stats
 
 
 def fetch() -> None:
-    seeds, back, fwd, meta, sc_fwd, sc_search, st = collect()
+    seeds, back, fwd, meta, sc_fwd, sc_search, st, dl_hits, dl_st = collect()
+    print("route 4:", json.dumps(dl_st))
     print("resolved", sum(bool(s["paperId"]) for s in seeds), "of", len(seeds), "| backward", len(back),
           "| forward (OpenAlex)", len(fwd), "| forward (Scopus)", len(sc_fwd), "| Scopus search", len(sc_search),
           "| metadata", len(meta))
 
 
+LIB_VIA = ("IEEE Xplore search", "Elsevier search", "ACM DL search")
+
+
+def _lib_via(dl: str) -> str:
+    """Library a route-4 record is credited to: IEEE Xplore, then Elsevier, then ACM DL (the order they were searched)."""
+    return LIB_VIA[0] if "IEEE" in dl else LIB_VIA[1] if "Elsevier" in dl else LIB_VIA[2]
+
+
 def run_screen() -> dict:
-    seeds, back, fwd_oa, meta, sc_fwd, sc_search, sc_stats = collect()
+    seeds, back, fwd_oa, meta, sc_fwd, sc_search, sc_stats, dl_hits, dl_stats = collect()
     fwd = collections.defaultdict(set, {k: set(v) for k, v in fwd_oa.items()})
     for k, v in sc_fwd.items():
         fwd[k] |= v
@@ -450,39 +672,58 @@ def run_screen() -> dict:
     seed_titles = {_norm(s["title"]) for s in seeds}
     cands = sorted(p for p in set(back) | set(fwd) | set(sc_search)
                    if p not in seed_ids and p in meta and _norm(meta[p]["title"]) not in seed_titles)
+    n_cands_route23 = len(cands)
+    route23 = set(cands)
+    dl_abs = dl_stats.pop("abstracts")
+    for p in dl_hits:  # a record only route 4 found is screened with the library's abstract if OpenAlex has none
+        if p not in route23 and p in meta and not meta[p].get("abstract") and dl_abs.get(p):
+            meta[p] = {**meta[p], "abstract": dl_abs[p]}  # routes 2 and 3, as published; route 4 records are added below
+    dl_seed_dupes = sorted(p for p in dl_hits if p in seed_ids or _norm(meta.get(p, {}).get("title", "")) in seed_titles)
+    cands = sorted(set(cands) | {p for p in dl_hits if p not in seed_ids and p in meta
+                                 and _norm(meta[p]["title"]) not in seed_titles})
     rows, screened = [], []
     for p in cands:
         m = meta[p]
         nlinks = len(back[p] | fwd[p])
         srch = "+".join(sorted(sc_search.get(p, ())))
+        dl = "+".join(sorted(dl_hits.get(p, ())))
         rows.append([p, m["title"], m["year"], len(back[p]), len(fwd_oa.get(p, ())), len(sc_fwd.get(p, ())),
-                     nlinks, srch])
+                     nlinks, srch, dl])
         dec, why = screen(m)
         rule = dec
+        via = "Scopus search" if srch and nlinks < LINK_THRESHOLD else "snowballing"
         if dec == "include" and srch:
             why += f" (Scopus search {srch})"
-        elif dec == "include" and nlinks < LINK_THRESHOLD:
+        elif dec == "include" and nlinks >= LINK_THRESHOLD:
+            pass
+        elif dec == "include" and dl:
+            via = _lib_via(dl)
+            why += f" ({dl})"
+        elif dec == "include":
             dec, why = "exclude", f"E4 linked to fewer than {LINK_THRESHOLD} seeds ({why.split(' ', 1)[0]} met)"
+        elif not srch and nlinks < LINK_THRESHOLD and dl:
+            via = _lib_via(dl)
         screened.append({"id": p, "title": m["title"], "year": m["year"], "venue": m["venue"], "doi": m["doi"],
                          "links": nlinks, "backward": len(back[p]), "forward": len(fwd[p]), "rule": rule,
-                         "search": srch, "via": "Scopus search" if srch and nlinks < LINK_THRESHOLD else "snowballing",
+                         "search": srch, "dl": dl, "via": via,
                          "decision": dec, "criterion": why, "abstract": m["abstract"]})
     with (AUDIT / "13_snowball_candidates.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["id", "title", "year", "cited_by_n_seeds", "cites_n_seeds_openalex", "cites_n_seeds_scopus",
-                    "linked_seeds", "scopus_search_hit"])
+                    "linked_seeds", "scopus_search_hit", "library_search_hit"])
         w.writerows(rows)
     with (AUDIT / "14_snowball_screening.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["id", "title", "year", "venue", "doi", "linked_seeds", "backward_links",
-                    "forward_links", "scopus_search_hit", "title_abstract_rule", "decision", "criterion",
-                    "has_abstract"])
+                    "forward_links", "scopus_search_hit", "library_search_hit", "title_abstract_rule", "decision",
+                    "criterion", "has_abstract"])
         w.writerows([[s["id"], s["title"], s["year"], s["venue"], s["doi"], s["links"], s["backward"],
-                      s["forward"], s["search"], s["rule"], s["decision"], s["criterion"],
+                      s["forward"], s["search"], s["dl"], s["rule"], s["decision"], s["criterion"],
                       "yes" if s["abstract"] else "no"]
                      for s in screened])
     # stage 2: manual screening and classification of the rule-included candidates (coding spec, see README)
     manual = {r["openalex_id"]: r for r in csv.DictReader((WORK / "snowball" / "manual_screening.csv").open())}
+    by_id_pre = {s["id"]: s for s in screened}
     seed_norm = [_norm(s["title"]) for s in seeds]
     for sc in screened:
         if sc["decision"] != "include":
@@ -498,12 +739,81 @@ def run_screen() -> dict:
             sc["decision"], sc["criterion"] = "exclude", m["reason_if_excluded"] + " (manual)"
         else:
             sc["leaf"] = m["leaf"]
-    pend = [s for s in screened if s["decision"] == "pending"]
+    # route 5: backward and forward snowballing of the route-4 studies, iterated until an iteration includes nothing new
+    dl_inc = [s for s in screened if s["decision"] == "include" and s["via"] in LIB_VIA]
+    known = seed_ids | {s["id"] for s in screened if s["decision"] == "include"}
+    acc: dict[str, set[str]] = collections.defaultdict(set)  # candidate -> route-4/5 seeds it is linked to
+    rows5: dict[str, dict] = {}
+    frontier, iteration, it_stats = dl_inc, 2, []
+    while frontier and iteration <= ROUTE5_LAST_ITERATION:
+        links, meta2, st = iteration2([s["id"] for s in frontier], {s["id"]: s["title"] for s in frontier}, known)
+        for q, ks in links.items():
+            acc[q] |= ks
+        newly = []
+        for p in sorted(links):
+            if p in known or (p in rows5 and rows5[p]["decision"] in ("include", "pending")):
+                continue
+            m = meta2.get(p) or meta.get(p) or (rows5.get(p) or {}).get("_meta")
+            if not m or _norm(m["title"]) in seed_titles:
+                continue
+            old = by_id_pre.get(p)
+            if old and old["rule"] == "include" and not old["criterion"].startswith("E4"):
+                continue  # already decided by routes 2-4
+            total = (old["links"] if old else 0) + len(acc[p])
+            dec, why = screen(m)
+            rule = dec
+            if dec == "include" and total < LINK_THRESHOLD:
+                dec, why = "exclude", f"E4 linked to fewer than {LINK_THRESHOLD} seeds ({why.split(' ', 1)[0]} met)"
+            if dec == "include":
+                near = max((difflib.SequenceMatcher(None, _norm(m["title"]), t).ratio() for t in seed_norm), default=0)
+                mm = manual.get(p)
+                if near >= 0.8:
+                    dec, why = "exclude", "E5 already in the corpus under a variant title"
+                elif mm is None:
+                    dec, why = "pending", "awaiting manual screening"
+                elif mm["decision"] == "exclude":
+                    dec, why = "exclude", mm["reason_if_excluded"] + " (manual)"
+            rows5[p] = {"id": p, "title": m["title"], "year": m["year"], "venue": m.get("venue", ""),
+                        "doi": m.get("doi", ""), "links": total, "links_route4": len(acc[p]), "rule": rule,
+                        "decision": dec, "criterion": why, "abstract": m.get("abstract", ""), "_meta": m,
+                        "iteration": iteration, "via": "snowballing of route 4",
+                        "leaf": (manual.get(p) or {}).get("leaf", "")}
+            if dec == "include":
+                newly.append(rows5[p])
+        it_stats.append({"iteration": iteration, **st, "candidates": len(links),
+                         "included": len(newly), "pending": sum(r["decision"] == "pending" for r in rows5.values()
+                                                                 if r["iteration"] == iteration)})
+        known |= {r["id"] for r in newly}
+        frontier = newly
+        iteration += 1
+        if any(r["decision"] == "pending" for r in rows5.values()):
+            break  # manual screening needed before the next iteration
+    next_unscreened = 0
+    if frontier:  # stopped by ROUTE5_LAST_ITERATION: count what the next iteration would send to manual screening
+        links, meta2, _ = iteration2([s["id"] for s in frontier], {s["id"]: s["title"] for s in frontier}, known)
+        for q, ks in links.items():
+            old, m = by_id_pre.get(q), meta2.get(q) or meta.get(q)
+            if (q in rows5 and not rows5[q]["criterion"].startswith("E4")) or not m or _norm(m["title"]) in seed_titles or (old and not old["criterion"].startswith("E4")
+                                                                              and old["rule"] == "include"):
+                continue
+            if screen(m)[0] == "include" and (old["links"] if old else 0) + len(acc[q] | ks) >= LINK_THRESHOLD:
+                next_unscreened += 1
+    it2_rows = sorted(rows5.values(), key=lambda r: (r["iteration"], r["id"]))
+    it2_stats = {"iterations": it_stats, "seeds": len(dl_inc), "last_iteration": ROUTE5_LAST_ITERATION,
+                 "next_iteration_unscreened": next_unscreened}
+    with (AUDIT / "16_route4_snowball_screening.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "title", "year", "venue", "doi", "iteration", "linked_seeds_all", "linked_route45_seeds",
+                    "title_abstract_rule", "decision", "criterion", "has_abstract"])
+        w.writerows([[s["id"], s["title"], s["year"], s["venue"], s["doi"], s["iteration"], s["links"],
+                      s["links_route4"], s["rule"], s["decision"], s["criterion"], "yes" if s["abstract"] else "no"]
+                     for s in it2_rows])
+    pend = [s for s in screened + it2_rows if s["decision"] == "pending"]
     with (WORK / "snowball" / "pending_manual.csv").open("w", newline="") as f:  # worklist for the manual step
         w = csv.writer(f)
         w.writerow(["openalex_id", "title", "year", "venue", "found_by", "linked_seeds", "abstract"])
         w.writerows([[s["id"], s["title"], s["year"], s["venue"], s["via"], s["links"], s["abstract"]] for s in pend])
-    inc = [s for s in screened if s["decision"] == "include"]
+    inc = [s for s in screened + it2_rows if s["decision"] == "include"]
     cls = []
     for s in inc:
         auto, conf, how = classify(s)
@@ -517,6 +827,24 @@ def run_screen() -> dict:
                     "keyword_confidence", "keyword_agrees", "linked_seeds", "found_by"])
         w.writerows(cls)
     sens = {t: sum(1 for s in screened if s["rule"] == "include" and s["links"] >= t) for t in range(1, 7)}
+    dl_rule = [s for s in screened if s["dl"] and s["rule"] == "include"]
+    dl_new = [s for s in dl_rule if s["via"] in LIB_VIA]
+    libraries_summary = {
+        "search_date": DL_SEARCH_DATE, **dl_stats, "already_seed": len(dl_seed_dupes),
+        "candidates": sum(1 for s in screened if s["dl"]),
+        "rule_met": len(dl_rule) + sum(1 for p in dl_seed_dupes), "rule_met_already_found": len(dl_rule) - len(dl_new)
+        + len(dl_seed_dupes), "rule_met_new": len(dl_new),
+        "rule_met_new_ieee": sum(s["via"] == "IEEE Xplore search" for s in dl_new),
+        "rule_met_new_elsevier": sum(s["via"] == "Elsevier search" for s in dl_new),
+        "rule_met_new_acm": sum(s["via"] == "ACM DL search" for s in dl_new),
+        "included": len(dl_inc), "included_ieee": sum(s["via"] == "IEEE Xplore search" for s in dl_inc),
+        "included_elsevier": sum(s["via"] == "Elsevier search" for s in dl_inc),
+        "included_acm": sum(s["via"] == "ACM DL search" for s in dl_inc), "acm_search_date": ACM_SEARCH_DATE,
+        "has_abstract_new": sum(bool(s["abstract"]) for s in dl_new)}
+    it2_summary = {**it2_stats, "candidates": len(it2_rows),
+                   "rule_met": sum(s["rule"] == "include" for s in it2_rows),
+                   "at_threshold": sum(s["rule"] == "include" and s["links"] >= LINK_THRESHOLD for s in it2_rows),
+                   "included": sum(s["decision"] == "include" for s in it2_rows)}
     reasons = collections.Counter(s["criterion"].split(" (")[0] for s in screened)
     # Scopus search as a completeness check: where did each record that meets the criteria end up?
     seed_of = {p for p in sc_search if p in seed_ids or _norm(meta.get(p, {}).get("title", "")) in seed_titles}
@@ -537,16 +865,16 @@ def run_screen() -> dict:
         "search_new_included": sum(1 for p in sc_new if by_id[p]["decision"] == "include"),
     }
     summary = {"search_date": SEARCH_DATE, "source": "OpenAlex and Scopus", "seeds": len(seeds),
-               "scopus": scopus_summary,
+               "scopus": scopus_summary, "libraries": libraries_summary, "iteration2": it2_summary,
                "included_snowballing": sum(1 for c in cls if c[11] == "snowballing"),
                "included_scopus_search": sum(1 for c in cls if c[11] == "Scopus search"),
                "seeds_resolved": len(seed_ids), "unresolved": [s["key"] for s in seeds if not s["paperId"]],
                "backward_links": sum(len(v) for v in back.values()), "forward_links": sum(len(v) for v in fwd.values()),
                "backward_candidates": len(set(back) - seed_ids), "forward_candidates": len(set(fwd) - seed_ids),
-               "candidates": len(cands), "included": len(inc), "link_threshold": LINK_THRESHOLD,
+               "candidates": n_cands_route23, "included": len(inc), "link_threshold": LINK_THRESHOLD,
                "included_by_threshold": sens, "rule_met": sum(1 for s in screened if s["rule"] == "include"), "screening_reasons": dict(reasons),
                "by_leaf": dict(collections.Counter(c[5] for c in cls)),
-               "pending_manual": sum(1 for s in screened if s["decision"] == "pending"),
+               "pending_manual": len(pend),
                "keyword_classifier_agreement": round(sum(c[9] == "yes" for c in cls) / max(1, len(cls)), 3)}
     (AUDIT / "snowball_summary.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))

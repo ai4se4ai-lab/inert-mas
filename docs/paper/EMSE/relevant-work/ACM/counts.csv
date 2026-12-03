@@ -1,0 +1,9 @@
+query,file,date,scope,hits,exported,wildcards_expanded,notes
+Q1,Q1/wildcards.bib,2026-12-03,Guide,,727,no,""
+Q1,Q1/expanded.bib,2026-12-03,Guide,,822,yes,"date filter not applied; the screening removes records outside 2022-2026 (E2)"
+Q2,Q2/wildcards.bib,2026-12-03,Guide,,57,no,""
+Q2,Q2/expanded.bib,2026-12-03,Guide,,65,yes,""
+Q3,Q3/wildcards.bib,2026-12-03,Guide,,1000,no,"export stopped at the ACM DL limit of 1000 records per export (relevance order); hit count not recorded"
+Q3,Q3/expanded.bib,2026-12-03,Guide,,1000,yes,"export stopped at the ACM DL limit of 1000 records per export (relevance order); hit count not recorded"
+Q4,Q4/wildcards.bib,2026-12-03,Guide,,7,no,"wildcards inside quoted phrases not honoured by ACM DL; superseded by the expanded run"
+Q4,Q4/expanded.bib,2026-12-03,Guide,,183,yes,""

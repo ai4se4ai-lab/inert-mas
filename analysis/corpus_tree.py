@@ -24,7 +24,7 @@ tree = [
  ]),
  ("Security defenses", "tier1", [
    ("Runtime controls", [
-     ("Planning and information flow", "Mao2025AgentSafeSLY,jha2025controlvalve,debenedetti2025camel,li2025drift,an2025ipiguard,wu2024ifc,Hu2026TwinACI", "taint policy, declassifiers, B3, B4"),
+     ("Planning and information flow", "Mao2025AgentSafeSLY,jha2025controlvalve,debenedetti2025camel,li2025drift,an2025ipiguard,wu2024ifc,Hu2026TwinACI", "taint policy, declassifiers, B3, B4; gaps G2, G3"),
      ("Identity and access control", "Tallam2026AuthorizationPIBH,Zou2025BlockA2ATSAC,Narajala2025SecuringGMAU,Ji2026TamingVPAP", "per-request tokens, pinned metadata"),
      ("Tool and execution boundaries", "Taheri2020MitigationARBP,Engelmann2022RV4JaCaRBL,Rashidi2026TheBOBQ,Li2026UniversalDFL", "tool sandbox, fail-closed execution"),
    ]),
@@ -37,7 +37,7 @@ tree = [
  ("Evaluation and foundations", "tier2", [
    ("Benchmarks and evaluation", [
      ("Multi-agent evaluation", "An2026ACIArenaTUH,Ogunjinmi2026AgenticARN,Carolina2025EvaluatingMDAX,MateoTorrejon2026GAMMAFACAG,Liu2026MADBenchBTU,Hagag2026ORBITAFAD,Zhang2024PsySafeACAN,kavathekar2025tamas,Sharma2025TowardsUQBD,Wang2026TrinityGuardAUF", "TAMAS adapter, attacker models"),
-     ("Agent tasks and competitions", "zhang2025asb,Dziemian2026HowVAAN,zhan2024injecagent,Zou2025SecurityCIAD", "BENCH suite, adaptive attacker A6"),
+     ("Agent tasks and competitions", "zhang2025asb,Dziemian2026HowVAAN,zhan2024injecagent,Zou2025SecurityCIAD", "benchmark-style suite, attacker A6; gap G4"),
      ("Prompt and model evaluation", "Yi2023BenchmarkingADAR,Wan2024CYBERSECEVAL3ABJ,liu2024formalizing,Li2024GenTelSafeAUAU,Liu2026LongPIBenchALAV,aal2025PromptIABT,Benjamin2024SystematicallyAPBK,Toyer2023TensorTIAM", "payload classes, ASR definition"),
    ]),
    ("Surveys and taxonomies", [
@@ -100,6 +100,8 @@ def main() -> int:
     added = list(csv.DictReader(snow_path.open())) if snow_path.exists() else []
     snow = collections.Counter(r["leaf"] for r in added)  # snowballing and Scopus-search studies per leaf
     n_scopus = sum(r.get("found_by") == "Scopus search" for r in added)
+    n_lib = sum(r.get("found_by") in ("IEEE Xplore search", "Elsevier search", "ACM DL search") for r in added)
+    n_r5 = sum(r.get("found_by") == "snowballing of route 4" for r in added)
     y, out, draws, rows = 0.0, [], [], []
     li = si = ci = 0
     for cat, tier, subs in tree:
@@ -111,7 +113,8 @@ def main() -> int:
                 shown = [k for k in ks if k in cited][:per_leaf]  # cite only studies discussed in the text
                 rows += [(cat, sub, name, k, "yes" if k in shown else "no") for k in ks]
                 cite = "~\\cite{" + ",".join(shown) + "}" if shown else ""
-                out.append(f"\\node[leaf] (leaf{li}) at (40,{y:.3f}) {{\\textbf{{{name}}} ($n={len(ks) + snow.get(name, 0)}$)"
+                shown_name = name.replace("efenses", "efences")
+                out.append(f"\\node[leaf] (leaf{li}) at (40,{y:.3f}) {{\\textbf{{{shown_name}}} ($n={len(ks) + snow.get(name, 0)}$)"
                            f"{cite}\\\\[-1pt]{{\\itshape$\\hookrightarrow$ {inf}}}}};")
                 draws.append(f"\\draw[{tier}!72] (spine{si}) |- (leaf{li}.west);")
                 leaf_ys.append(y)
@@ -125,14 +128,14 @@ def main() -> int:
             si += 1
             y -= gap_sub
         cy = sum(sub_ys) / len(sub_ys)
-        out += [f"\\node[cat,fill={tier},text=white] (cat{ci}) at (3,{cy:.3f}) {{{cat}}};",
+        out += [f"\\node[cat,fill={tier},text=white] (cat{ci}) at (3,{cy:.3f}) {{{cat.replace('efenses', 'efences')}}};",
                 f"\\coordinate (split{ci}) at (17.5,{cy:.3f});"]
         draws += [f"\\draw[{tier}!72] (cat{ci}.east)--(split{ci});", f"\\draw[black!45] (origin) |- (cat{ci}.west);"]
         ci += 1
         y -= gap_cat - gap_sub
     body = "\n".join(out + draws)
     tex = re.sub(re.escape(begin) + r".*?" + re.escape(end), lambda m: begin + body + "\n" + end, tex, flags=re.S)
-    tex = _macros(tex, csv_path.parent / "audit", len(rows), len(added) - n_scopus, n_scopus)
+    tex = _macros(tex, csv_path.parent / "audit", len(rows), len(added) - n_scopus - n_lib - n_r5, n_scopus, n_lib, n_r5)
     tex_path.write_text(tex)
     recs, unique = collection(csv_path.parent)
     bib = (csv_path.parent / "injection_channel_taxonomy.bib").read_text()
@@ -160,20 +163,23 @@ def main() -> int:
     return 0
 
 
-def _macros(tex: str, audit: Path, n_search: int, n_snow: int, n_scopus: int = 0) -> str:
+def _macros(tex: str, audit: Path, n_search: int, n_snow: int, n_scopus: int = 0, n_lib: int = 0, n_r5: int = 0) -> str:
     """Counts of the collection pipeline as LaTeX macros (between the %<<corpus_macros>> markers)."""
     a = json.loads((audit / "summary.json").read_text()) if (audit / "summary.json").exists() else {}
     b = json.loads((audit / "snowball_summary.json").read_text()) if (audit / "snowball_summary.json").exists() else {}
     k = b.get("link_threshold", 0)
     sc = b.get("scopus", {})
+    lib, r5 = b.get("libraries", {}), b.get("iteration2", {})
+    lq = lib.get("per_query", {})
     rule = (b.get("included_by_threshold") or {}).get("1", 0)
     at_k = (b.get("included_by_threshold") or {}).get(str(k), 0)
     vals = {"NQone": a.get("Q1", 0), "NQtwo": a.get("Q2", 0), "NRecords": a.get("records", 0), "NDup": a.get("duplicates", 0),
             "NUnique": a.get("unique", 0), "NExcl": a.get("excluded", 0), "NSearch": n_search,
             "NSeedsResolved": b.get("seeds_resolved", 0), "NSeedsUnresolved": len(b.get("unresolved", [])),
             "NSnowCand": b.get("candidates", 0), "NSnowRule": rule, "NSnowRuleExcl": b.get("candidates", 0) - rule,
-            "NLinkK": k, "NSnowAtK": at_k, "NSnowManualExcl": at_k - n_snow, "NSnow": n_snow,
-            "NCorpus": n_search + n_snow + n_scopus,
+            "NLinkK": k, "NSnowAtK": at_k, "NSnowBelowK": rule - at_k, "NSnowManualExcl": at_k - n_snow, "NSnow": n_snow,
+            "NCorpus": n_search + n_snow + n_scopus + n_lib + n_r5,
+            "NCorpusRest": n_snow + n_scopus + n_lib + n_r5,
             "NScQone": sc.get("search_records", {}).get("Q1", 0), "NScQtwo": sc.get("search_records", {}).get("Q2", 0),
             "NScUnique": sc.get("search_unique", 0), "NScRule": sc.get("search_rule_met", 0),
             "NScRuleExcl": sc.get("search_unique", 0) - sc.get("search_rule_met", 0),
@@ -184,7 +190,29 @@ def _macros(tex: str, audit: Path, n_search: int, n_snow: int, n_scopus: int = 0
             "NScUnresolvedCited": sc.get("unresolved_seeds_cited", 0),
             "NKeywordAgree": round(100 * b.get("keyword_classifier_agreement", 0)),
             "NSupp": a.get("supplementary", 0) - a.get("supplementary_in_corpus", 0),
-            "NSuppSnow": a.get("supplementary_in_corpus", 0)}
+            "NSuppSnow": a.get("supplementary_in_corpus", 0),
+            "NLibIeeeRec": lib.get("records_ieee", 0), "NLibElsRec": lib.get("records_elsevier", 0),
+            "NLibRecords": lib.get("unique", 0), "NLibRule": lib.get("rule_met", 0),
+            "NLibRuleExcl": lib.get("unique", 0) - lib.get("rule_met", 0),
+            "NLibKnown": lib.get("rule_met_already_found", 0), "NLibNew": lib.get("rule_met_new", 0),
+            "NLibManualExcl": lib.get("rule_met_new", 0) - n_lib, "NLib": n_lib,
+            "NLibIeee": lib.get("included_ieee", 0), "NLibEls": lib.get("included_elsevier", 0),
+            "NLibAcm": lib.get("included_acm", 0), "NLibAcmRec": lib.get("records_acm", 0),
+            "NLibAcmFront": lib.get("acm_front_matter", 0),
+            "NLibAcmQone": lq.get("ACM Q1", 0), "NLibAcmQtwo": lq.get("ACM Q2", 0),
+            "NLibAcmQthree": lq.get("ACM Q3", 0), "NLibAcmQfour": lq.get("ACM Q4", 0),
+            "NRfiveScSkipped": sum(i.get("scopus_ref_skipped", 0) for i in r5.get("iterations", [])),
+            "NLibIeeeQone": lq.get("IEEE Q1", 0), "NLibIeeeQtwo": lq.get("IEEE Q2", 0),
+            "NLibIeeeQthree": lq.get("IEEE Q3", 0), "NLibIeeeQfour": lq.get("IEEE Q4", 0),
+            "NLibElsQone": lq.get("Elsevier Q1", 0), "NLibElsQtwo": lq.get("Elsevier Q2", 0),
+            "NLibElsQthree": lq.get("Elsevier Q3", 0), "NLibElsQfour": lq.get("Elsevier Q4", 0),
+            "NRfiveLast": r5.get("last_iteration", 0), "NRfiveIters": max(0, r5.get("last_iteration", 1) - 1),
+            "NRfiveCand": r5.get("candidates", 0), "NRfiveRule": r5.get("rule_met", 0),
+            "NRfiveRuleExcl": r5.get("candidates", 0) - r5.get("rule_met", 0),
+            "NRfiveBelowK": r5.get("rule_met", 0) - r5.get("at_threshold", 0),
+            "NRfiveAtK": r5.get("at_threshold", 0), "NRfiveManualExcl": r5.get("at_threshold", 0) - n_r5,
+            "NRfive": n_r5, "NRfiveNext": r5.get("next_iteration_unscreened", 0),
+            "NNew": n_lib + n_r5}
     body = "\n".join(f"\\newcommand{{\\{k2}}}{{{v:,}}}".replace(",", "{,}") for k2, v in vals.items())
     begin, end = "%<<corpus_macros>>\n", "%<</corpus_macros>>"
     if begin not in tex:

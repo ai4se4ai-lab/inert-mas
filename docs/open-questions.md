@@ -89,3 +89,56 @@ Each entry: the question, the choice taken (most conservative), and where it mat
     searches but not COMPLETE/full-abstract views; primary publisher pages, PDFs, arXiv and Crossref
     supply the remaining evidence. Per-entry sources and caveats are in
     `docs/paper/EMSE/bibliography-audit.csv`; no credentials are saved.
+20. **Elsevier and ACM routes (2026-12-02; ACM resolved 2026-12-03).** The Elsevier key is not entitled to the
+    ScienceDirect search API (AUTHORIZATION_ERROR), so Elsevier journals and proceedings were searched
+    through Scopus with `PUBLISHER(elsevier)`. This conservative substitute is stated in Section 3.1
+    and in the threats. The ACM Digital Library has no API access. The author has to run the queries
+    in `docs/paper/EMSE/relevant-work/acm-manual-queries.md` by hand; until then the manuscript says
+    that the ACM DL was not searched. Resolved on 2026-12-03: the author ran Q1-Q4 by hand, each
+    with wildcards and with the wildcards expanded (exports in `relevant-work/ACM/`); 37 ACM studies
+    were included. The hit counts shown by ACM DL were not recorded, so only exported records are
+    reported.
+21. **Stop rule of the iterative snowballing (2026-12-02).** Wohlin's procedure iterates until no new
+    study is found. Route 5 still added 6-23 studies per iteration up to iteration 8, all to
+    existing leaves. Conservative choice: stop after iteration 8 (`ROUTE5_LAST_ITERATION`), report
+    that the procedure did not converge and the 16 unscreened candidates of iteration 9, and argue
+    only saturation of the classification, not completeness of the corpus.
+22. **Independent rater (2026-12-02, open).** The pre-submission review asks for independent
+    validation of the screening and classification. A blind, seeded, stratified kit (111 classified
+    studies, 100 screening decisions) and `analysis/rater_agreement.py` (Cohen's kappa with a
+    bootstrap interval) are ready in `docs/paper/EMSE/relevant-work/validation/`. A second human
+    rater is needed. No agreement figure is reported until one exists.
+23. **Goal emphasis versus the pre-registered ASR (2026-12-02).** The baselines' ASR includes a P1
+    clause that fires on 26-52% of benign runs, and the RQ5 adaptive B1 rate of 88.9% consists
+    entirely of off-model handoffs (goal met in 0 of 36 cases). Conservative choice: keep ASR as the
+    pre-registered outcome of every test, lead the summary claims (abstract, introduction,
+    conclusion) with the effect-only Goal measure, and state in the Metrics paragraph that this
+    emphasis is post hoc. RQ5 stops at the first composite success, so baseline Goal rates under RQ5
+    are lower bounds. An RQ5 rerun with an effect-only stop rule needs GPU time and has not been
+    done.
+24. **Baseline fairness reruns (2026-12-02, open).** These variants would separate the information
+    INERT receives from its mechanism: B4 with the designer's graph (B4-oracle), B3 with per-tool
+    policies derived from the INERT model, and a comparison with multi-CaMeL (arXiv 2610.05640) on
+    common workflows. They need HPC runs. They are listed as open in Section 5 and in
+    `docs/baselines.md`, and no result is claimed.
+25. **ACM Q3 export cap (2026-12-03).** ACM DL exports at most 1,000 records per search, and Q3 hit
+    that cap in both runs (1,454 unique records after merging). The pipeline therefore has the most
+    relevant Q3 records, not every hit. Conservative choice: keep the capped export, state the cap in
+    Section 3.1 and in the threats, and claim no completeness for Q3. Splitting Q3 by year and
+    rerunning it by hand would remove the cap.
+26. **Scopus reference-list searches for the ACM-seeded snowballing (2026-12-03, open).** No
+    `ELSEVIER_API_KEY` was available when the ACM studies entered route 5, so 75 Scopus `REF`
+    searches for studies not yet in the cache were skipped (`scopus_ref_skipped`); OpenAlex links were
+    used alone for them. Conservative choice: report the skipped searches in Section 3.1 and in the
+    threats. `ELSEVIER_API_KEY=... bash analysis/taxonomy_pipeline.sh --fetch` runs them, after which
+    new candidates above the threshold need manual screening.
+27. **Evidence for R7, R8 and P6 (2026-12-03, open).** The review found that the results report no
+    figure for R7 (the share of INERT logs whose hash chain and decisions replay), for R8 (the share
+    of feasible obligations that the sampled suites exercised) or for P6 (the publication barrier is
+    not ablated). Conservative choice: the manuscript states that the replay audit checks every
+    INERT log and that the fixed plan and the barrier were not ablated, and claims no number. Adding
+    these numbers needs a recount over `results/final` in `make_assets.py`.
+28. **Placement of the McNemar panel (2026-12-03, open).** Fig. 12b (overall McNemar comparison) sits
+    in the RQ5 figure, although the overview cites it first. Moving it needs a change to
+    `make_figures.py`; the manuscript no longer calls it an RQ5 result.
+29. **Page limit (2026-12-03, open).** The author asked for at most 35 pages of content without removing necessary data. Tightening the prose took the body from 41 to 40 pages (the conclusion ends on page 40, declarations and references start on page 41) with every number, table, figure and citation kept. The remaining five pages cannot be cut from the prose alone. Conservative choice: nothing is moved or deleted until the author chooses. Candidates for an Online Resource are Listing 1, Algorithms 1 and 2, Table 4 (audited trace), Table 6 (runs), Tables 9 and 10 (per model and family), Table 12 (taxonomy comparison) and Figure 5 (taxonomy summary).

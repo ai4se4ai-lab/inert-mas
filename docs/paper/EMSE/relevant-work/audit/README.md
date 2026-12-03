@@ -23,7 +23,8 @@ computed; steps 4-10 are author coding, recorded explicitly so that each judgmen
 | 12 Seeds | `12_seed_resolution.csv` | each search study with its OpenAlex id and how it was resolved (5 preprints not indexed) | Fig. 2 |
 | 13 Snowballing | `13_snowball_candidates.csv` | every cited and citing work and every Scopus search record, with the number of seeds it is linked to (backward; forward in OpenAlex and in Scopus reference lists) and whether the Scopus search found it | Fig. 2 |
 | 14 Snowball screening | `14_snowball_screening.csv` | every candidate with the automatic title-and-abstract decision, the link threshold and the manual decision, each with its criterion (E1-E5, I1a/I1b) | Sec. 3.1 |
-| 15 Snowball classification | `15_snowball_classification.csv` | leaf and route (snowballing or Scopus search) of each included study beyond the first search (author, LLM-assisted, codebook), next to the output of a keyword classifier (agreement reported in `snowball_summary.json`) | Fig. 3 |
+| 16 Route-5 screening | `16_route4_snowball_screening.csv` | every candidate of the iterative snowballing of the IEEE Xplore, ACM DL and Elsevier studies (iterations 2-8): iteration, links to all seeds and to route-4/5 studies, automatic rule, decision and criterion | Sec. 3.1 |
+| 15 Snowball classification | `15_snowball_classification.csv` | leaf and route (snowballing, Scopus search, IEEE Xplore search, Elsevier search, ACM DL search or snowballing of route 4) of each included study beyond the first search (author, LLM-assisted, codebook), next to the output of a keyword classifier (agreement reported in `snowball_summary.json`) | Fig. 3 |
 | 11 Supplement | `11_supplementary_studies.csv` | 22 works found by targeted searches, with verified identifiers, and whether the snowballing found them independently (those belong to the corpus) | Sec. 10 |
 
 `summary.json` recomputes the counts the paper reports and lists any citation key that does not resolve

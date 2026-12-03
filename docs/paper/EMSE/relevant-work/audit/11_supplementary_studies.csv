@@ -1,5 +1,5 @@
 bibkey,role,identifier_verified,used_in,later_found_by_snowballing
-rossi2024categorization,prompt-injection taxonomy,arXiv:2402.00898,"Sec. 10.1, Table 9",no
+rossi2024categorization,prompt-injection taxonomy,arXiv:2402.00898,"Sec. 10.1, Table 9",yes
 schulhoff2023hackaprompt,prompt-hacking ontology,"EMNLP 2023, doi:10.18653/v1/2023.emnlp-main.302","Sec. 10.1, Table 9",yes
 deng2025agentsthreat,agent-security survey,"ACM Comput. Surv. 57(7):182, arXiv:2406.02630",Table 9,no
 hammond2025multiagent,multi-agent risk taxonomy,"Cooperative AI Foundation TR #1, arXiv:2502.14143","Sec. 10.1, Table 9",yes

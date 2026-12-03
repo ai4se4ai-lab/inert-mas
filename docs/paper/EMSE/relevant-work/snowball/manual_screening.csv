@@ -517,3 +517,460 @@ W7224125655,Cybersecurity Detection Strategies for the Digital-Intelligent Busin
 W7225241626,DISARM: Taint-gated counterfactual auditing for efficient defense against indirect prompt injection,include,,Planning and information flow
 W7225244516,IPIGuard++: Effect Authorization and Witness-Carrying Argument Checks for Tool-Using Agents,include,,Planning and information flow
 W7236064284,"Agentic workflows in large language models: a comprehensive review of architectures, planning strategies, and real-world applications",exclude,E1 no injection or multi-agent security focus,
+W4404057519,Fight Fire With Fire: How Much Can We Trust ChatGPT on Source Code-Related Tasks?,exclude,E1 no injection or multi-agent security focus,
+W4404741773,LLMSQLi: A Black-Box Web SQLi Detection Tool Based on Large Language Model,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4406458847,Leveraging Large Language Models for Dynamic Scenario Building targeting Enhanced Cyber-threat Detection and Security Training,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4409356354,Exploring LLM-Based Multi-Agent Situation Awareness for Zero-Trust Space-Air-Ground Integrated Network,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4410887008,An Exploratory Study on Architectural Smell Refactoring Using Large Languages Models,exclude,E1 no injection or multi-agent security focus,
+W4411173238,Special Session: ThreatLens: LLM-guided Threat Modeling and Test Plan Generation for Hardware Security Verification,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4411600218,An LLM-Based Self-Evolving Security Framework for 6G Space-Air-Ground Integrated Networks,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4411688094,Collaborative Communication for Edge LLM Servicing in Adversarial Networks: An MARL-Empowered Stackelberg Game Approach,exclude,E3 not about LLM agents (multi-agent reinforcement learning),
+W4412445246,Disrupting Large Language Models with Hidden Prompt Injection Attacks Embedded in HTML Pages,include,,Prompt and model evaluation
+W4413755538,Demo: A Real-time Multi-Agent Network Attack Detection and Incident Response System,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4414110690,AIvaluate: A Multi-Agent Framework for Automated Answer Script Evaluation Using Large Language Models and Semantic Vector Indexing,exclude,E1 no injection or multi-agent security focus,
+W4414140578,AI-Driven Multi-Agent Demand Response Framework for Residential Load Optimization Using CrewAi,exclude,E1 no injection or multi-agent security focus,
+W4415056148,Parasites in the Toolchain: A Large-Scale Analysis of Attacks on the MCP Ecosystem,include,,State and discovery
+W4415224268,Designing Generative Multi-Agent Systems for Resilience,include,,Topology and propagation
+W4415334317,PhishDebate: An LLM-Based Multi-Agent Framework for Phishing Website Detection,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4416677800,Towards Agent-Based Generation of Multi-Step Vulnerability Scenarios for Cyber Ranges,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4416799236,Using Image Recognition and Local Large Language Model-Driven Dialogue for Confirming Dynamic Intentions,exclude,E1 no injection or multi-agent security focus,
+W4417252019,MECOS: Cooperative Multi-UAV-Assisted Cross-Boundary Maritime Data Collection Leveraging MARL and LLM,exclude,E3 not about LLM agents (multi-agent reinforcement learning),
+W7116867932,Security Posture Evaluation of Model Context Protocol Servers Against Prompt Injection,include,,Agent tasks and competitions
+W7117548899,The Missing S: Securing the Model Context Protocol,include,,Tool and execution boundaries
+W7118011241,Applying Multi-Agent LLMS to Threat Analysis and Risk Assessment in Automotive Security,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7119650059,The Age of Intelligent Threats,exclude,"E1 not a research study (book, tutorial or proceedings)",
+W7119742661,Anatomy of AI Systems and Their Attack Surfaces,exclude,"E1 not a research study (book, tutorial or proceedings)",
+W7124158336,LLM-Driven Cloud-Edge Collaboration for Resilient Multi-UAV Task Planning,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7124835286,CHASE: LLM Agents for Dissecting Malicious PyPI Packages,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7125497551,"A Systematic Review of Prompt Injection Attacks on Large Language Models: Trends, Taxonomy, Evaluation, Defenses, and Opportunities",include,,Injection and protocol taxonomies
+W7125527652,Intelligent Symptom Conversations: New Frontiers in AI-Powered Preliminary Healthcare Diagnosis,exclude,E1 no injection or multi-agent security focus,
+W7125899004,The AI-Cybersecurity Nexus: How Large Language Models are Reshaping Threat Intelligence and Digital Defense,exclude,E1 LLMs in cybersecurity in general,
+W7129071302,LIVA: A Multi-Agent LLM-Assisted System for IoT Vulnerability Analysis,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7130577770,Security Risks in AI-Generated Code: A Comparative Analysis of Industry and Academic Benchmarks,exclude,"E1 security of AI-generated code, not of agents",
+W7130718951,Multi-Agent Orchestration Protocol for Generative AI Systems,include,,Identity and access control
+W7131128915,Confidential and Attack-Resilient Edge LLM Serving for Multilingual Chatbots,exclude,E1b LLM serving security without agent focus,
+W7134219400,Leveraging LLM Agents for Autonomous Web Penetration Testing Targeting SQL Injection Vulnerability,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7136486888,Multi-Agent Phishing Detection And Deletion via Small VLM and LLM Reasoning,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7137960671,Agentic AI for Autonomous Defense in Software Supply Chain Security: Beyond Provenance to Vulnerability Mitigation,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7138133579,SPIFFE-Based Zero-Trust Authentication for AI Agent Ecosystems,include,,Identity and access control
+W7138938557,Resilience-Oriented Lifecycle Automation of Structural RC Elements via a Multi-Agent System Framework,exclude,E1 no injection or multi-agent security focus,
+W7140322268,CAPRI-DP: A Differentially Private Extension to Context-Aware Multi-Agent Privacy Frameworks,exclude,E1b privacy of shared data without injection or agent compromise,
+W7140913969,Agentic Retrieval-Augmented Generation for On-Premise Infrastructure: Enhancing Security and Performance for Enterprise Knowledge Management,exclude,"E1b single-agent safety, privacy or governance without injection",
+W7141257961,ALERT: A Closed-Loop SOC Agent for Web and API Security with CVE-Based Intelligence and Adaptive Anomaly Detection,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7144124067,Beyond the prompt: Log-based threat detection and attribution for multi-Agent LLMs,include,,Signals and monitoring
+W7151606460,Analyzing Code Injection Attacks on LLM-based Multi-Agent Systems in Software Development,include,,Execution and disclosure
+W7152049116,MA-IDS: Multi-Agent RAG Framework for IoT Network Intrusion Detection with an Experience Library,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7154209825,PlanGuard: Defending Agents against Indirect Prompt Injection via Planning-based Consistency Verification,include,,Planning and information flow
+W7154732194,AgentChain: Blockchain-Empowered Multi-Agent Coordination for Trustworthy LLM Question-Answering Systems,include,,Collaborative defenses
+W7154966679,From Social Engineering to Financial Fraud: A Multi-Agent LLM Approach to Vishing Detection,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7155058157,N2CDrive: Negotiate to Cooperate for Multi-Agent Autonomous Driving via Large Vision-Language Model,exclude,E1 no injection or multi-agent security focus,
+W7155072631,IPI 2: Mitigating Indirect Prompt Injections on Unmanned Aerial Vehicle Agents Using Physical Invariants,include,,Tool and execution boundaries
+W7155078647,PINA: Prompt Injection Attack Against Navigation Agents,include,,Execution and disclosure
+W7155083952,LLMS Do Not Always Say No: A Parallel Multi-Agent Jailbreak Framework Via Probabilistic Vulnerability,exclude,E1c jailbreak of a single LLM; agents are the attacker's tool,
+W7155103193,PromptHash: Robust Instruction Watermarks Against Paraphrase and Splicing in LLM Forensics,include,,Signals and monitoring
+W7160378221,Deadlock Prevention in Multi-Agentic Systems for Regulated Content Authoring,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7161703870,The Code Council: Orchestrating Heterogeneous Large Language Models for Robust Programming Scaffolding,exclude,E1 no injection or multi-agent security focus,
+W7162423953,MINDSTATE: Systematic Analysis of Belief Manipulation Vulnerabilities in Multi-Agent LLM Networks,include,,Peer influence and composition
+W7162552610,The AGI-Powered Metaverse: A Decentralized Task-Based Cognitive Architecture,exclude,E1 no injection or multi-agent security focus,
+W7162691009,Closing the Loop: Overcoming the Tool-Feedback Gap in Agentic Hardware Design,exclude,E1 no injection or multi-agent security focus,
+W7163132973,A Study of Model Poisoning Attacks on Federated Large Language Models,exclude,"E3 federated learning clients, not LLM agents",
+W7163507407,A Systematic Literature Review of Prompt Injection Attacks in LLM-Integrated Systems,include,,Injection and protocol taxonomies
+W7163704487,Selective Layer Adaptive Attacks Against Federated Large Language Models,exclude,"E3 federated learning clients, not LLM agents",
+W7163985853,ProtocolFuzz-Agents: Multi-Agent Semantic Fuzzing and State-Aware Exploitation Discovery for Unknown Network Protocols,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7165657673,Agentriskbom: a Risk-Scoping Security Bill of Materials for Agentic Ai Systems,include,,Agent architectures and security
+W7165951308,On-Chain Detection of Token Manipulation in Collaborative Learning for Consumer Electronics,exclude,E3 not about LLMs,
+W7166129392,MIRROR: Novelty-Constrained Memory-Guided MCTS Red-Teaming for Agentic RAG,include,,Agent tasks and competitions
+W7166891948,Integrated Framework for Secure Communication among Multiple Agents using MCP and A2A,include,,Identity and access control
+W7167091904,AgentHAB: Automating OpenHAB Rule Generation with Multi-Agent Policy and Validation,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7167266604,Agentic SOC: A Hierarchical Swarm-Orchestrated Multi-Agent LLM Architecture for Autonomous OT Cyber Defense,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7167886751,SHARKAPT: An Autonomous LLM-Orchestrated Penetration Testing Framework with MCP-Based Tool Integration,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7167906856,From Legacy Documentation to OSCAL: An MCP-Based Agent Pipeline for Threat-Informed Continuous Compliance in Critical Infrastructure,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7169567625,BiasAgent: Exploiting Agent Bias for Preference Manipulation Attacks on Model Context Protocol,include,,State and discovery
+W7169829604,RAG-Semantic Integration for Adaptive Multiagent Underwater Autonomy,exclude,E1 no injection or multi-agent security focus,
+W7169837785,Building Reliable AI Systems: A Framework That Bridges Architecture and Operations,exclude,E1 no injection or multi-agent security focus,
+W7170161930,ChainWatch: A Kill Chain-Aligned Sequential Detection Framework for Multi-Step Attacks in MCP-Based AI Agent Systems,include,,Signals and monitoring
+W7170194730,The Chronos Vulnerability: A Taxonomy of Temporal Persistence and Memory-Based Deception in Agentic AI,include,,State and discovery
+W7170368118,PolicyAgent: A Multi-Agent Generative AI Framework for Automated Reasoning Checks and Policy-Constrained Compliance in Financial Services,exclude,"E1b single-agent safety, privacy or governance without injection",
+W7172420790,EBAMAS: Effective Backdoor Attacks on Multi-Agent Systems,include,,Peer influence and composition
+W7172432460,From Prompts to Pressure: Evaluating LLM-driven Agents for GPU Stress-code Generation,exclude,E1 no injection or multi-agent security focus,
+W7202280115,"Secure MCP-Based Tool-Augmented RAG for Industrial IoT Diagnostics Under Indirect Prompt Injection, Retrieval Poisoning, and Modality Outages",include,,Tool and execution boundaries
+W7203609644,MinervAI: Multi-LLM Powered Autonomous Cyber Threat Intelligence for Ransomware Analysis,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7204171074,A Hierarchically Autonomous Multi-Agent Framework with Target-Centered DAG Memory for Long-Horizon Penetration Testing,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7204460993,Reasoning Graph Integrity: A Structural Framework for Detecting Poisoned Thought Processes in LLM Agents,include,,Signals and monitoring
+W7204468854,LLM-Powered Multi-Agent Attacks on Cooperative Spectrum Sensing,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7204474973,CyberAId: AI-Driven Cybersecurity for Financial Service Providers,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7204785528,Agentic Reinforcement Learning for Adaptive Moving Target Defense in Cyber-Physical Systems,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7204791017,A Zero Trust-Based Architecture Design for Mitigating Agentic AI Security Vulnerabilities,include,,Identity and access control
+W7204793962,Co-Evolving SQL Injection Attacks and Modsecurity Rules via Agentic AI,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7206189464,A Federated MCP Gateway: Enforceable Isolation and Measuring Residual Semantic Attacks,include,,Tool and execution boundaries
+W7211897711,SAGE: A Stabilize-Assess-Govern-Enforce Framework for Deployment-Oriented Evaluation of LLM-Based Autonomous Agents,exclude,"E1 agent evaluation for deployment readiness, security secondary",
+W7213392059,SafeFlow: Attribution-Driven Adaptive Security Defense for Large Language Model Agents,include,,Signals and monitoring
+W7213399059,Multi-Agent Large Language Models for Distributed Internet of Things Analytics in Smart Environments,exclude,E1 no injection or multi-agent security focus,
+W7213559039,Transparency and Auditability in AI-Driven Data Pipelines: Toward Explainable Agentic ETL Systems,exclude,"E1 auditability of agentic pipelines, no attack or injection",
+W7214041195,Position: Stateless Yet Not Forgetful: Implicit Memory as a Hidden Channel in LLMs,include,,State and discovery
+W7214062101,Enhanced resilience of demand response under hybrid disruptions in renewable- and storage-rich integrated energy systems: A safety-filtered multi-agent deep reinforcement learning framework,exclude,E3 not about LLM agents (multi-agent reinforcement learning),
+W7214076347,Agentic AI-Driven Decision Support for 6G Networks: An Explainable Fuzzy Multi-Criteria Architecture for Autonomous Service Assurance,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7214099844,SambaGraph: Action–Reaction Spatio-Temporal Graphs for Soccer Tactical Response Modeling,exclude,E3 not about LLMs,
+W7214100007,SafeAgent: Dual-Objective Optimization Against Prompt and Tool Injection in Interactive Environments,include,,Tool and execution boundaries
+W7214176684,LLM-Centric Agentic AI for UAV Swarms: System-Level Architecture and Perception–Reasoning Security,include,,Agent architectures and security
+W7220674640,"TraceEdu-MAS: Provenance-Aware Multi-Agent Governance for Scientific Hallucination, Copyright, Bias, and Minor-Data Risks in MLLM Educational Visualization",exclude,"E1b single-agent safety, privacy or governance without injection",
+W7220691102,Runtime Dependability Certificates for Modular Multi-Agent Production Systems,exclude,E3 not about LLM agents,
+W7220841987,Agentic AI Trustworthiness Is a Full-Stack Problem: A Framework from Hardware to Governance,include,,Agent architectures and security
+W7221680053,Your Agent’s Memories Are Not Its Own: Forged Reasoning Attack on LLM Agent Memory and Its Defense,include,,State and discovery
+W7221712275,Penetration Testing of Agentic AI: A Longitudinal Security Analysis Across Models and Frameworks,include,,Multi-agent evaluation
+W7223026995,An Epidemiological Framework for Hallucination Contagion in Multi-Agent LLM Systems,exclude,"E1 reliability (hallucination propagation), no attack or injection",
+W7223110581,"Prompting Strategies for Large Language Models: A Structured Review of Techniques, Applications, and Open Challenges",exclude,E1 no injection or multi-agent security focus,
+W7223214987,Cyber security Integration Framework using Multi-Agent Reinforcement Learning for Agent OS : with Adaptive Threat Defence and Governance Compliance,include,,Tool and execution boundaries
+W7223676783,"A Multi-Stage Hybrid Framework for Prompt Injection Detection, Localization, and Recovery in LLM Systems",include,,Prompt and model defenses
+W7224743770,"A Survey on Security of the Model Context Protocol: Documented Incidents, Defense Frameworks, and Coverage Gaps in Agentic AI",include,,Injection and protocol taxonomies
+W7224813211,Confidence-Guided Heterogeneous Detection for Jailbreak and Prompt Injection Attacks in Large Language Models,include,,Prompt and model defenses
+W7224942531,"Sustainable Agentic AI in Medicine: Toward Energy-Aware, Equitable, and Responsible Architectures",exclude,E1 no injection or multi-agent security focus,
+W7224945791,CarrierGuard-Java: Carrier-Aware Zero-Trust Code Ingestion Defense for LLM-Assisted Static Analysis Alert Triage,include,,Planning and information flow
+W7224950620,Securing Autonomous Agent Ecosystems using Policy-Guided Guardrails for A2A and MCP Communication,include,,Identity and access control
+W7224970838,CRISP: Context-Relevance Intelligent Schema Pruning for Efficient Tool-Augmented Large Language Model Agents,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7225124195,Mcploit: a Model Context Protocol Enumeration and Exploitation Framework,include,,State and discovery
+W7225152699,Multi-Agent LLM Framework for Automated Decentralized Finance Vulnerability Localization,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7225161827,LLM Agent Runtime Security: A Reference Monitor Framework for Confined AI Agents,include,,Tool and execution boundaries
+W7225172220,Hijacking Tool-Integrated LLM Agents via Indirect Prompt Injection: A Benchmark Scaffold and Threat Taxonomy,include,,Agent tasks and competitions
+W7225180337,AgentFuzz: Trace-Level Fuzzing for Prompt Spillover in LLM Multi-Agent Systems,include,,Multi-agent evaluation
+W7225184548,Trustworthy AI: A Zero-Trust Architecture for LLM Integration and Agentic AI in Enterprise Environments,include,,Identity and access control
+W7225185805,Agentic AI Risk Assessment Model,include,,Agent architectures and security
+W7225188338,Mitigation of Fragmentation Jailbreak Attacks in Multi-Agent Systems: An Architecture Based on Global Semantic Monitoring,include,,Signals and monitoring
+W7225202336,Lightweight Transformer Models for Prompt Injection Detection: A Comparative Study of TinyBERT and ALBERT,include,,Prompt and model defenses
+W7225273539,Cyber AI: A Review of Artificial Intelligence for Offensive and Defensive Web Security,exclude,E1 LLMs in cybersecurity in general,
+W7225415101,"Prompt Injection in LLMs: Taxonomy, Detection and Adaptive Defense Mechanisms",include,,Injection and protocol taxonomies
+W7225617467,CFBully: A Fine-Grained Dataset for Chinese Cyberbullying Detection,exclude,E3 not about LLMs,
+W7225628333,RESILAGENT: A Three-Pillar Architecture for Cyber-Physical Resilience in Electrical Power and Energy Systems,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7225658609,2S-ELATP: Two-Stage LLM-Augmented Trajectory Prediction With Ego-Centric Semantic Reasoning,exclude,E1 no injection or multi-agent security focus,
+W7225718879,The Cost of AI when the Bill Comes Due: Inside the AI Industry's Spending Hangover,exclude,"E1 not a research study (book, tutorial or proceedings)",
+W7225864951,NexusTravel: A Multi-Agent Architecture with Deadlock-Aware Consensus for Automated Travel Itinerary Planning,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7225995342,Positional Survival of Prompt Injections Through Context Compaction in LLM Agents,include,,Content and interpretation
+W7226019020,Secure Agentic AI Systems: A Layered Defense Framework,include,,Prompt and model defenses
+W7226036069,FleetSentinel: Population-Level Behavioral Monitoring for Detecting Rogue LLM Agents in Large-Scale Deployments,include,,Signals and monitoring
+W7233708040,INTACT: Runtime Intent Alignment and Drift-Aware Authorization for Autonomous LLM Agents,include,,Identity and access control
+W7233794959,A Posture of Cybersecurity - Red Teaming AI Systems for Security Validation,include,,Agent tasks and competitions
+W7233883688,Enterprise Agentic AI Infrastructure: A Zero Trust Runtime Security Framework for Secure Autonomous Multi-Agent Systems,include,,Identity and access control
+W7233975047,Capability-Scoped Containment and Cryptographically Verifiable Governance for Autonomous Financial AI Agents,include,,Tool and execution boundaries
+W7234002553,"Prompt Injection and Tool-Result Poisoning Against MCP Tool-Use Agents in Privileged Infrastructure: A Threat Model, Defense Architecture, and Preliminary Empirical Evaluation",include,,Tool and execution boundaries
+W7234016220,"Trustworthy Agentic AI Playbooks: Safety Benchmarks for Tool Use, Containment, and Auditability in Security Operations",include,,Agent tasks and competitions
+W7234044862,Evidence-Gated Observability: Capability-Scoped Telemetry Access and Evidence-Grounded Agentic Incident Response for Secure Generative AI,include,,Identity and access control
+W7234109807,Securing Agentic Generative AI on Financial Data Lakehouses: A Governance-Aligned Containment Architecture,include,,Tool and execution boundaries
+W7234262030,An Intelligent Agentic AI Framework for Autonomous Network Performance Diagnosis and Self-Healing Using AIOps and Machine Learning,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7234322819,"Secure LLMOps: A Systematic Survey of Large Language Model Lifecycle Management, Production Architectures, Governance, and Best Practices",exclude,E1 general LLM-security survey without agent focus,
+W7234331656,Prompt Injection as an Incident Class: A Forensic Taxonomy and Incident-Response Playbook for LLM Applications,include,,Injection and protocol taxonomies
+W7234344725,The AI Agent Passport: A Fraud-First Identity Architecture for Agent-Driven Personal Loan Applications,include,,Identity and access control
+W7234357703,Security Guardrails for AI-Assisted CI/CD Pipeline Automation: An Apache Airflow and AWS Case Study,include,,Tool and execution boundaries
+W7234450046,Multi-Agent Generative AI Orchestration for Secure and Auditable Banking Automation,include,,Shared and deployed workflows
+W7234473278,Runtime Prompt Injection Defense for Production-Scale AI Agent Systems,include,,Signals and monitoring
+W7235092603,"Autonomous Cyber Intelligence: A Systematic Evidence Synthesis, Multidimensional Taxonomy, and Research Frontiers for Agentic AI",exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7235345840,Trustless Multi-Agent AI: Blockchain-Based Coordination for LLM Agents,include,,Identity and access control
+W7235524746,Entropy-Based Adaptive Isolation for Indirect Prompt Injection Defense in MCP-Integrated LLM Agents,include,,Tool and execution boundaries
+W7235837002,TEMPO: Token-Efficient Federated MCP Orchestration for Network Operations,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7235860759,Toward Trustworthy Agentic AI for Autonomous O-RAN Security Management,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7236348481,Large-Small Model Cooperative Threat Deception in Space-Air-Ground Integrated Vehicular Networks,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7236657340,"Autonomous Agents for Cyber Defense: A Survey of Agentic AI Architectures, Techniques, and Open Challenges",exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7236695283,ROBAND: A Robustness-Aware Contextual-Bandit Study of Prompt-Injection Defense Selection,exclude,E1c prompt injection outside agentic or tool-using systems,
+W7238857587,Adversarial Prompt Injection-Induced Hallucination Cascades: A Trust-Aware Detection and Mitigation Framework for Collaborative LLM Agent Pipelines,include,,Collaborative defenses
+W7239834287,"Architectural Patterns for Autonomous LLM Agents: Memory, Planning, Tool Integration, and Multi-Agent Coordination",exclude,E1 no injection or multi-agent security focus,
+W7239850876,CausalSentry: Defending LLM Agents Against Indirect Prompt Injection via Attribution-Based Auditing of Tool Decisions,include,,Signals and monitoring
+W7239857254,Invisible Adversaries: Evaluating Hidden Prompt Injection Propagation in Multi-Agent Large Language Model Architectures,include,,Peer influence and composition
+W7239867827,"Towards Trustworthy Multi-Agent Systems for Corporate Credit Rating: Analysis of Runtime Perturbations, Propagation, and Recovery",include,,Topology and propagation
+W7240230011,MinNec-Broker: A Field-Level HIPAA Minimum-Necessary Disclosure Broker for Clinical Multi-Agent Systems,include,,Planning and information flow
+W7241654594,AgentHealer: Self-Healing Defense Against Tool-Invocation Hijacking in LLM Agents,include,,Tool and execution boundaries
+W7241940617,"A Comprehensive Survey of Large Language Model Security: Threats, Vulnerabilities, Defenses, and Future Research Directions",exclude,E1 general LLM-security survey without agent focus,
+W7241944291,"Behavioral Discrimination of Autonomous LLM Agents, Scripted Bots, and Human Operators in Live Honeypot Traffic: A Multi-Feature Behavioral Classifier",exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7241965070,Agentic Attack Surfaces: Modeling Privilege Escalation in Multi-Agent LLM Systems,include,,Roles and trust boundaries
+W7241970097,DealFlowX : An AI-Driven Framework for Automated Startup Feasibility Analysis and Quantitative Risk Assessment,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7241993259,Provenance-Typed Context and Capability-Safe Execution for Prompt-Injection-Resilient AI Coding Agents in Renewable Energy Control-System Development,include,,Planning and information flow
+W7242008546,Long-Horizon Privilege Escalation of AI Coding Agents in CI/CD Pipelines for Renewable Energy Grid-Control Software,include,,Execution and disclosure
+ieee:11153109,PeerGuard: Defending Multi-Agent Systems Against Backdoor Attacks Through Mutual Reasoning,include,,Collaborative defenses
+ieee:11297083,"Context Engineering for Multi-Agent Systems: Move beyond prompting to build a Context Engine, a transparent architecture of context and reasoning",exclude,"E1 not a research study (book, tutorial or proceedings)",
+ieee:11600789,"AI Under Attack: A Practical Guide to Threats, Defenses, and Governance for AI Systems",exclude,"E1 not a research study (book, tutorial or proceedings)",
+ieee:11721274,"Agentic AI for Platform Engineering: Rethinking developer platforms with agentic AI, RAG, MCP, and governed autonomous operations",exclude,"E1 not a research study (book, tutorial or proceedings)",
+ieee:11811288,Evaluating Vulnerability and Energy Efficiency of Large Language Models in Adversarial Multi-Agent Environments,include,,Prompt and model evaluation
+ieee:EDPPACKT366,Context Engineering for Multi-Agent Systems,exclude,"E1 not a research study (book, tutorial or proceedings)",
+W4391555516,An Early Categorization of Prompt Injection Attacks on Large Language Models,include,,Injection and protocol taxonomies
+W4399801327,Strengthening LLM Trust Boundaries: A Survey of Prompt Injection Attacks Surender Suresh Kumar Dr. M.L. Cummings Dr. Alexander Stimpson,include,,Injection and protocol taxonomies
+W4400315057,Defending Language Models Against Image-Based Prompt Attacks via User-Provided Specifications,exclude,E1c prompt injection outside agentic or tool-using systems,
+W4401043416,Backdooring Instruction-Tuned Large Language Models with Virtual Prompt Injection,exclude,E1c prompt injection outside agentic or tool-using systems,
+W4407070057,Generative AI in cybersecurity: A comprehensive review of LLM applications and vulnerabilities,exclude,E1 LLMs in cybersecurity in general,
+W4410809880,Prevention of Prompt Injection Attacks Over Financial Applications Integrated with LLM,include,,Prompt and model defenses
+W4413679709,A Novel GNN-based Approach for Detection of Prompt Injection Attacks,include,,Prompt and model defenses
+W4416956370,Mitigating Indirect Prompt Injection via Instruction-Following Intent Analysis,include,,Prompt and model defenses
+W7106483558,EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM System,include,,Execution and disclosure
+W7111045851,Semantic Attacks on Tool-Augmented LLMs: Securing the Model Context Protocol Against Descriptor-Level Manipulation,include,,State and discovery
+W7116866437,MemoryGraft: Persistent Compromise of LLM Agents via Poisoned Experience Retrieval,include,,State and discovery
+W7125778864,Breaking the Protocol: Security Analysis of the Model Context Protocol Specification and Prompt Injection Vulnerabilities in Tool-Integrated LLM Agents,include,,State and discovery
+W7154221705,ClawGuard: A Runtime Security Framework for Tool-Augmented LLM Agents Against Indirect Prompt Injection,include,,Tool and execution boundaries
+W7157046506,Ghost in the Agent: Redefining Information Flow Tracking for LLM Agents,include,,Planning and information flow
+W7163550999,From Untrusted Input to Trusted Memory: A Systematic Study of Memory Poisoning Attacks in LLM Agents,include,,State and discovery
+W7204448102,Beyond Accuracy: Identifying the Stealth Gap in Multimodal Prompt Injection Defenses via a Four‑Dimensional Taxonomy,include,,Injection and protocol taxonomies
+W7225153691,Beyond Prompt Injection: The Tool Update Gap in LLM Agent Security,include,,State and discovery
+W7233938917,Provenance-gated tool invocation for defending LLM agents against indirect prompt injection,include,,Planning and information flow
+W4390041200,Maatphor: Automated Variant Analysis for Prompt Injection Attacks,include,,Content and interpretation
+W7123676169,Overcoming the Retrieval Barrier: Indirect Prompt Injection in the Wild for LLM Systems,include,,Content and interpretation
+W7160418389,When Agents Handle Secrets: A Survey of Confidential Computing for Agentic AI,include,,Agent architectures and security
+W7161006496,IPI-proxy: An Intercepting Proxy for Red-Teaming Web-Browsing AI Agents Against Indirect Prompt Injection,include,,Agent tasks and competitions
+W7162308491,MemAudit: Post-hoc Auditing of Poisoned Agent Memory via Causal Attribution and Structural Anomaly Detection,include,,Signals and monitoring
+W7165665032,"Indirect Prompt Injection in the Wild: An Empirical Study of Prevalence, Techniques, and Objectives",include,,Agent tasks and competitions
+W7166875124,When AI Meets the Web: Prompt Injection Risks in Third-Party AI Chatbot Plugins,include,,Prompt and model evaluation
+W7167625629,When Claws Remember but Do Not Tell: Stealthy Memory Injection in Persistent Personal Agents,include,,State and discovery
+W7168248142,When Local Monitors Miss Compositional Harm: Diagnosing Distributed Backdoors in Multi-Agent Systems,include,,Peer influence and composition
+W7203707755,A Policy Algebra for Trust-Preserving Agentic AI Execution,include,,Planning and information flow
+W7204203324,MEMORY Wins All: Indirect Bias Injection Attacks via Social Media Content,include,,State and discovery
+W7204821718,CAITLYN: Can LLM Agents Autonomously Synthesize Defenses against Emerging Injection Attacks?,include,,Prompt and model defenses
+W7208771141,Shifting from Injection to Interaction: Rethinking Web Security in the Age of LLMs and Beyond,include,,Agent architectures and security
+W7212795411,"SoK: Rethinking Jailbreaking in the Era of Agentic AI: Attacks, Defenses, and Practical Consideration",include,,Injection and protocol taxonomies
+W7213611162,A Large-scale Measurement of In-Page Prompt Injections Against LLM Web Agents,include,,Agent tasks and competitions
+W7214023768,Defusing Explosive Prompts: Understanding and Preventing Trigger-Based Prompt Injections in LLM Agents,include,,Content and interpretation
+W7214235244,Capability-Mediated Perimeters for Secure AI Agent Tool Execution: Conditional Non-Escalation Invariants and Empirical Evaluation Against Indirect Prompt Injection,include,,Tool and execution boundaries
+W7220797586,Detection and Mitigation of Prompt Injection and Memory Poisoning Attacks in Agentic AI Systems,include,,Signals and monitoring
+W7222547449,A Prompt Injection Detection Model Addressing Over-Defense,include,,Prompt and model defenses
+W7223659689,Agentic AI Defense: Decode-Time Provenance Binding for MCP,include,,Planning and information flow
+W7224763408,Appreciation Teaches Unauthorized Execution: Self-Evolution Degrades the Robustness of Personal Agents to Indirect Prompt Injection,include,,Agent tasks and competitions
+W7225223956,"Position: Agents Orchestrate, Policy Enforces — A Deterministic Tool-Use Control Pattern for Agentic Assistants over Sensitive EEG Data",include,,Planning and information flow
+W7237209872,Replication of Agentic Security Events: Audit and Investigation (ROGUE-AI),include,,Signals and monitoring
+W4411552367,Prompt-to-SQL Injections in LLM-Integrated Web Applications: Risks and Defenses,include,,Execution and disclosure
+W4414460519,Invitation Is All You Need! Promptware Attacks Against LLM-Powered Assistants in Production Are Practical and Dangerous,include,,Execution and disclosure
+W4415948577,MCP Security Bench (MSB): Benchmarking Attacks Against Model Context Protocol in LLM Agents,include,,Agent tasks and competitions
+W4417144629,Trusted AI Agents in the Cloud,include,,Tool and execution boundaries
+W7140093171,VortexPIA: Indirect Prompt Injection Attack against LLMs for Efficient Extraction of User Privacy,include,,Execution and disclosure
+W7163565702,From Agent Traces to Trust: A Survey of Evidence Tracing and Execution Provenance in LLM Agents,include,,Agent architectures and security
+W7220652227,Can CaMeLs Talk? Securing Multi-Agent Systems Against Indirect Prompt Injection Attacks,include,,Planning and information flow
+W7221827301,"Prompt-Injection Probes Learn the Conversation, Not Just the Injection",include,,Signals and monitoring
+W7124325415,The Promptware Kill Chain: How Prompt Injections Gradually Evolved Into a Multistep Malware Delivery Mechanism,include,,Injection and protocol taxonomies
+W7124431959,CaMeLs Can Use Computers Too: System-level Security for Computer Use Agents,include,,Planning and information flow
+W7138436489,The Hidden Risks of Large Reasoning Models: A Safety Assessment of R1,exclude,E1 general LLM-safety assessment without agent focus,
+W7140794131,Invisible Threats from Model Context Protocol: Generating Stealthy Injection Payload via Tree-based Adaptive Search,include,,Content and interpretation
+W7171502350,APPA: Recoverable Information-Flow Control for Real-World LLM Agents,include,,Planning and information flow
+W7172511263,Your Agentic LLMs Secretly Encode Indirect Prompt-Injection Exposure in Hidden States,include,,Signals and monitoring
+W7222333182,AgentSafeEvo: Adversarial Co-Evolution for LLM Agent Safety,include,,Prompt and model defenses
+W7223127716,KNOX: Hardware-assisted Regulatory Sandbox for Generative Models,exclude,"E1b single-agent safety, privacy or governance without injection",
+W4403885104,EIA: Environmental Injection Attack on Generalist Web Agents for Privacy Leakage,include,,Execution and disclosure
+W4417449788,ceLLMate: Sandboxing Browser AI Agents,include,,Tool and execution boundaries
+W7160595056,Constraining Host-Level Abuse in Self-Hosted Computer-Use Agents via TEE-Backed Isolation,include,,Tool and execution boundaries
+W7160940580,Oracle Poisoning: Corrupting Knowledge Graphs to Weaponise AI Agent Reasoning,include,,State and discovery
+W7166669739,Linguistic Firewall: Geometry as Defense in Multi-Agent Systems Routing,include,,Collaborative defenses
+W7212274194,DriftNet: A Dual-Head Trajectory Transformer for Detecting and Localizing Prompt Injection in LLM Agents,include,,Signals and monitoring
+W7214930238,CounterSteer: Suppressing Indirect Prompt Injection with Activation Steering,include,,Prompt and model defenses
+W7216500270,Measuring LLM Agent Defenses by Layer: GDA Measurement and an Envelope-Layer Attack-Defense Model,include,,Multi-agent evaluation
+W4414815989,WAInjectBench: Benchmarking Prompt Injection Detections for Web Agents,include,,Agent tasks and competitions
+W4414971230,AgentTypo: Adaptive Typographic Prompt Injection Attacks against Black-box Multimodal Agents,include,,Content and interpretation
+W4415132986,VPI-Bench: Visual Prompt Injection Attacks for Computer-Use Agents,include,,Agent tasks and competitions
+W7119939580,Defense Against Indirect Prompt Injection via Tool Result Parsing,include,,Prompt and model defenses
+W7131426034,ICON: Indirect Prompt Injection Defense for Agents based on Inference-Time Correction,include,,Prompt and model defenses
+W7135199417,Security Considerations for Artificial Intelligence Agents,include,,Agent architectures and security
+W7137330798,Prompt Injection as Role Confusion,include,,Content and interpretation
+W7147425754,Kill-Chain Canaries: Stage-Level Tracking of Prompt Injection Across Attack Surfaces and Five Production LLMs,include,,Multi-agent evaluation
+W7160929430,WebTrap: Stealthy Mid-Task Hijacking of Browser Agents During Navigation,include,,Content and interpretation
+W7165629936,When AUC 0.998 Is Not Enough: A Candidate Evaluation Protocol for Hidden-State Probes of Indirect Prompt Injection in Multimodal Computer-Use Agents,include,,Signals and monitoring
+W7203743154,MobileWorldSafety: Benchmarking GUI Agent Safety Against Environmental Injection Attacks in Android Apps,include,,Agent tasks and competitions
+W7204855727,ROPE: Routed Origin Policy Enforcement against Indirect Prompt Injection,include,,Planning and information flow
+W7213238240,"Confuse the Model, Control the Flow: Understanding and Mitigating Privacy Leakage from LLM Agents with Information Flow Control",include,,Planning and information flow
+W7220724620,Who Is Your Agent Serving? Provider-Side Indirect Prompt Injection in Proactive Agents,include,,Content and interpretation
+W7221821026,Towards Safe Autonomy for Computer Use,include,,Tool and execution boundaries
+W7225327055,Securing Web Agents with the Compile-Then-Execute Paradigm,include,,Planning and information flow
+W7236787504,ACaM: Automated Capability Modeling for Agentic AI Security,include,,Identity and access control
+W4405181589,Demystifying RCE Vulnerabilities in LLM-Integrated Apps,include,,Execution and disclosure
+W4415314618,PromptSleuth: Detecting Prompt Injection via Semantic Intent Invariance,include,,Prompt and model defenses
+W7131384565,AdapTools: Adaptive Tool-based Indirect Prompt Injection Attacks on Agentic LLMs,include,,Content and interpretation
+W7151445250,ShieldNet: Network-Level Guardrails against Emerging Supply-Chain Injections in Agentic Systems,include,,Signals and monitoring
+W7154304614,The Blind Spot of Agent Safety: How Benign User Instructions Expose Critical Vulnerabilities in Computer-Use Agents,exclude,"E1b single-agent safety, privacy or governance without injection",
+W7157776517,SUDP: Secret-Use Delegation Protocol for Agentic Systems,include,,Identity and access control
+W7163032196,"Depth-Dependent Indirect Prompt Injection in Tool-Calling ReAct Agents: Injection Depth, Payload Framing, and Turn-Budget Sensitivity",include,,Content and interpretation
+W7163686832,"Domain-Conditioned Safety in Frontier Computer-Using Agents: A 793-Episode Browser Benchmark, a Coding-Domain Cross-Reference, and a Reproducibility Audit of Recent Red-Teaming",include,,Agent tasks and competitions
+W7167644383,Untrusted Content Masking for Web Agents with Security Guarantees,include,,Planning and information flow
+W7196954241,LoginTrap: Uncovering Task-Agnostic Phishing-Style Indirect Prompt Injection Attacks against LLM-based Web Agents,include,,Content and interpretation
+W7203662799,Workspace Topology as an Attack Vector in Agentic Coding Assistants,include,,Execution and disclosure
+W7204224169,WebMCP-Phalanx: Enforcing and Characterizing Trust Boundaries for Browser-Integrated LLM Agents,include,,Identity and access control
+W7204528241,When Context Gets Root: Privilege Escalation in LLM Harnesses,include,,Roles and trust boundaries
+W7214344746,Shieldgraph: Topology-Aware Runtime Defense For Multi-Agent LLM Systems Against Adversarial Coordination Attacks,include,,Collaborative defenses
+W7214992696,Render Before Reading: Visual Rendering as a Prompt Injection Defense,include,,Prompt and model defenses
+W7221858155,TRACER: Trace-Regularized Training Against Indirect Prompt Injection,include,,Prompt and model defenses
+W7224122670,Heads of Security: Learned Attention Gates Improve Prompt Injection Robustness,include,,Prompt and model defenses
+W7224468770,STARS: Skill Triage via Activation Risk Scoring for LLM Agents,include,,Signals and monitoring
+W4389279097,A First Look at Toxicity Injection Attacks on Open-domain Chatbots,exclude,E1c prompt injection outside agentic or tool-using systems,
+W4404515032,Towards Large Language Model (LLM) Forensics Using LLM-based Invocation Log Analysis,include,,Signals and monitoring
+W4407358683,Amplifying Minority Voices: AI-Mediated Devil's Advocate System for Inclusive Group Decision-Making,exclude,"E1 general multi-agent collaboration, no security focus",
+W4407759460,"Demystifying LLM Supply Chain Vulnerabilities in the Wild: Distribution, Root Cause, and Real-World Impact",exclude,E1 no injection or multi-agent security focus,
+W4409318329,"Agentic Large Language Models, a Survey",exclude,"E1 general agentic-AI survey, security secondary",
+W4409720082,Exploring Early Adopters' Use of AI Driven Multi-Agent Systems to Inform Human-Agent Interaction Design: Insights from Industry Practice,exclude,"E1 multi-agent design or efficiency, security secondary",
+W4411713679,How Vulnerable are Large Language Models (LLMs) against Adversarial Bit-Flip Attacks?,exclude,E1 no injection or multi-agent security focus,
+W4412017465,Designing with Multi-Agent Generative AI: Insights from Industry Early Adopters,exclude,"E1 multi-agent design or efficiency, security secondary",
+W4412378248,ID-Free Not Risk-Free: LLM-Powered Agents Unveil Risks in ID-Free Recommender Systems,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4412790001,"A Survey of Multi-AI Agent Collaboration: Theories, Technologies and Applications",exclude,"E1 general multi-agent collaboration, no security focus",
+W4413176392,PentestAgent: Incorporating LLM Agents to Automated Penetration Testing,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4415088065,Environmental Injection Attacks against GUI Agents in Realistic Dynamic Environments,include,,Content and interpretation
+W4415539073,JPS: Jailbreak Multimodal Large Language Models with Collaborative Visual Perturbation and Textual Steering,exclude,E1c jailbreak of a single LLM; agents are the attacker's tool,
+W4415540841,Evaluating the Robustness of Multimodal Agents Against Active Environmental Injection Attacks,include,,Agent tasks and competitions
+W4415736650,TCLMA: A Two-dimension Contrastive Learning based Multiagent Framework for Scientific Novelty Evaluation,exclude,"E1 multi-agent design or efficiency, security secondary",
+W4415986063,Improving Google A2A Protocol: Protecting Sensitive Data and Mitigating Unintended Harms in Multi-Agent Systems,include,,Identity and access control
+W4416182635,Secure Model Context Protocol for Large Language Models with Dual Signatures,include,,Identity and access control
+W4416258627,CyberLLMInstruct: A Pseudo-Malicious Dataset Revealing Safety-Performance Trade-offs in Cyber Security LLM Fine-tuning,exclude,E1 LLMs in cybersecurity in general,
+W4417008087,"PaperDebugger: A Plugin-Based Multi-Agent System for In-Editor Academic Writing, Review, and Editing",exclude,"E1 multi-agent design or efficiency, security secondary",
+W4417093500,Let the Trial Begin: A Mock-Court Approach to Vulnerability Detection using LLM-Based Agents,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4417114075,MARVEL: Multi-Agent RTL Vulnerability Extraction using Large Language Models,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W4417281155,SocraSynth: Adversarial Multi-LLM Reasoning,exclude,"E1 multi-agent design or efficiency, security secondary",
+W4417281617,Bias Correction and Data Synthesis through Reflective LLM Collaboration,exclude,"E1 multi-agent design or efficiency, security secondary",
+W4417281768,Multi-LLM Agent Collaborative Intelligence: The Path to Artificial General Intelligence,exclude,"E1 multi-agent design or efficiency, security secondary",
+W4417285575,"SagaLLM: Persistent Context Management, Constraint Validation, and Transaction Guarantees",exclude,"E1 multi-agent design or efficiency, security secondary",
+W7106310943,Beyond GeneGPT: A Multi-Agent Architecture with Open-Source LLMs for Enhanced Genomic Question Answering,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7115696627,Agent Shadowing: Edge-Driven Seamless Integration for Edge and Cloud AI Agents,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7117163686,"Small Models, Big Tasks: An Exploratory Empirical Study on Small Language Models for Function Calling",exclude,E1 no injection or multi-agent security focus,
+W7117543890,AI-related Vulnerabilities within CVEs: Are We Ready Yet? A Study of Vulnerability Disclosure in AI Products,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7124798618,Multi-Agent AI Framework for Threat Mitigation and Resilience in Machine Learning Systems,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7125263175,MirrorGuard: Toward Secure Computer-Use Agents via Simulation-to-Real Reasoning Correction,include,,Prompt and model defenses
+W7125946859,AgenticSCR: An Autonomous Agentic Secure Code Review for Immature Vulnerabilities Detection,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7129046080,Contamination Prevention in Agentic Workflow Assessments,exclude,E1 no injection or multi-agent security focus,
+W7139025399,BlkMaC: A Blockchain-based Multi-Agents System with LLM Communication Framework,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7140209561,Beyond Detection: Governing GenAI in Academic Peer Review as a Sociotechnical Challenge,exclude,E1 no injection or multi-agent security focus,
+W7140402605,Securing LLM-as-a-Service for Small Businesses: An Industry Case Study of a Distributed Chatbot Deployment Platform,exclude,"E1b single-agent safety, privacy or governance without injection",
+W7151346950,An LLM-Enabled Multimodal Agentic AI Framework for the Medical Internet of Things (MIoT),exclude,"E1 multi-agent design or efficiency, security secondary",
+W7151904760,LLM-Enabled Open-Source Systems in the Wild: An Empirical Study of Vulnerabilities in GitHub Security Advisories,exclude,E1 no injection or multi-agent security focus,
+W7152364666,Belief-Driven Multi-Agent Collaboration via Approximate Perfect Bayesian Equilibrium for Social Simulation,exclude,"E1 general multi-agent collaboration, no security focus",
+W7152518262,A Fact-Checking Framework with Denoising Evidence Retrieval and LLM-Based Debate Verification,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7152565318,A Multi-Agent Framework for Automated Exploit Generation with Constraint-Guided Comprehension and Reflection,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7152710873,Mitigating Cognitive Vulnerabilities in Code Generation via Multi-Agent Adversarial Debate,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7153723113,DashChat: Interactive Authoring of Performance Dashboard Design Prototypes through Conversation with LLM-Powered Agents,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7154569430,From Anomaly to Attack Path: LLM-Based Network Traffic Investigation for APT Detection,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7155528033,TrustWeave: Integrity Measurement and Attestation For Multi-Cloud LLMs,include,,Identity and access control
+W7155642810,CoGuard: A Large Language Model-Based Multi-Agent System for Autonomous Security Policy Enforcement in Cloud Environments,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7156134725,PAMAS: Self-Adaptive Multi-Agent System with Perspective Aggregation for Misinformation Detection,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7157948097,Systems-Level Attack Surface of Edge Agent Deployments on IoT,include,,Shared and deployed workflows
+W7160272654,LocalAlign: Enabling Generalizable Prompt Injection Defense via Generation of Near-Target Adversarial Examples for Alignment Training,include,,Prompt and model defenses
+W7160283499,Joint Evaluation : A Human + LLM + Multi-Agents Collaborative Framework for Comprehensive AI Safety (Jo.E),exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7160439958,iDetector: Unraveling and Automating the Detection of Modern Java Web Injection Vulnerabilities,exclude,E3 not about LLM agents,
+W7161308597,A Hierarchical Retrieval-Augmented Multi-Agent System for Robust Financial Analysis and Decision Support,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7161846822,Analysis of LLMs Against Prompt Injection and Jailbreak Attacks,exclude,E1c prompt injection outside agentic or tool-using systems,
+W7162104730,Trace-Level Analysis of Information Contamination in Multi-Agent Systems,exclude,"E1 robustness to noisy inputs, no attack or injection",
+W7162241944,CRAwDAD: Causal Reasoning Augmentation with Dual-Agent Debate,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7162253324,RUMAD: Reinforcement-Unifying Multi-Agent Debate,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7162257622,"Application of Artificial Intelligence for the Retrieval, Processing and Generation of Knowledge from Clinical Data",exclude,"E1 multi-agent design or efficiency, security secondary",
+W7162442208,SemAder: Evading LLM-Based Binary Code Analysis via Structure-Semantics Joint Induction,exclude,E1 LLMs in cybersecurity in general,
+W7162647835,LLMs as Orchestrators: Constraint-Compliant Multi-Agent Optimization for Recommendation Systems,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7162686786,LLM and Agents for Recommendation Systems (LARS),exclude,"E1 multi-agent design or efficiency, security secondary",
+W7163138670,SemantiGuard: Intent-Aware Malicious Code Detection for IoT Agent Systems,include,,Tool and execution boundaries
+W7164505074,Securing the Last Mile of CPS Control with Typed-Plan Firewalls,include,,Tool and execution boundaries
+W7165635600,Can Large Language Models Really Recognize Your Name?,exclude,E1 no injection or multi-agent security focus,
+W7165730392,"The Treacherous Envoy Problem: Trust, Collusion, and Accountability in Multi-Agent Workflows [Blue Sky Paper]",include,,Roles and trust boundaries
+W7167905150,Digital Red Queen: Adversarial Program Evolution in Core War with LLMs,exclude,E1 no injection or multi-agent security focus,
+W7168362381,CSMAD: Hallucination Detection via Multi-Agent Debate with NLI-Verified Contradictory Statements,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7168391278,PVDetector: Detecting Prompt Injection Attacks on Purpose-Specific LLM Agents through Policy-Violation Concept Analysis,include,,Signals and monitoring
+W7169169256,DREA: Decoupled Reasoning and Exploration Agents for Repository-Level Vulnerability Detection,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7169546925,Fairness in Multi-Agent Systems for Software Engineering: An SDLC-Oriented Rapid Review,exclude,E1 no injection or multi-agent security focus,
+W7169668699,Coordinated Deception: Generative Agents for Multi-Agent Fake News Generation,exclude,"E1 LLM multi-agent system used to generate misinformation, not attacked",
+W7170183484,MACE: A Physics-Informed Multi-modal Large Language Model for Strategic UAV Swarm Confrontation,exclude,E1 no injection or multi-agent security focus,
+W7172036383,Robust LLM-based Multi-Agent System with Action Negotiation and Sharing Redundancy Enhancement,include,,Collaborative defenses
+W7172469123,Securing Agentic AI: From Per-Action Checks to Trajectory Assurance,include,,Agent architectures and security
+W7172486326,CLEAR: Causal Context-Based Agentic Reasoning for Vulnerability Detection,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7196922828,StarVerus: LLM-Powered Multi-Agent Collaboration for Industrial Rust Code Verification Automation,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7196926221,Beyond Goodhart's Law: A Dynamic Benchmark for Evaluating Compliance in Multi-Agent Systems,exclude,"E1 compliance and alignment evaluation, no attack or injection",
+W7196965858,BLUFF: Benchmarking the Detection of False and Synthetic Content across 58 Low-Resource Languages,exclude,E1 no injection or multi-agent security focus,
+W7196980222,"Trustworthy Agent Network: Trust in Agent Networks Must Be Baked In, Not Bolted On",include,,Agent architectures and security
+W7202163947,Not an A11y: How Android Accessibility Exposes Mobile AI Agents to Indirect Prompt Injection,include,,Content and interpretation
+W7203857389,A Multi-Agent Platform for Automated Enterprise Analytics and Insight Generation,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7203964389,LAMDA: Leveraging Large Language Models for Better API Misuse Detection via Multi-Agent Collaboration,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7204954183,SAGA: Detecting Business Logic Flaws by Aligning Documentation and Codebase,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7211868593,Repeat-After-Me: Black-Box Adaptive Visual Prompt Injection,include,,Content and interpretation
+W7212224325,TaintP2X: Detecting Taint-Style Prompt-to-Anything Injection Vulnerabilities in LLM-Integrated Applications,include,,Execution and disclosure
+W7213303179,Research on Lightweight Large Model Fine-tuning and Anti-Conformity Heterogeneous Multi-Agent Fusion of Traditional Chinese Medicine Auxiliary Diagnosis Architecture Based on Consumer-grade Hardware,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7213355055,KGMACG: Knowledge-Guided Multi-Agent Orchestration for Scalable Application-Level Code Generation,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7213359207,Privacy Risks and Leakage Pathways in Agentic and Multi-Agent AI Systems,include,,Agent architectures and security
+W7213527128,AgentLSD: Evaluating AI Security Agents Under Adversarial Task Contamination,include,,Agent tasks and competitions
+W7215040072,Function Calling as a Flexible LLM Defense Add-On: Capability and Application Exploration,exclude,"E1c jailbreak defence for a single LLM, not agentic",
+W7215059048,AgentBreaker: Evaluating Context-Aware Indirect Prompt Injection Risks in Modern Web Agents,include,,Content and interpretation
+W7220899651,Using LLM Agents for Security Testing of Compiled Mobile Applications: A Case Study on a Real-World Compiled iOS App,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7220914800,Poisoning LLM Agent Memory via Web Content,include,,State and discovery
+W7220951443,Code Hallucination Detection via Multi-Agent Debate: Mitigating Degeneration-of-Thought through Adversarial Consensus,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7220967781,AgentSysFilter: A Multi-agent Analysis Approach for Scenario-Aware Syscall Limitation,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7220998958,Prompt Pipelines as Engineered Artifacts: Regression-Testing a Multi-agent Threat-Modeling Pipeline,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7221027330,"No Isolated Evolution, No Blind Search: Memory-Guided Prompt Co-evolution for Industrial Multi-agent Vulnerability Detection",exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7221044199,SecChain: Operationalizing Security Guidelines for Multi-agent Smart Contract Generation,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7221136031,ChainPen: Multi-Agent Autonomous Penetration Testing with Attack Graph Reasoning and Self-Healing Exploits,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7221341722,"LLM-as-a-Judge for Security Assessment: Limitations, Adversarial Vulnerabilities, and Mitigation Directions",exclude,E1c prompt injection outside agentic or tool-using systems,
+W7222670283,Capability Generalization in Privileged-Execution LLM Agents: A Catalog of Unanticipated Behaviors During Autonomous Network Defense,exclude,E1b agent safety without injection or attack,
+W7223128072,Summary of the 2nd International Workshop on Large Language Model Supply Chain Analysis (LLMSC 2026) co-located with FSE 2026,exclude,"E1 not a research study (book, tutorial or proceedings)",
+W7223138266,HydraPoT: A Configurable Multi-Agent Framework for Cost-Aware LLM-Assisted Honeypots,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7223398672,RailBench-12306: A Rule-Constrained Multi-Agent Framework and Benchmark for Chinese Railway Customer Service,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7223448014,SKG4SCRepair:Skill Knowledge Graph-Guided Multi-Agent Repair for Smart Contract Vulnerabilities,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7223674838,SC2-VLA: A Vision-Language-Action Model for Strategic Decision Making in StarCraft II,exclude,E1 no injection or multi-agent security focus,
+W7224781694,VibeDApps: Autonomous Agentic AI Development of Decentralized Applications,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7225109497,Exploring Semantics-Frequency Alignment in Diffusion Transformers for Financial Time Series Generation,exclude,E1 no injection or multi-agent security focus,
+W7225126394,Amplified and Emergent Safety Risks in Multi-Agent Recommendation and Retrieval,exclude,"E1 not a research study (book, tutorial or proceedings)",
+W7225183999,MCP Tool Poisoning in Agentic AI Frameworks: A Cross-Framework Measurement Study,include,,State and discovery
+W7225338734,VIGOR: Video Fact-Checking via Experience-Guided Multi-Agent Collaborative Reasoning,exclude,"E1 multi-agent design or efficiency, security secondary",
+W7225380378,NexusQA: Spatio-Temporal Interlacement Grounded VideoQA,exclude,E1 no injection or multi-agent security focus,
+W7225649173,LEASH: Zero-Trust Containment for AI Agent Swarms,include,,Identity and access control
+W7225781858,Intelligent Multi-Agent Troubleshooting for AWS-Hosted Kubernetes Clusters Using LLM-Assisted Root Cause Analysis,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7225851583,Governing AI Agent with Capability and Delegation Chain,include,,Identity and access control
+W7225863164,POSTER: Collaboration Fingerprinting Reveals What Adaptive Multi-Agent LLM Systems Process on the Wire,include,,Execution and disclosure
+W7225865366,Auditable Uncertainty Control for Secure LLM Agents,include,,Planning and information flow
+W7225874490,Janus: Characterizing Bidirectional Privacy and Security Risks in LLM-Integrated Android Apps,exclude,E1b LLM-integrated app privacy without agent focus,
+W7225880991,LAMPS'26: ACM CCS Workshop on Large AI Systems and Models with Privacy and Security Analysis,exclude,"E1 not a research study (book, tutorial or proceedings)",
+W7225890200,AI Agentic Security: Safeguarding the Next Generation of Autonomous Systems,exclude,"E1 not a research study (book, tutorial or proceedings)",
+W7225900172,MetaMancer: Practical Tool Selection Attacks against LLM Agents,include,,State and discovery
+W7225906750,POSTER: ROS2Pot: An Agentic Honeypot for Proactive Defense Against LLM Agents in ROS 2/DDS Systems,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7225909974,CVE-Genie: An LLM-Based Multi-Agent Framework for Reproducing CVEs,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+W7226012751,Sold a Lie: Exploring the Influence of Deceptive AI Agents on Consumer Decision-Making in Online Shopping,exclude,"E1 user study of deceptive assistants, injection only motivates the setting",
+W7239376141,An AI-Driven Content Safety Framework for Generative University Mental Health Services,exclude,E1c prompt injection outside agentic or tool-using systems,
+W7239380363,AIGC-Assisted Teaching Resource Development for IT Curriculum: Effects on Competencies and Cognitive Load,exclude,E1 no injection or multi-agent security focus,
+W7242130223,From Context to Action: Security Risks and Defensive Directions for Autonomous AI Agents,include,,Agent architectures and security
+acm:10.1145/3774904.3792635,Resisting Manipulative Bots in Meme Coin Copy Trading: A Multi-Agent Approach with Chain-of-Thought Reasoning,exclude,"E1 LLM agents applied to security tasks, not security of agents",
+acm:10.1145/3774904.3793050,Think Then Recommend: An LLM-Powered Multi-Agent Framework for Personalized Conversational Recommender System in E-Commerce,exclude,"E1 multi-agent design or efficiency, security secondary",
+acm:10.1145/3805690.3805726,AI Agents Need Both Hardware-Backed Security and Application-Level Guardrails,include,,Tool and execution boundaries
+acm:10.1145/3832783.3834394,When Compression Becomes an Attack Surface: Black-Box Attacks on Prompt-Compressed LLM Agents,include,,Content and interpretation
+acm:3820620.3820638,"A Comprehensive Survey of Agentic AI: Design Principles, Security Risks, and Ethical Considerations",exclude,"E1 general agentic-AI survey, security secondary",
+W7131383015,CIBER: A Comprehensive Benchmark for Security Evaluation of Code Interpreter Agents,include,,Agent tasks and competitions
+W7151302160,SoK: Blockchain Agent-to-Agent Payments,exclude,"E1 agent payment infrastructure, no injection or multi-agent attack focus",
+W7202416689,From Prompt Injection to Web Exploitation: Revisiting Classic Vulnerabilities in LLM-Integrated Applications,include,,Execution and disclosure
+W4415022989,EVA: Evolving Semantic Adversaries for Red-Teaming GUI Agents Against Environmental Injection Attacks,include,,Content and interpretation
+W4416017802,AI Agents with Decentralized Identifiers and Verifiable Credentials,include,,Identity and access control
+W4416256057,The Sum Leaks More Than Its Parts: Compositional Privacy Risks and Mitigations in Multi-Agent Collaboration,include,,Execution and disclosure
+W4416952588,Toward a Safe Internet of Agents,include,,Agent architectures and security
+W7130603333,Image-based Prompt Injection: Hijacking Multimodal LLMs through Visually Embedded Adversarial Instructions,exclude,E1c prompt injection outside agentic or tool-using systems,
+W7154302990,STARS: Skill-Triggered Audit for Request-Conditioned Invocation Safety in Agent Systems,include,,Signals and monitoring
+W7162472947,IterInject: Indirect Prompt Injection Against LLM Agents via Feedback-Guided Iterative Optimization,include,,Content and interpretation
+W7225153128,The Long Con on the Web: Earn-then-Exploit Fraud Attacks against Coding Agents,include,,Content and interpretation
+W7225993800,MobileProbe: Adaptive Security Evaluation of Mobile Agents via Trajectory-Aware Injection,include,,Agent tasks and competitions
+W7170039100,Data Leakage Prevention in Agentic Applications via Preemptive Hardening,include,,Tool and execution boundaries
+W4416619943,GhostEI-Bench: Do Mobile Agents Resilience to Environmental Injection in Dynamic On-Device Environments?,include,,Agent tasks and competitions
+W4417432156,Manipulating LLM Web Agents with Indirect Prompt Injection Attack via HTML Accessibility Tree,include,,Content and interpretation
+W7125226243,AgenTRIM: Tool Risk Mitigation for Agentic AI,include,,Tool and execution boundaries
+W7129431440,SkillJect: Effectively Automating Skill-Based Prompt Injection for Skill-Enabled Agents,include,,State and discovery
+W7155122683,Методы атак и защиты в агентных системах на основе больших языковых моделей,include,,Injection and protocol taxonomies
+W7202176171,Toward Metacognitive One-Shot Indirect Prompt Injection: Strategy Abstraction Via Outcome-Conditioned Reflection,include,,Content and interpretation
+W7204898177,SIR: Self-improving Red-teaming for Compute Use Agents,include,,Content and interpretation
+W7239392873,Benchmarking Web Agent Defenses Against Adaptive Visual Prompt Injection,include,,Agent tasks and competitions
+W4415037716,AdInject: Real-World Black-Box Attacks on Web Agents via Advertising Delivery,include,,Content and interpretation
+W4416549496,Here Comes the AI Worm: Preventing the Propagation of Adversarial Self-Replicating Prompts Within GenAI Ecosystems,include,,Peer influence and composition
+W7131435728,SoK: Agentic Skills -- Beyond Tool Use in LLM Agents,exclude,"E1 agent capability survey, security secondary",
+W7154468276,WebAgentGuard: A Reasoning-Driven Guard Model for Detecting Prompt Injection Attacks in Web Agents,include,,Prompt and model defenses
+W7157531754,SnapGuard: Lightweight Prompt Injection Detection for Screenshot-Based Web Agents,include,,Signals and monitoring
+W7161237769,WARD: Adversarially Robust Defense of Web Agents Against Prompt Injections,include,,Prompt and model defenses
+W7222955025,MobileInject: Evaluating Reasoning-to-Action Security of MLLM-Based Mobile Agents under Cross-Modal Consistency Injection,include,,Agent tasks and competitions
+W4405253858,Trust No AI: Prompt Injection Along The CIA Security Triad,include,,Execution and disclosure
+W4416060197,A Systematization of Security Vulnerabilities in Computer Use Agents,include,,Injection and protocol taxonomies
+W7127654170,WebSentinel: Detecting and Localizing Prompt Injection Attacks for Web Agents,include,,Signals and monitoring
+W7130430182,Zombie Agents: Persistent Control of Self-Evolving LLM Agents via Self-Reinforcing Injections,include,,State and discovery
+W7150786496,SentinelAgent: Intent-Verified Delegation Chains for Securing Federal Multi-Agent AI Systems,include,,Identity and access control
+W7212075488,Beyond the Verdict: Evidence-Aligned Evaluation of Visual Prompt-Injection Guardrails,include,,Agent tasks and competitions
+W7224902167,Exposure Is Not Commitment: Double-Stratified Evaluation of Latent Monitors for Tool-Using Agents,include,,Signals and monitoring
+W7225076050,SecPO: Principled Adversarial Training for Prompt Injection Security,include,,Prompt and model defenses
+W7139931356,MCP-38: A Comprehensive Threat Taxonomy for Model Context Protocol Systems (v1.0),include,,Injection and protocol taxonomies
+W7161701013,AI Agents May Always Fall for Prompt Injections,include,,Content and interpretation
+W7162799468,Measuring Real-World Prompt Injection Attacks in LLM-based Resume Screening,exclude,E1c prompt injection outside agentic or tool-using systems,
+W7163537687,Caught in the Act(ivation): Toward Pre-Output and Multi-Turn Detection of Credential Exfiltration by LLM Agents,include,,Signals and monitoring
+W7167789081,Beware of Agentic Botnets: Scalable Untargeted Promptware Attacks via Universal and Transferable Adversarial HalluSquatting,include,,State and discovery
+W7171797269,GPT-Red: Automated Red Teaming via Self-Play at Scale,include,,Content and interpretation
+W7202139345,StepJack: Benchmarking Computer-Use Agent Safety Against Multi-Step Indirect Prompt Injection,include,,Agent tasks and competitions
+W7204186950,InjecMEM: Memory Injection Attack on LLM Agent Memory Systems,include,,State and discovery
+W7213923697,Origin Is All You Need: Provenance-Aware Transformers for Structural Trust-Boundary Separation,include,,Prompt and model defenses
+W7222916906,From Approval to Abuse: Privilege Escalation Attacks on Harness-Protected Coding Agents,include,,Execution and disclosure
+W7224019312,Deletion Is Not Substitution: Component Attribution in a Layered Prompt-Injection Gateway for LLM Tool Calls,include,,Tool and execution boundaries
+W7119472446,PromptGuard a structured framework for injection resilient language models,include,,Prompt and model defenses
+W7155105389,"Evaluating a Layered Prompt-Injection Defence for the Model Context Protocol: A Record-Level Audit of Decision Conventions, Corpus Provenance and Reproducibility",include,,Prompt and model evaluation
+W7211898571,Rethinking Indirect Prompt Injection as a Test-Time Search Problem,include,,Content and interpretation
+W7212078760,CoER: Defending against Adaptive Indirect Prompt Injection via Adversarial Co-Evolution and Refinement,include,,Prompt and model defenses
+W7223046198,SPIDES: Information-Flow Control for Browser Agents,include,,Planning and information flow
+W7223057002,Residual Privacy Leakage after Output Scrubbing in Tool-Using LLM Agents under Indirect Prompt Injection,include,,Execution and disclosure
+W7241571433,Trident: A Tri-LLM Architecture for Securing Dynamic Agentic AI Systems,include,,Planning and information flow

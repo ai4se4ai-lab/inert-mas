@@ -174,28 +174,42 @@ GAP_MATRIX = [  # (family, keys, ratings R1..R8 with F/H/N, rationale)
     ("Prompt-level and training", "hines2024spotlighting;chen2025struq;wallace2024hierarchy;chen2025secalign",
      "NNNNHNNN",
      "separate data from instructions inside the model; R5 heuristically for one model"),
-    ("Single-agent flow control", "debenedetti2025camel;wu2024ifc;li2025drift;an2025ipiguard;zhong2025rtbas;li2026ace",
+    ("Single-agent flow control", "debenedetti2025camel;wu2024ifc;li2025drift;an2025ipiguard;zhong2025rtbas;li2026ace;"
+     "Ma2026ROPE;Kravchenko2026APPA",
      "HNNNFNHN",
      "plan fixed before data and flows tracked (R5) for one agent; plan from a privileged LLM (R1 partial); "
-     "some provide auditable plans (R7 partial)"),
-    ("Isolation and privilege control", "wu2025isolategpt;shi2025progent;kim2025pfi;tsai2025conseca", "HHNNHNHN",
+     "some provide auditable plans (R7 partial); ROPE routes values by origin, APPA recovers from taint"),
+    ("Isolation and privilege control", "wu2025isolategpt;shi2025progent;kim2025pfi;tsai2025conseca;Joseph2026ARM;"
+     "Pachaiyappan2026Containment", "HHNNHNHN",
      "trusted hub or policy layer mediates tool access (R1 partial), isolates apps or agents (R2 partial), restricts "
-     "untrusted data (R5 partial); deterministic, human-checkable policies (R7 partial); per tool, not per workflow"),
+     "untrusted data (R5 partial); deterministic, human-checkable policies (R7 partial); per tool, not per workflow; "
+     "ARM frames the agent runtime as a reference monitor, containment adds capability leasing and audit ledgers"),
+
     ("MAS control flow", "jha2025controlvalve", "HNNNHNNN",
      "LLM-generated control-flow graph enforced (R1 partial) with per-edge context rules (R5 partial)"),
-    ("MAS monitors, data management", "Wang2025GSafeguardATAW;Miao2025BlindGuardSLAV;Mao2025AgentSafeSLY",
+    ("MAS flow control (trees)", "PetersGill2026CamelsTalk", "HNNNHNHN",
+     "multi-CaMeL: per-agent privileged planners (R1 partial), cross-agent provenance of opaque variables (R5) "
+     "for tree-shaped agent-as-tool hierarchies only (partial); deterministic policy checks (R7 partial); no "
+     "authentication, freshness, metadata integrity or release check"),
+    ("MAS monitors, data management", "Wang2025GSafeguardATAW;Miao2025BlindGuardSLAV;Mao2025AgentSafeSLY;"
+     "Fan2025PeerGuard;Negoita2026MinNec",
      "NHNNHNNN", "graph or anomaly models detect and prune propagation; information access by hierarchy (R5 partial); "
-     "AgentSafe's ThreatSieve verifies the authority of information to prevent impersonation (R2 partial)"),
-    ("Identity, registries, access control", "Zou2025BlockA2ATSAC;Narajala2025SecuringGMAU;Ji2026TamingVPAP",
+     "AgentSafe's ThreatSieve verifies the authority of information to prevent impersonation (R2 partial); PeerGuard "
+     "lets agents check each other's reasoning; MinNec-Broker filters each handoff edge for privacy, not integrity"),
+    ("Identity, registries, access control", "Zou2025BlockA2ATSAC;Narajala2025SecuringGMAU;Ji2026TamingVPAP;"
+     "Pappu2025SPIFFE;Shukla2025OrchestrationProtocol;Stodt2026FederatedMCP",
      "NFNHNNHN", "verifiable identities and access control (R2); registry-based tool identity (R4 partial); "
-     "ledger or logs (R7 partial)"),
+     "ledger or logs (R7 partial); workload certificates, MCP gateways with origin binding and catalog "
+     "sanitization, orchestration protocols with registry and audit trail"),
     ("Model-driven security", "lodderstedt2002secureuml;jurjens2002umlsec;basin2006mds", "HHNNNNNN",
      "access-control infrastructure generated from models (R1, R2 partial); not for untrusted LLM components"),
     ("Injection benchmarks", "debenedetti2024agentdojo;zhan2024injecagent;evtimov2025wasp;kavathekar2025tamas;"
-     "An2026ACIArenaTUH",
+     "An2026ACIArenaTUH;Zhang2026MSB",
      "NNNNNNHH", "fixed injection points (R8 partial); deterministic checks in some (R7 partial)"),
     ("Structural workflow testing", "kahani2026structural", "NNNNNNNH",
      "coverage criteria over the structure of agentic workflows, not derived from injection channels (R8 partial)"),
+    ("MAS trace fuzzing", "Rahman2026AgentFuzz", "NNNNNNNH",
+     "fuzzes multi-agent traces for prompt spillover from given low-trust channels (R8 partial)"),
     ("INERT", "this paper", "FFFFFFFF", "all requirements by design for channels C1 to C5 and C7 within a run "
      "(C1 when the request's provenance is segmented); C6 across sessions is limitation G5"),
 ]
@@ -203,12 +217,13 @@ GAP_MATRIX = [  # (family, keys, ratings R1..R8 with F/H/N, rationale)
 GAPS = [
     ("G1", "Detection and guardrails; Prompt-level and training; MAS monitors, data management", "R5",
      "learned judgments that an adaptive attacker can probe", "checks contain no learned component"),
-    ("G2", "Single-agent flow control", "R2;R3;R5", "flow control for one agent's plan only",
+    ("G2", "Single-agent flow control; MAS flow control (trees)", "R2;R3;R5", "flow control for one agent's plan, "
+     "or across agents only in tree-shaped hierarchies and without authenticating values or checking freshness",
      "labels carried across agents inside dependency keys"),
-    ("G3", "all families", "R1-R6", "no family combines structural mediation with flow control or uses the designed "
-     "workflow", "all checks derived from one designer-authored model"),
-    ("G4", "Injection benchmarks; Structural workflow testing", "R7;R8", "fixed injection points, structural coverage "
-     "not derived from injection channels, LLM judges", "channel-derived obligations, effect oracles, replay audit"),
+    ("G3", "all families", "R1-R6", "apart from multi-CaMeL (run-time plans, trees only), no family combines structural "
+     "mediation with flow control, and none uses the designed workflow", "all checks derived from one designer-authored model"),
+    ("G4", "Injection benchmarks; Structural workflow testing; MAS trace fuzzing", "R7;R8", "fixed injection "
+     "points, structural coverage not derived from injection channels, fuzzing of given channels, LLM judges", "channel-derived obligations, effect oracles, replay audit"),
     ("G5", "all families", "C6", "cross-session shared state not mediated in a workflow policy (AgentSafe partitions "
      "memory by security level, outside a workflow model)",
      "limitation: INERT does not model long-lived memory"),

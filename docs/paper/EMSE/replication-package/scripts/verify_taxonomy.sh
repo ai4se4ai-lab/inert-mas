@@ -58,7 +58,16 @@ print(f"  snowballing  : {b['seeds_resolved']}/{b['seeds']} seeds in OpenAlex, {
       f"link threshold {b['link_threshold']}, {b['included_snowballing']} included")
 print(f"  scopus search: {b['scopus']['search_unique']} unique, {b['scopus']['search_rule_met_new']} new meeting criteria, "
       f"{b['scopus']['search_new_included']} included")
-print(f"  corpus       : {s['included'] + b['included_snowballing'] + b['scopus']['search_new_included']} studies, "
+L, I = b["libraries"], b["iteration2"]
+print(f"  libraries    : IEEE {L['records_ieee']} + Elsevier {L['records_elsevier']} ({L['search_date']}) + ACM {L['records_acm']} ({L['acm_search_date']}) records, "
+      f"{L['rule_met']} meeting criteria, {L['rule_met_new']} new, {L['included']} included "
+      f"({L['included_ieee']} IEEE, {L['included_acm']} ACM, {L['included_elsevier']} Elsevier)")
+print(f"  route 5      : iterations 2-{I['last_iteration']}, {I['candidates']} candidates, {I['at_threshold']} at threshold, "
+      f"{I['included']} included, {I['next_iteration_unscreened']} unscreened in the next iteration")
+n = s['included'] + b['included_snowballing'] + b['scopus']['search_new_included'] + L['included'] + I['included']
+import csv
+classified = s['classified'] + sum(1 for _ in csv.DictReader(open(f"{w}/audit/15_snowball_classification.csv")))
+print(f"  corpus       : {n} studies ({classified} classified), "
       f"{s['leaves']} leaves, {s['attack_forms']} attack forms")
 print("  link-threshold sensitivity (k: studies passing criteria and threshold):",
       ", ".join(f"{k}: {v}" for k, v in b["included_by_threshold"].items()))

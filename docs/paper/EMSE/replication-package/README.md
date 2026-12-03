@@ -11,7 +11,7 @@ documentation to the repository; it does not duplicate the code or the data.
 | --- | --- |
 | this README | what is in the package, how to verify, provenance, known differences |
 | [CLAIMS.md](CLAIMS.md) | every quantitative claim of the paper with its source and the command that checks it |
-| [MAPPING.md](MAPPING.md) | approach, formulas, Algorithms 1 to 3, threat model and taxonomy mapped to the code and tests |
+| [MAPPING.md](MAPPING.md) | approach, formulas, Algorithms 1 and 2, threat model and taxonomy mapped to the code and tests |
 | [TAXONOMY_PIPELINE.md](TAXONOMY_PIPELINE.md) | the study-collection and classification pipeline behind Section 3, step by step |
 
 ---
@@ -65,7 +65,7 @@ docs/paper/EMSE/replication-package/
   data/
     SHA256SUMS-results.txt          182 result shards in results/final/
     SHA256SUMS-code-snapshots.txt   4 archived code snapshots in hpc/fetched/code/
-    SHA256SUMS-taxonomy-inputs.txt  611 taxonomy inputs: raw exports, bibliographies, coding spec, API cache
+    SHA256SUMS-taxonomy-inputs.txt  1,011 taxonomy inputs: raw and ACM exports, bibliographies, coding spec, API cache
   environment/
     requirements-lock.txt   exact Python package versions
 ```
@@ -166,8 +166,9 @@ printed in the manuscript.
   plan under six coverage criteria. [MAPPING.md](MAPPING.md) links each formula and algorithm line
   to its code and test, and lists the few places where the code presents the pseudocode
   differently (Section 10 there).
-- **Taxonomy.** 543 studies from a database search (127), snowballing (300) and a second database
-  search (116), classified into 18 leaves; seven injection channels refined into 14 attack forms,
+- **Taxonomy.** 797 studies from a database search (127), snowballing (300), a second database
+  search (116), IEEE Xplore, ACM Digital Library and Elsevier searches (116) and their iterative
+  snowballing (138), classified into 18 leaves; seven injection channels refined into 14 attack forms,
   each mapped to a control class, an INERT mechanism, a property and a coverage criterion;
   requirements R1-R8 and gaps G1-G5. [TAXONOMY_PIPELINE.md](TAXONOMY_PIPELINE.md) documents the
   pipeline and the manual decisions; [MAPPING.md §9](MAPPING.md#9-taxonomy-to-implementation-section-3)

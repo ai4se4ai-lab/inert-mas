@@ -1,6 +1,6 @@
 # Taxonomy pipeline (Section 3 of the manuscript)
 
-This document describes how the corpus of 543 studies, the corpus tree, the seven injection
+This document describes how the corpus of 797 studies, the corpus tree, the seven injection
 channels and the channel tree of Section 3 were produced, which script performs each step, which
 judgments were made by hand, and how a reviewer can check every count and every decision.
 
@@ -19,7 +19,7 @@ prints the counts of Section 3.1 and restores the published files.
 ## 1. Overview
 
 ```text
- Raw search exports (Q1, Q2)                    OpenAlex + Scopus API responses (cached, 604 files)
+ Raw search exports (Q1, Q2), ACM DL exports    OpenAlex + Scopus + IEEE Xplore API responses (cached, 995 files)
  relevant-work/*.md                             relevant-work/snowball/cache/*.json
         │                                                  │
         ▼                                                  ▼
@@ -49,7 +49,7 @@ called by [analysis/run_all.sh](../../../../analysis/run_all.sh).
 | Mode | Command | Needs |
 | --- | --- | --- |
 | offline replay (default) | `bash analysis/taxonomy_pipeline.sh` | Python 3.11+, the repository; no network |
-| refetch anything not cached | `ELSEVIER_API_KEY=... bash analysis/taxonomy_pipeline.sh --fetch` | network; a Scopus key (optional `OPENALEX_API_KEY`) |
+| refetch anything not cached | `ELSEVIER_API_KEY=... IEEE_API_KEY=... bash analysis/taxonomy_pipeline.sh --fetch` | network; a Scopus key and an IEEE Xplore key (optional `OPENALEX_API_KEY`) |
 
 API keys are read from the environment only. The cache key of a response is a hash of the URL and
 body **without** the key, so the cache contains no credentials and can be published.
@@ -62,20 +62,23 @@ body **without** the key, so the cache contains no credentials and can be publis
 | Q2 export, "taxonomy of injection channels in agent collaboration" | `relevant-work/taxonomy-of-injection-channels-in-agent-collaboration.md` | raw search result, 71 records |
 | bibliography of the search studies | `relevant-work/injection_channel_taxonomy.bib`, `relevant-work/injection_channel_taxonomy.tex` | citation keys |
 | manuscript bibliography | `Springer-Nature-LaTeX-template/references.bib` | every key cited by the trees must resolve |
-| API cache | `relevant-work/snowball/cache/*.json` | every OpenAlex and Scopus response, with retrieval date |
-| manual screening and classification of snowballing and Scopus studies | `relevant-work/snowball/manual_screening.csv` | coding spec (author, LLM-assisted, reviewed 2026-11-24) |
+| ACM DL exports | `relevant-work/ACM/Q1..Q4/{wildcards,expanded}.bib`, `relevant-work/ACM/counts.csv` | manual exports of 2026-12-03, protocol in `relevant-work/ACM/acm-manual-queries.md` |
+| API cache | `relevant-work/snowball/cache/*.json` | every OpenAlex, Scopus and IEEE Xplore response the pipeline uses, with retrieval date |
+| manual screening and classification of the studies of routes 2 to 5 | `relevant-work/snowball/manual_screening.csv` | coding spec (author, LLM-assisted; routes 2-3 reviewed 2026-11-24, routes 4-5 on 2026-12-02 and 2026-12-03) |
 | coding spec of the first search (screening notes, codebook, classification, channel tree, evidence, requirements, gap ratings) | top of [analysis/taxonomy_audit.py](../../../../analysis/taxonomy_audit.py) and the `tree` in [analysis/corpus_tree.py](../../../../analysis/corpus_tree.py) | author coding, stated in code |
 
-All of these are covered by `data/SHA256SUMS-taxonomy-inputs.txt` (611 files).
+All of these are covered by `data/SHA256SUMS-taxonomy-inputs.txt` (1,011 files).
 
 Parameters (constants at the top of [analysis/snowball.py](../../../../analysis/snowball.py)):
 
 | Parameter | Value | Where |
 | --- | --- | --- |
-| search date | 2026-11-24 | `SEARCH_DATE` |
+| search date | 2026-11-24 (routes 1-3), 2026-12-02 (routes 4-5) | `SEARCH_DATE`, `DL_SEARCH_DATE` |
 | publication window | 2022 to 2026 | `WINDOW` (criterion E2) |
 | link threshold | at least 5 seeds | `LINK_THRESHOLD`; sensitivity for k = 1 to 6 reported |
 | Scopus queries (Boolean form of Q1, Q2) | title, abstract, keywords, 2022-2026 | `SCOPUS_QUERIES` |
+| library queries Q1-Q4 (IEEE Xplore; Elsevier via Scopus `PUBLISHER(elsevier)`; ACM DL by hand on 2026-12-03) | 2022-2026 | `DL_QUERIES`, `ELS_QUERIES`, `ACM_DIR`, `ACM_SEARCH_DATE` |
+| last iteration of route 5 | 8 | `ROUTE5_LAST_ITERATION` (stop rule; see `docs/open-questions.md`) |
 | screening rules | regular expressions for injection, multi-agent, attack/defense, agentic, LLM, off-topic | `PI`, `MULTI`, `ATTACK`, `AGENTIC`, `AGENT`, `SEC`, `LLM`, `OFF_TOPIC`; function `screen` |
 
 ## 3. Steps, outputs and counts
@@ -111,19 +114,44 @@ All outputs are in `docs/paper/EMSE/relevant-work/audit/` unless stated otherwis
 | 14 Criteria | same automatic criteria | `14_snowball_screening.csv` | 260 met, 105 excluded; 58 already found by routes 1 and 2 |
 | 14 Manual check | the 202 new records screened by hand | `snowball/manual_screening.csv` | 86 excluded, **116 included** |
 
+### Route 4: IEEE Xplore, ACM DL and Elsevier searches
+
+ScienceDirect's search API was not available to our key, so Elsevier journals and proceedings were
+searched through Scopus restricted to `PUBLISHER(elsevier)`. The ACM Digital Library has no API
+access for us; the same queries were run by hand and exported as BibTeX, as described in
+[relevant-work/ACM/acm-manual-queries.md](../relevant-work/ACM/acm-manual-queries.md). Each query was
+run with wildcards and with the wildcards expanded; the two exports are merged by DOI. Q3 reached
+the export limit of 1,000 records in both runs, so for Q3 the pipeline has the most relevant
+records rather than every hit.
+
+| Step | What happens | Output | Count |
+| --- | --- | --- | --- |
+| 13 Library search | Q1-Q4 on IEEE Xplore (API) and on Elsevier via Scopus, 2022-2026, 2026-12-02; ACM DL exports of 2026-12-03 (`@proceedings` front matter set aside) | `13_snowball_candidates.csv` (`library_search_hit`) | IEEE 212/99/208/382 (516 unique), Elsevier 10/3/6/13 (23 unique), ACM 598/65/1,454/187 (1,870 unique, 593 front-matter entries set aside), 2,409 records |
+| 14 Criteria | same automatic criteria; IEEE abstracts used only for records that only this route found | `14_snowball_screening.csv` | 465 met; 157 already found by routes 1-3 |
+| 14 Manual check | the 308 new records screened by hand (168 IEEE, 136 ACM, 4 Elsevier; a record in several libraries is credited to IEEE, then Elsevier, then ACM) | `snowball/manual_screening.csv` | 192 excluded, **116 included** (77 IEEE, 37 ACM, 2 Elsevier) |
+
+### Route 5: iterative snowballing of the route-4 studies
+
+| Step | What happens | Output | Count |
+| --- | --- | --- | --- |
+| iterations 2-8 | backward and forward links of the studies added in the previous iteration (OpenAlex, Scopus `REF`), criteria applied automatically; a candidate needs at least 5 links, counting the route-1 seeds and the route-4/5 studies together; records already decided by routes 2-4 are skipped | `16_route4_snowball_screening.csv` | 4,793 candidates, 484 met the criteria, 148 at the threshold |
+| manual check | per iteration: 30, 41, 17, 14, 18, 11, 7 included | `snowball/manual_screening.csv` | 10 excluded, **138 included** |
+| Scopus `REF` searches | without `ELSEVIER_API_KEY`, reference-list searches for studies not yet in the cache are skipped and counted (`scopus_ref_skipped` per iteration); `--fetch` with the key runs them | `snowball_summary.json` | 75 skipped |
+| stop | not converged; stopped after iteration 8 because every iteration added studies only to existing leaves | `snowball_summary.json` (`iteration2.next_iteration_unscreened`) | 4 candidates of iteration 9 unscreened |
+
 ### Classification and trees
 
 | Step | What happens | Output | Count |
 | --- | --- | --- | --- |
-| 15 Classification of routes 2 and 3 | each included study assigned to one of the existing 18 leaves with the codebook (no new leaf needed); a keyword classifier derived from the codebook is run beside it for transparency | `15_snowball_classification.csv` | 416 studies (300 snowballing, 116 Scopus); keyword classifier agrees on 167 (40%, reported in the paper) |
-| Corpus tree | category > subcategory > leaf with n per leaf, representative citations and the INERT element informed | Figure 3 (`%<<corpus_tree>>` block of `main.tex`), `relevant-work/corpus_classification.csv`, `relevant-work/corpus_collection.json` | **543 studies** = 127 + 300 + 116 |
-| Count macros | every number of Section 3.1 and Figure 2 | `%<<corpus_macros>>` block of `main.tex` | `\NCorpus`=543, `\NSnow`=300, `\NScopus`=116, ... |
+| 15 Classification of routes 2 to 5 | each included study assigned to one of the existing 18 leaves with the codebook (no new leaf needed); a keyword classifier derived from the codebook is run beside it for transparency | `15_snowball_classification.csv` | 670 studies (300 snowballing, 116 Scopus, 116 IEEE/ACM/Elsevier, 138 route 5); keyword classifier agrees on 255 (38%, reported in the paper) |
+| Corpus tree | category > subcategory > leaf with n per leaf, representative citations and the INERT element informed | Figure 3 (`%<<corpus_tree>>` block of `main.tex`), `relevant-work/corpus_classification.csv`, `relevant-work/corpus_collection.json` | **797 studies** = 127 + 300 + 116 + 116 + 138 |
+| Count macros | every number of Section 3.1 and Figure 2 | `%<<corpus_macros>>` block of `main.tex` | `\NCorpus`=797, `\NSnow`=300, `\NScopus`=116, `\NLib`=116, `\NRfive`=138, ... |
 | 6 Channel tree | 14 attack forms with channel, interface class, control class, mechanism, property, criterion and supporting studies; 2 forms (replay, inconsistent release) derived from the coordination model, not from a corpus study | `06_channel_tree.csv`, Figure 4 (`%<<channel_tree>>` block, written by `channel_tree.py`) | 14 forms |
 | 7 Evidence | rows of Table 2 | `07_evidence_table.csv` | 14 study rows (the 10 rows of Table 2, three of which name two studies); checked equal to the manuscript table |
 | 8 Requirements | R1-R8 with channels, attack forms, property, mechanism | `08_requirements.csv` | 8 |
 | 9 Gap matrix | Table 3 with a rationale per rating | `09_gap_matrix.csv` | checked equal to the manuscript table |
 | 10 Gaps | G1-G5 with families and requirements | `10_gaps.csv` | 5 |
-| 11 Supplement | 22 works found by targeted searches after the corpus was fixed, used in related work only | `11_supplementary_studies.csv` | 22, of which 10 also found by snowballing |
+| 11 Supplement | 22 works found by targeted searches after the corpus was fixed, used in related work only | `11_supplementary_studies.csv` | 22, of which 11 also found by snowballing (routes 2 and 5) |
 | Summary | recomputed counts, unresolved citation keys, table mismatches | `summary.json`, `snowball_summary.json` | `unknown_keys`, `evidence_table_mismatch`, `gap_table_mismatch` all empty |
 
 Link-threshold sensitivity (studies meeting the criteria and linked to at least k seeds, before the
@@ -145,15 +173,18 @@ links each channel, attack form, requirement, gap and corpus leaf to the code an
 | --- | --- | --- |
 | screening of the 137 search records | `03_screening.csv` (`decision`, `criterion`, `note`) | compare with the title rule in the same file; read the 5 notes |
 | leaf of each search study | `05_classification.csv` | read the leaf definitions in `04_leaf_codebook.csv` |
-| manual check of the snowballing studies above the threshold and of the new Scopus records | `snowball/manual_screening.csv` (518 rows: `decision`, `reason_if_excluded`, `leaf`) | each row has an OpenAlex id; the criterion codes are those of Section 3.1 |
-| leaf of each of the 416 snowballing and Scopus studies | `15_snowball_classification.csv` (`leaf`, `assigned_by`) next to `keyword_leaf` | inspect rows where `keyword_agrees` is `no` |
+| manual check of the snowballing studies above the threshold and of the new Scopus, IEEE Xplore, ACM DL and Elsevier records | `snowball/manual_screening.csv` (975 rows: `decision`, `reason_if_excluded`, `leaf`) | each row has an OpenAlex id; the criterion codes are those of Section 3.1 |
+| leaf of each of the 670 studies of routes 2 to 5 | `15_snowball_classification.csv` (`leaf`, `assigned_by`) next to `keyword_leaf` | inspect rows where `keyword_agrees` is `no` |
 | channels, attack forms, control classes, mechanism mapping | `06_channel_tree.csv` with `supporting_studies` | look up the cited keys in `references.bib` |
 | gap ratings | `09_gap_matrix.csv` (`rationale` per cell) | read the cited papers |
 
-Manual decisions for routes 2 and 3 were made by the author with the assistance of an LLM and
+Manual decisions for routes 2 to 5 were made by the author with the assistance of an LLM and
 reviewed by the author; the manuscript reports this in Section 3.1 and in the threats to validity.
 They are recorded as data, so a reviewer can replace any decision in `manual_screening.csv`, rerun
-`bash analysis/taxonomy_pipeline.sh` and see the effect on every count and on the trees.
+`bash analysis/taxonomy_pipeline.sh` and see the effect on every count and on the trees. An independent
+rater can check a stratified sample with the blind kit in
+[relevant-work/validation/](../relevant-work/validation/README.md) (`analysis/rater_kit.py`,
+`analysis/rater_agreement.py`); no second rating exists yet.
 
 ## 6. Re-running against the live APIs
 

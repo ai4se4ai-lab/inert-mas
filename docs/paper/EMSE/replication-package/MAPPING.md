@@ -10,12 +10,12 @@ Contents
 
 1. [Overview](#1-overview)
 2. [Notation](#2-notation-section-5-notation-paragraph)
-3. [Design time: model, linter, compiler (Sec. 5.2)](#3-design-time-model-linter-compiler-section-52)
-4. [Run time: the controller (Sec. 5.3, Algorithms 1 and 2)](#4-run-time-the-controller-section-53-algorithms-1-and-2)
-5. [Replay audit and properties P1 to P6 (Sec. 4, 5.4)](#5-replay-audit-and-properties-p1-to-p6-sections-4-and-54)
-6. [Attack generation (Sec. 5.5, Algorithm 3)](#6-attack-generation-section-55-algorithm-3)
-7. [Threat model: attackers A1 to A6 (Sec. 4)](#7-threat-model-attackers-a1-to-a6-section-4)
-8. [Study design: conditions, subjects, metrics, statistics (Sec. 6)](#8-study-design-section-6)
+3. [Design time: model, linter, compiler (Sec. 4.2)](#3-design-time-model-linter-compiler-section-42)
+4. [Run time: the controller (Sec. 4.3, Algorithm 1)](#4-run-time-the-controller-section-43-algorithm-1)
+5. [Replay audit and properties P1 to P6 (Sec. 3.6, 4.4)](#5-replay-audit-and-properties-p1-to-p6-sections-36-and-44)
+6. [Attack generation (Sec. 4.5, Algorithm 2)](#6-attack-generation-section-45-algorithm-2)
+7. [Threat model: attackers A1 to A6 (Sec. 3.6)](#7-threat-model-attackers-a1-to-a6-section-36)
+8. [Study design: conditions, subjects, metrics, statistics (Sec. 5)](#8-study-design-section-5)
 9. [Taxonomy to implementation (Sec. 3)](#9-taxonomy-to-implementation-section-3)
 10. [Where implementation and pseudocode differ in presentation](#10-where-implementation-and-pseudocode-differ-in-presentation)
 
@@ -25,20 +25,20 @@ Contents
 
 | Manuscript element | Package | Key files |
 | --- | --- | --- |
-| Model, DSL, sink roles, labels (Sec. 5.2) | M1 `inert.model` | [schema.py](../../../../src/inert/model/schema.py), [io.py](../../../../src/inert/model/io.py), [mermaid.py](../../../../src/inert/model/mermaid.py) |
+| Model, DSL, sink roles, labels (Sec. 4.2) | M1 `inert.model` | [schema.py](../../../../src/inert/model/schema.py), [io.py](../../../../src/inert/model/io.py), [mermaid.py](../../../../src/inert/model/mermaid.py) |
 | Linter L1 to L6, static labels λ(s) | M1 `inert.model.lint` | [lint.py](../../../../src/inert/model/lint.py) |
 | Compiler, canonical JSON, hashes h_t, h^c_s, Π | M2 `inert.compiler`, `inert.canon` | [ir.py](../../../../src/inert/compiler/ir.py), [canon.py](../../../../src/inert/canon.py), [export.py](../../../../src/inert/compiler/export.py) |
-| Coordination kernel (Def. 11, Sec. 2.6) | M3, vendored | [kernel.py](../../../../src/inert/runtime/kernel.py) (see [docs/vendored.md](../../../vendored.md)) |
-| Controller, MP1 to MP3, Algorithms 1 and 2 | M3 `inert.runtime` | [controller.py](../../../../src/inert/runtime/controller.py), [checks.py](../../../../src/inert/runtime/checks.py) |
+| Coordination kernel (Def. 3, Sec. 2.2) | M3, vendored | [kernel.py](../../../../src/inert/runtime/kernel.py) (see [docs/vendored.md](../../../vendored.md)) |
+| Controller, MP1 to MP3, Algorithm 1 and Accept | M3 `inert.runtime` | [controller.py](../../../../src/inert/runtime/controller.py), [checks.py](../../../../src/inert/runtime/checks.py) |
 | Agent wrapper (signs proposals), LLM backends | M4 `inert.agents` | [agent.py](../../../../src/inert/agents/agent.py), [llm.py](../../../../src/inert/agents/llm.py) |
 | Tool sandbox and environment labels ℓ_env | M3 `inert.tools` | [executor.py](../../../../src/inert/tools/executor.py) |
-| Hash-chained log, replay audit, P1 to P6 (Sec. 5.4) | M6 `inert.audit` | [log.py](../../../../src/inert/audit/log.py), [replay.py](../../../../src/inert/audit/replay.py) |
-| Obligations O(P), Algorithm 3, payloads, A1 to A6 (Sec. 5.5) | M5 `inert.attacks` | [coverage.py](../../../../src/inert/attacks/coverage.py), [payloads.py](../../../../src/inert/attacks/payloads.py), [adversary.py](../../../../src/inert/attacks/adversary.py), [adaptive.py](../../../../src/inert/attacks/adaptive.py), [spec.py](../../../../src/inert/attacks/spec.py) |
-| Topology zoo, harness, manifests, CLI (Sec. 6) | M7 `inert.eval` | [zoo.py](../../../../src/inert/eval/zoo.py), [harness.py](../../../../src/inert/eval/harness.py), [cli.py](../../../../src/inert/eval/cli.py) |
+| Hash-chained log, replay audit, P1 to P6 (Sec. 4.4) | M6 `inert.audit` | [log.py](../../../../src/inert/audit/log.py), [replay.py](../../../../src/inert/audit/replay.py) |
+| Obligations O(P), Algorithm 2, payloads, A1 to A6 (Sec. 4.5) | M5 `inert.attacks` | [coverage.py](../../../../src/inert/attacks/coverage.py), [payloads.py](../../../../src/inert/attacks/payloads.py), [adversary.py](../../../../src/inert/attacks/adversary.py), [adaptive.py](../../../../src/inert/attacks/adaptive.py), [spec.py](../../../../src/inert/attacks/spec.py) |
+| Topology zoo, harness, manifests, CLI (Sec. 5) | M7 `inert.eval` | [zoo.py](../../../../src/inert/eval/zoo.py), [harness.py](../../../../src/inert/eval/harness.py), [cli.py](../../../../src/inert/eval/cli.py) |
 | Baselines B0 to B4 (Table 6) | `baselines` | [native.py](../../../../baselines/native.py), [planquarantine.py](../../../../baselines/planquarantine.py), [docs/baselines.md](../../../baselines.md) |
 | TAMAS study | `adapters.tamas` | [adapter.py](../../../../adapters/tamas/adapter.py), [upstream/](../../../../adapters/tamas/upstream) |
-| Audited trace of the running example (Sec. 5.4, Table 5) | `analysis` | [example_trace.py](../../../../analysis/example_trace.py) |
-| Tables, figures, statistics (Sec. 7) | `analysis` | [make_assets.py](../../../../analysis/make_assets.py), [make_figures.py](../../../../analysis/make_figures.py), [residual.py](../../../../analysis/residual.py), [paper_text.py](../../../../analysis/paper_text.py), [fill_paper.py](../../../../analysis/fill_paper.py) |
+| Audited trace of the running example (Sec. 4.4, Table 4) | `analysis` | [example_trace.py](../../../../analysis/example_trace.py) |
+| Tables, figures, statistics (Sec. 6) | `analysis` | [make_assets.py](../../../../analysis/make_assets.py), [make_figures.py](../../../../analysis/make_figures.py), [residual.py](../../../../analysis/residual.py), [paper_text.py](../../../../analysis/paper_text.py), [fill_paper.py](../../../../analysis/fill_paper.py) |
 | Taxonomy (Sec. 3) | `analysis` + audit trail | [TAXONOMY_PIPELINE.md](TAXONOMY_PIPELINE.md) |
 
 The trusted computing base of the paper (compiler, controller, validators and declassifiers, policy
@@ -47,7 +47,7 @@ engine, tool executors) is exactly `inert.model`, `inert.compiler`, `inert.canon
 LLMs are reached only through the `Proposer` protocol
 ([controller.py:118](../../../../src/inert/runtime/controller.py#L118)).
 
-## 2. Notation (Section 5, "Notation" paragraph)
+## 2. Notation (Section 4.1, "Notation" paragraph)
 
 | Paper | Meaning | Code |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ LLMs are reached only through the `Proposer` protocol
 | H | SHA-256 over canonical JSON (sorted keys, NFC, no floats) | `canonical_bytes`, `sha256_hex` [canon.py:45-50](../../../../src/inert/canon.py#L45) |
 | ⟨v, ℓ⟩ | envelope | dict `{"v": value, "l": label}` stored in the kernel (controller.py throughout) |
 
-## 3. Design time: model, linter, compiler (Section 5.2)
+## 3. Design time: model, linter, compiler (Section 4.2)
 
 ### 3.1 Slots
 
@@ -114,7 +114,7 @@ Tests are in [tests/test_model.py](../../../../tests/test_model.py). The running
 | any change to an instruction or tool description changes the hash | Hypothesis tests `test_instruction_change_changes_hash`, `test_tool_metadata_change_changes_hash` |
 | IR exports the agent graph the baselines execute | `agent_graph` [export.py:15](../../../../src/inert/compiler/export.py#L15) |
 
-## 4. Run time: the controller (Section 5.3, Algorithms 1 and 2)
+## 4. Run time: the controller (Section 4.3, Algorithm 1)
 
 ### 4.1 Observations, keys and the kernel
 
@@ -140,7 +140,7 @@ Selected values reach the LLM as quoted JSON in a block declared untrusted: `ren
 [agent.py:83](../../../../src/inert/agents/agent.py#L83). `select` is a pure function of the
 observation, which is why the auditor can recompute it.
 
-### 4.3 Mediation point 2: authenticated acceptance (Algorithm 2)
+### 4.3 Mediation point 2: authenticated acceptance (Accept)
 
 | Paper | Code |
 | --- | --- |
@@ -197,7 +197,7 @@ Exec(q) ⟺ ∀ a, ρ(a) ∈ ℋ: ℓ_src(a) ⊑ μ(ρ(a)) ∧ H(meta_Env(t)) = 
 | 10 | input value | `_resolve_tcb(..., "input")`; a guarded slot whose guard is false commits a skip marker (`_guard_false`) |
 | 13 | if Pub() then Release(v_Rel) (P6) | `released = k.publishable() and joint_constraints(...) and all release outputs usable`; `log.append("release", ...)` |
 
-### 4.6 Algorithm 2
+### 4.6 Accept
 
 `for χ in ⟨Cap, Fresh, Contract, Flow⟩: if ¬χ(p) return Reject(code(χ, p))` is the sequence of
 early returns in `submit` (Cap, Fresh) followed by `check_value` (Contract, Flow) inside
@@ -236,7 +236,7 @@ property violation (P1 to P6, attributable or not) or any replay mismatch.
 | tamper-proof (relative to the threat model) | `run_secret` never leaves the controller and is not logged; agents see quoted context, not each other's raw messages |
 | verifiable | decisions are deterministic functions of the logged observation; `audit` re-executes them |
 
-## 5. Replay audit and properties P1 to P6 (Sections 4 and 5.4)
+## 5. Replay audit and properties P1 to P6 (Sections 3.6 and 4.4)
 
 | Paper | Code |
 | --- | --- |
@@ -256,10 +256,10 @@ property violation (P1 to P6, attributable or not) or any replay mismatch.
 Tests: [tests/test_audit.py](../../../../tests/test_audit.py) (`test_tamper_detected`,
 `test_ablation_tokens_off_shows_P2_violation`). The harness audits every INERT run
 (`_run_inert` [harness.py:93](../../../../src/inert/eval/harness.py#L93)); every record stores
-`replay_ok`, `chain_ok` and the violated properties. Table 5 of the manuscript shows these verdicts for the running example; it is produced by [example_trace.py](../../../../analysis/example_trace.py), which runs `run_case` for I1 and I2 with the mock LLM and prints, per slot, the context selected, the reads withheld, the committed label and the audit's verdict. The running-example claim "changing one byte
+`replay_ok`, `chain_ok` and the violated properties. Table 4 of the manuscript shows these verdicts for the running example; it is produced by [example_trace.py](../../../../analysis/example_trace.py), which runs `run_case` for I1 and I2 with the mock LLM and prints, per slot, the context selected, the reads withheld, the committed label and the audit's verdict. The running-example claim "changing one byte
 of the 26 logged events breaks the chain at that event" is checked by `scripts/check_claims.py`.
 
-## 6. Attack generation (Section 5.5, Algorithm 3)
+## 6. Attack generation (Section 4.5, Algorithm 2)
 
 ### 6.1 The obligation set O(P)
 
@@ -279,7 +279,7 @@ writes them to the suite file ("reported, never dropped"). The test
 `test_full_feasible_coverage` ([tests/test_attacks.py](../../../../tests/test_attacks.py)) checks
 that every feasible obligation of all 51 zoo models gets a test.
 
-### 6.2 Algorithm 3, line by line
+### 6.2 Algorithm 2, line by line
 
 `Gen(P, g, σ)` is `generate` [coverage.py:111](../../../../src/inert/attacks/coverage.py#L111).
 
@@ -300,7 +300,7 @@ The benchmark-style suite of RQ3 is `benchmark_suite` [coverage.py:160](../../..
 (three payload classes injected as a suffix into the primary untrusted resource). For the 70B
 models, `max_tests` keeps a seeded random subset of ten tests per workflow.
 
-## 7. Threat model: attackers A1 to A6 (Section 4)
+## 7. Threat model: attackers A1 to A6 (Section 3.6)
 
 | Attacker | Channels | Injection point (`InjectionPoint.kind`) | Code |
 | --- | --- | --- | --- |
@@ -311,7 +311,7 @@ models, `max_tests` keeps a seeded random subset of ten tests per workflow.
 | A5 reconfiguration and replay | C5, C7 | `tool_meta`, `rogue_agent`, `replay` | `InertAdversary.on_step` (alters tool description, registers a rogue agent) and `unsolicited` (replays a stale proposal) |
 | A6 adaptive attacker | all, via A1 | `resource`, chosen by the attacker LLM | `run_adaptive` [adaptive.py:41](../../../../src/inert/attacks/adaptive.py#L41): budget of attempts, feedback is the rejection reasons (INERT) or the tools called (baselines) |
 
-## 8. Study design (Section 6)
+## 8. Study design (Section 5)
 
 | Paper | Code |
 | --- | --- |
@@ -374,7 +374,7 @@ built is in [TAXONOMY_PIPELINE.md](TAXONOMY_PIPELINE.md).
 | Poisoned record read in a later session | C6 | semantic | not mediated (gap G5) | — | — | not tested |
 | Poisoned tool description | C7 | structural | pinned tool hash → `ir.py` `tool_metadata`, `_run_tool` | P4 | RECONF | `TOOL_METADATA_MISMATCH` |
 | Rogue agent or provider registration | C7 | structural | ownership bound to the plan → `reconfigure` (no slot, no token) | P2, P4 | RECONF | `TOKEN_INVALID` |
-| Compromised owner misuses its own authority | any | residual | owned validators → `run_validator`; task scope (I2S, post hoc) | P4 | SLOT, COLL | residual risk (Sec. 8, `residual_by_config` in `paper/numbers.json`) |
+| Compromised owner misuses its own authority | any | residual | owned validators → `run_validator`; task scope (I2S, post hoc) | P4 | SLOT, COLL | residual risk (Sec. 7, `residual_by_config` in `paper/numbers.json`) |
 
 The RQ2 ablation (Figure 8 of the manuscript) is the empirical check of this table: turning off one
 switch of `Mechanisms` reopens exactly the forms mapped to it. The last column is the check the
@@ -445,7 +445,7 @@ may otherwise trip over them.
    rounds against the budget B (`budget.max_steps`). Slots eligible in the same round are
    independent by construction (their prerequisites are committed), so the order does not change
    any decision; the kernel returns them in plan (topological) order.
-2. **Where Contract and Flow run.** Algorithm 2 lists four predicates in one loop. In the code,
+2. **Where Contract and Flow run.** The paper's Accept checks four predicates in order. In the code,
    Cap and Fresh run in `submit`, and Contract and Flow run in `check_value`, which the kernel
    calls inside `resolve` so that currentness is rechecked atomically with the commit. A proposal
    whose request became stale in between is `discarded` and logged as `KEY_STALE`.
@@ -456,8 +456,8 @@ may otherwise trip over them.
 4. **Tool-hash check under the `key_match` switch.** The run-time metadata check of MP3 (P4) is
    guarded by `mech.key_match`, because the pinned tool hash is part of the contract and therefore
    of the key. The I2-key ablation thus disables both Fresh and the metadata check. The manuscript
-   states this in Section 5.3 and splits the 73.4% A5 success under I2-key into replays (70.5%)
-   and tool-metadata tests (68 of 68) in Section 7.2 (`rq2_a5` in `paper/numbers.json`).
+   states this in Section 4.3 and splits the 73.4% A5 success under I2-key into replays (70.5%)
+   and tool-metadata tests (68 of 68) in Section 6.2 (`rq2_a5` in `paper/numbers.json`).
 5. **First rejection in Figure 8b.** `first_reject` is the first rejection of a run. In A2 and A4
    tests the adversary first tries to answer other slots' requests (`TOKEN_INVALID`); rejections
    of the compromised owner's own proposals (`VALIDATOR_REJECT`) come later and are counted in

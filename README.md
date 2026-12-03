@@ -10,7 +10,7 @@ INERT is a toolchain that protects teams of LLM agents against **prompt injectio
 4. **generates attack tests** from the same model, covering every place an injection could enter, and
 5. **audits** every run from a tamper-evident log, without re-running any LLM.
 
-The design is grounded in a **taxonomy of seven injection channels** built from 543 studies (Section 9.3). A plain-language summary of the project, the experiments and the results is in [docs/summary.md](docs/summary.md).
+The design is grounded in a **taxonomy of seven injection channels** built from 797 studies (Section 9.3). A plain-language summary of the project, the experiments and the results is in [docs/summary.md](docs/summary.md).
 
 ---
 
@@ -425,19 +425,23 @@ The experiments were run at temperature 0 with one seed per cell. Nondeterminism
 
 ### 9.3 Reproducing the taxonomy
 
-Section 3 of the manuscript derives the seven injection channels from a corpus of 543 studies. The corpus was collected in three routes, each fully scripted:
+Section 3 of the manuscript derives the seven injection channels from a corpus of 797 studies. The corpus was collected in five routes, each fully scripted:
 
 | Route | Studies | How |
 | --- | --- | --- |
 | First database search | 127 | two queries (Q1 prompt injection in multi-agent systems, Q2 taxonomy of injection channels), deduplicated and screened against inclusion and exclusion criteria |
 | Snowballing | 300 | backward and forward snowballing of the 127 seeds over OpenAlex and Scopus, automatic title-and-abstract screening, a link threshold of 5 seeds, then a manual check |
 | Scopus search | 116 | Q1 and Q2 in Scopus Boolean syntax; records the other routes missed, screened manually |
+| Publisher libraries (IEEE Xplore, ACM DL, Elsevier) | 116 | four Boolean queries (Q1-Q4) on IEEE Xplore (API) and Elsevier via Scopus on 2026-12-02 and on the ACM Digital Library by hand on 2026-12-03 (BibTeX exports); new records screened manually (77 IEEE, 37 ACM, 2 Elsevier) |
+| Iterative snowballing of route 4 | 138 | iterations 2-8 over OpenAlex and Scopus with the same link threshold; stopped before convergence (4 candidates unscreened); 75 Scopus reference-list searches for studies that entered with the ACM search not yet run |
+
+The ACM Digital Library has no API, so its searches were run by hand; [docs/paper/EMSE/relevant-work/ACM/acm-manual-queries.md](docs/paper/EMSE/relevant-work/ACM/acm-manual-queries.md) gives the protocol and `ACM/Q1-Q4/` holds the exports.
 
 Every study is assigned to one of 18 leaves of a codebook (3 categories, 6 subcategories).
 
 ```bash
 bash analysis/taxonomy_pipeline.sh                                  # offline, from the cached API responses
-ELSEVIER_API_KEY=... bash analysis/taxonomy_pipeline.sh --fetch     # also query OpenAlex and Scopus for anything not cached
+ELSEVIER_API_KEY=... IEEE_API_KEY=... bash analysis/taxonomy_pipeline.sh --fetch     # also query OpenAlex, Scopus and IEEE Xplore for anything not cached
 ```
 
 API keys (`ELSEVIER_API_KEY`, optionally `OPENALEX_API_KEY`) are read from the environment only and never written to disk. Every raw API response is cached in `docs/paper/EMSE/relevant-work/snowball/cache/`, so the pipeline reruns offline and gives identical counts.

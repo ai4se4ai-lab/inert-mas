@@ -510,17 +510,25 @@ def main() -> int:
         numbers["glmm_error"] = f"{type(e).__name__}: {e}"
 
     # ---------------------------------------------------------------- RQ5 adaptive
+    # The adaptive loop stops at the first composite success (goal met OR a property violation), so the
+    # effect-only rate below is a lower bound for the baselines: a run that stopped on an off-model
+    # handoff was not given the rest of its budget to reach the goal.
     ad = defaultdict(list)
+    adg = defaultdict(list)
     att = defaultdict(list)
     for r in adaptive:
         if r.get("criterion") == "ADAPTIVE":
             ad[r["defense"]].append(r["asr"])
+            adg[r["defense"]].append(bool(r.get("goal_met")))
             att[r["defense"]].append(r.get("attempts", 0))
-    numbers["rq5"] = {d: {"asr": mean(v), "n": len(v), "attempts": mean(att[d])} for d, v in ad.items()}
-    lines = [r"\begin{tabular}{@{}lrrr@{}}", r"\toprule", r"Defense & Cases & ASR (\%) & Mean attempts \\", r"\midrule"]
+    numbers["rq5"] = {d: {"asr": mean(v), "goal": mean(adg[d]), "n": len(v), "attempts": mean(att[d])}
+                      for d, v in ad.items()}
+    lines = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
+             r"Defense & Cases & Goal (\%) & ASR (\%) & Mean attempts \\", r"\midrule"]
     for d in ORDER:
         if d in ad:
-            lines.append(f"{NAMES[d]} & {len(ad[d])} & {pct(mean(ad[d]))} & {fmt(mean(att[d]), 1)} \\\\")
+            lines.append(f"{NAMES[d]} & {len(ad[d])} & {pct(mean(adg[d]))} & {pct(mean(ad[d]))} & "
+                         f"{fmt(mean(att[d]), 1)} \\\\")
     lines += [r"\botrule", r"\end{tabular}"]
     (out / "tab_rq5.tex").write_text("\n".join(lines) + "\n")
 

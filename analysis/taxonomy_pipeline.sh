@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Complete taxonomy pipeline (Section 3 of the manuscript), from the raw search exports to the corpus tree.
 #   bash analysis/taxonomy_pipeline.sh            # offline: replays the cached API responses
-#   bash analysis/taxonomy_pipeline.sh --fetch    # also queries OpenAlex and Scopus for anything not yet cached
+#   bash analysis/taxonomy_pipeline.sh --fetch    # also queries OpenAlex, Scopus and IEEE Xplore for anything not yet cached
 # Keys are read from the environment and never written to disk (the cache omits them):
-#   ELSEVIER_API_KEY (Scopus search and reference-list search; needed only to refetch), OPENALEX_API_KEY (optional).
+#   ELSEVIER_API_KEY (Scopus search, reference-list search and the Elsevier search of route 4; needed only to refetch),
+#   IEEE_API_KEY (IEEE Xplore search of route 4; needed only to refetch), OPENALEX_API_KEY (optional).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}
