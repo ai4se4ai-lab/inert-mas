@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased (2026-11-28)
+- M7 bibliography: audit all 208 references against Scopus, arXiv, Crossref and primary publication sources; correct author identities/lists, titles, years and entry types, complete verified publication details and identifiers, and record per-entry sources and version conflicts in `docs/paper/EMSE/bibliography-audit.csv`. Acceptance checks: all 208 entries parse with stable citation keys and consistent arXiv identifiers; all 159 manuscript citation keys resolve; BibTeX, the manuscript and a separate build rendering all 208 references pass without undefined citations or bibliography placeholders in a temporary directory; 133 offline tests pass; Git whitespace validation passes.
+
 ## Unreleased (2026-11-25)
 - M7 manuscript: integrate the threat model into the taxonomy section, add a channel-to-requirement summary figure, move guarantee limits to the controller discussion, and replace fixed section numbers with references. Acceptance checks: manuscript builds in a temporary directory with no undefined references or citations; Git whitespace validation passes.
 - M7 manuscript: add integrity-label and stale-reply examples, shorten the abstract and background, and streamline the taxonomy evidence and gap presentation. Acceptance checks: manuscript builds in a temporary directory with no undefined references or citations; Git whitespace validation passes.

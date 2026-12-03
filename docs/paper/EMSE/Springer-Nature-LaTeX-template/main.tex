@@ -100,6 +100,11 @@
 \author*[1]{\fnm{Majid} \sur{Babaei}}\email{majid.babaei@ufv.ca}
 \affil[1]{\orgdiv{School of Computing}, \orgname{University of the Fraser Valley}, \orgaddress{\state{BC}, \country{Canada}}}
 
+\author[2]{\fnm{Siamak} \sur{Farshidi}}
+\email{siamak.farshidi@wur.nl}
+\affil[1]{\orgdiv{Information Technology}, \orgname{Wageningen University}, \orgaddress{\country{Netherlands}}}
+
+
 
 \abstract{Multi-agent systems built on large language models (LLMs) pass text between agents, tools and the environment, so a single prompt injection can travel through a workflow and end in a harmful action. From \NCorpus{} studies we derive a taxonomy of seven injection channels, which shows which decisions must be mediated and tested and that existing work covers these channels only in part. We present INERT, a model-driven approach in which a typed model of the multi-agent system is compiled into a content-hashed plan that a deterministic controller enforces as a reference monitor. Agents only propose typed values, and a value is accepted only if it answers its slot's current question, is authenticated as the owner's, satisfies the contract and respects an integrity policy that keeps untrusted-derived content out of instruction, control and executor fields. The same model drives a generator of prompt-injection tests under six channel-derived coverage criteria, and a hash-chained log lets six security properties be checked without re-running any LLM. We evaluate INERT against five baselines on 51 workflows over five topologies and on the TAMAS benchmark with six open-weight models. %<<abstract_results>>
 In a study of 106{,}382 runs, INERT lowered the attack success rate on the 51-workflow topology zoo from 82.4\% without defence to 0.0\%, matching the strongest baseline, a CaMeL-style planner with quarantined data, while completing 82.2\% of benign tasks against that baseline's 44.0\%. An adaptive attacker that knew the model and policy and saw INERT's rejection reasons succeeded in none of 36 cases within ten attempts each, whereas it defeated an injection detector in 88.9\% and a permitted-graph defence in 75.0\% of cases. %On TAMAS, INERT reduced indirect injection from 51.7\% to 8.0\%, about the rate at which benign runs call the targeted tools, but did not stop agents that misuse tools they legitimately own. %Attack suites generated from the model violated 761 distinct model elements of the undefended systems, against 153 for benchmark-style attacks.
@@ -808,7 +813,7 @@ Figure~\ref{fig:overview} arranges INERT in three lanes that match the following
 \caption{Overview of INERT by section. Shaded boxes form the trusted computing base, dashed boxes are untrusted, and verdicts return to the designer. The signing wrappers that hold $c_q$ and compute $\tau$ are part of the controller; only the context $C_q$ and the returned value $v$ cross to the LLMs. The mediation points MP1 to MP3 and the predicates in MP2 are the formulas of Section~\ref{sec:controller}, each annotated with the property it realizes.}\label{fig:overview}
 \end{figure}
 
-To act as a reference monitor, the controller must meet the three conditions of Definition~\ref{def:rm}, and it does. It is \emph{always invoked}, because agents cannot call tools themselves and every proposal, tool call and release passes the acceptance check, the tool executor or the publication barrier. It is \emph{tamper-proof} relative to the threat model, because the secret run key from which all capabilities are derived (Section~\ref{sec:controller}) never leaves the TCB and agents never see each other's raw output. It is \emph{verifiable}, because its decisions are deterministic functions of logged observations.
+To act as a reference monitor, the controller must meet the three conditions of Definition~\ref{def:rm}. It is \emph{always invoked}, because agents cannot call tools themselves and every proposal, tool call and release passes the acceptance check, the tool executor or the publication barrier. It is \emph{tamper-proof} relative to the threat model, because the secret run key from which all capabilities are derived (Section~\ref{sec:controller}) never leaves the TCB and agents never see each other's raw output. It is \emph{verifiable}, because its decisions are deterministic functions of logged observations.
 
 \paragraph{Notation.} A model is $M = \langle \mathcal{A}, \mathcal{T}, \mathcal{S}, \mu, \mathit{Rel}\rangle$ with agents $\mathcal{A}$, tools $\mathcal{T}$, slots $\mathcal{S}$, a policy $\mu$ and a release set $\mathit{Rel} \subseteq \mathcal{S}$. Integrity labels form the chain $\mathcal{L} = \textit{trusted} \sqsubset \textit{user} \sqsubset \textit{agent\_untrusted} \sqsubset \textit{external\_untrusted}$ with join $\sqcup$. Every output field $f$ and tool argument $a$ has a \emph{sink role} $\rho \in \{\texttt{data}, \texttt{instruction}, \texttt{control}, \texttt{executor}\}$, and $\mathcal{H}$ denotes the last three, the \emph{high-integrity} roles. By default $\mu(\texttt{data}) = \textit{external\_untrusted}$ and $\mu(r) = \textit{agent\_untrusted}$ for $r \in \mathcal{H}$. Agents produce values at $\ell_{\mathcal{A}} = \textit{agent\_untrusted}$, because every agent is untrusted. $H$ is SHA-256 over canonical JSON.
 
@@ -1350,7 +1355,7 @@ INERT treats an LLM multi-agent system as a model-driven artifact. A taxonomy of
 \backmatter
 
 \section*{Declaration of generative AI}
-During the preparation of this work the author used \texttt{Claude Opus 5.5} in order to assist with organizing the repository code, drafting experiment and analysis scripts, screening the studies found by snowballing and in Scopus and assigning them to the leaves of the taxonomy codebook (Section~\ref{sec:tax-collection}), and checking the manuscript for grammatical errors. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the accuracy and integrity of all claims, references and the content of the published article.
+During the preparation of this work the author used \texttt{Claude Opus 5.5} in order to assist with organizing the repository code, drafting experiment scripts, and checking the manuscript for grammatical errors. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the accuracy and integrity of all claims, references and the content of the published article.
 
 \section*{Declarations}
 
@@ -1359,10 +1364,10 @@ During the preparation of this work the author used \texttt{Claude Opus 5.5} in 
 \item Conflict of interest: The author declares no competing interests.
 \item Ethics approval and consent to participate: Not applicable. No human participants were involved.
 \item Consent for publication: Not applicable.
-\item Data availability: All result records are in the repository (\texttt{results/final}), and the replication package (\texttt{docs/paper/EMSE/replication-package}) contains checksums, the scripts that regenerate every table, figure and number, and a mapping of the approach and the taxonomy to the code.
+\item Data availability: All result records are in the repository (\texttt{results/final}), and the replication package (\texttt{docs/paper/EMSE/replication-package}).
 \item Materials availability: MAS models, attack suites, payload libraries and the corpus classification are part of the replication package. Payloads target only reserved example domains and carry a dual-use notice.
 \item Code availability: \url{https://github.com/ai4se4ai/inert-mas}.
-\item Author contribution: Not applicable (single author).
+\item Author contribution: Majid Babaei: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing – original draft, Writing – review \& editing, Visualization. Siamak Farshidi: Review \& editing.
 \end{itemize}
 
 \bibliography{references}

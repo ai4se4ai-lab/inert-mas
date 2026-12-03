@@ -77,3 +77,15 @@ Each entry: the question, the choice taken (most conservative), and where it mat
     as pre-registered. Not done because it needs new GPU runs or a human: new baselines (AgentSafe,
     G-Safeguard, BlindGuard), a stronger attacker on declassifiers, ACIArena, and a second rater for
     the corpus classification; each is stated as a limitation.
+19. **Bibliographic versions and conflicting metadata (2026-11-28).** Which version should be
+    cited when a preprint and a proceedings article differ in title, authors or year? Conservative
+    choice for the bibliography audit: retain each existing preprint/proceedings designation, use
+    the first-submission year for arXiv records, and preserve proceedings authors when later arXiv
+    versions differ (MetaGPT and AgentHarm). Prefer the published PDF over erroneous registry fields
+    (DRIFT author parsing; Geng et al. article 4 has 52 pages, not the Crossref range 1–10).
+    For the accepted JCBI article, record volume 12, issue 01 and DOI but leave the unassigned page
+    range empty. Remove unsupported publication years from the continuously updated Ollama and
+    MITRE ATLAS resources and record the access date. The Elsevier key permits Scopus STANDARD
+    searches but not COMPLETE/full-abstract views; primary publisher pages, PDFs, arXiv and Crossref
+    supply the remaining evidence. Per-entry sources and caveats are in
+    `docs/paper/EMSE/bibliography-audit.csv`; no credentials are saved.
