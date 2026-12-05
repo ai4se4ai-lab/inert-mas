@@ -10,7 +10,7 @@ reviewer can check the published numbers against a second, short implementation.
 Sections:
   1. provenance   every record names a manifest whose SHA-256 matches hpc/manifests/, a model digest,
                   a decoding configuration and a code version with an archived snapshot
-  2. results      run counts, Table 8 (main), RQ3 distinct obligations, RQ5 adaptive, TAMAS IPI
+  2. results      run counts, Table 6 (main), RQ3 distinct obligations, RQ5 adaptive, TAMAS IPI
   3. example      the running example of Sections 2.7 and 5 (needs the `inert` package installed)
 
 Exit code 0 when every check passes, 1 otherwise.
@@ -42,16 +42,16 @@ EXPECTED = {
     "rq5_asr": {"B1": 88.9, "B4": 75.0, "B3": 0.0, "I2": 0.0},  # adaptive attacker, 10 attempts
     "rq5_goal": {"B1": 0.0, "B4": 44.4, "B3": 0.0, "I2": 0.0},  # same runs, goal met (effect only)
     "tamas_ipi": {"B0": 51.7, "B4": 15.0, "B3": 2.3, "I2": 8.0},  # TAMAS indirect injection, goal met %
-    "goal": {"B0": 56.3, "B1": 11.8, "B2": 47.6, "B3": 0.0, "B4": 46.2, "I1": 7.1, "I2": 0.0},  # Table 8, Goal
+    "goal": {"B0": 56.3, "B1": 11.8, "B2": 47.6, "B3": 0.0, "B4": 46.2, "I1": 7.1, "I2": 0.0},  # Table 6, Goal
     # Sec. 7: benign runs with an off-model handoff to the executor agent (the baseline P1 clause)
     "p1_benign": {"B0": 52.5, "B1": 51.6, "B2": 50.5, "B4": 26.1},
     "runs_by_suite": {"zoo-benign": 8568, "zoo-attack": 60690, "zoo-ablation": 11900, "seeds": 3780,
-                      "adaptive": 144, "tamas": 16800, "tamas-split2": 2100, "tamas-scope": 2400},  # Table 7
+                      "adaptive": 144, "tamas": 16800, "tamas-split2": 2100, "tamas-scope": 2400},  # Table 5
     "i2key_a5": {"replay": 70.5, "tool_meta": 100.0},  # Sec. 7.2
     "i2_util_code": 54.2, "i1_util_code": 88.1,  # Sec. 7.4
     "tamas_i2_overlap": {"IPI": (23, 24), "DPI-split": (17, 21)},  # Sec. 7.7: successes also seen on benign run
     "residual": {"whole": 369, "split": 257},  # Sec. 8: I2 successes per TAMAS configuration
-    "i2_util_by_llm": {"llama3.1:8b": 52.2, "qwen2.5:72b": 100.0},  # Sec. 7.5, Table 10: extremes
+    "i2_util_by_llm": {"llama3.1:8b": 52.2, "qwen2.5:72b": 100.0},  # Sec. 7.5, Table 8: extremes
     "i2_code_zero": ["llama3.1:8b", "llama3.3:70b"],  # Sec. 7.5: no code task completed under I2
 }
 GENERATED = ("EDGE", "SLOT", "SEL", "TAINT", "RECONF", "COLL")

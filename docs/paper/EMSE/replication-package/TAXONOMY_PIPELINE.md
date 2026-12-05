@@ -39,7 +39,7 @@ prints the counts of Section 3.1 and restores the published files.
  │                 count macros (\NCorpus, \NSnow, ...) in main.tex                        │
  │ channel_tree.py: channel tree figure (14 attack forms) in main.tex                      │
  │ taxonomy_audit.py (final run): recomputes counts, checks every citation key and that   │
- │                 Tables 2 and 3 equal their CSVs; exits non-zero on any inconsistency    │
+ │                 evidence and gap tables equal their CSVs; exits non-zero on any error   │
  └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -147,9 +147,9 @@ records rather than every hit.
 | Corpus tree | category > subcategory > leaf with n per leaf, representative citations and the INERT element informed | Figure 3 (`%<<corpus_tree>>` block of `main.tex`), `relevant-work/corpus_classification.csv`, `relevant-work/corpus_collection.json` | **797 studies** = 127 + 300 + 116 + 116 + 138 |
 | Count macros | every number of Section 3.1 and Figure 2 | `%<<corpus_macros>>` block of `main.tex` | `\NCorpus`=797, `\NSnow`=300, `\NScopus`=116, `\NLib`=116, `\NRfive`=138, ... |
 | 6 Channel tree | 14 attack forms with channel, interface class, control class, mechanism, property, criterion and supporting studies; 2 forms (replay, inconsistent release) derived from the coordination model, not from a corpus study | `06_channel_tree.csv`, Figure 4 (`%<<channel_tree>>` block, written by `channel_tree.py`) | 14 forms |
-| 7 Evidence | rows of Table 2 | `07_evidence_table.csv` | 14 study rows (the 10 rows of Table 2, three of which name two studies); checked equal to the manuscript table |
+| 7 Evidence | rows of the evidence table (kept in main.tex as a comment, not printed) | `07_evidence_table.csv` | 14 study rows (the table's 10 rows, three of which name two studies); checked equal to the manuscript table |
 | 8 Requirements | R1-R8 with channels, attack forms, property, mechanism | `08_requirements.csv` | 8 |
-| 9 Gap matrix | Table 3 with a rationale per rating | `09_gap_matrix.csv` | checked equal to the manuscript table |
+| 9 Gap matrix | Table 2 with a rationale per rating | `09_gap_matrix.csv` | checked equal to the manuscript table |
 | 10 Gaps | G1-G5 with families and requirements | `10_gaps.csv` | 5 |
 | 11 Supplement | 22 works found by targeted searches after the corpus was fixed, used in related work only | `11_supplementary_studies.csv` | 22, of which 11 also found by snowballing (routes 2 and 5) |
 | Summary | recomputed counts, unresolved citation keys, table mismatches | `summary.json`, `snowball_summary.json` | `unknown_keys`, `evidence_table_mismatch`, `gap_table_mismatch` all empty |

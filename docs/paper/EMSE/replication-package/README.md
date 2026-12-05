@@ -30,7 +30,7 @@ connection or an API key, and none modifies the repository.
 | Check | Script | What it shows | Time |
 | --- | --- | --- | --- |
 | A. tests | `pytest` | 133 unit, property-based (Hypothesis) and integration tests of the linter, compiler, controller, audit and attack generator, with the deterministic mock LLM | ~1 min |
-| B. claims | [scripts/check_claims.py](scripts/check_claims.py) | provenance of every record; an **independent** recount, with the Python standard library only, of the run counts, Table 8, RQ3, RQ5 and TAMAS headline numbers; the running example of Sections 2.7 and 5 | ~5 s |
+| B. claims | [scripts/check_claims.py](scripts/check_claims.py) | provenance of every record; an **independent** recount, with the Python standard library only, of the run counts, Table 6, RQ3, RQ5 and TAMAS headline numbers; the running example of Sections 2.7 and 5 | ~5 s |
 | C. results | [scripts/verify_results.sh](scripts/verify_results.sh) | regenerates all tables, `numbers.json`, residual-risk files and the six statistical figures from the 182 archived shards and compares them with the committed assets and the manuscript | ~2 min |
 | D. taxonomy | [scripts/verify_taxonomy.sh](scripts/verify_taxonomy.sh) | replays the taxonomy pipeline from the cached OpenAlex and Scopus responses and compares every audit file, corpus file and manuscript block | ~10 s |
 
@@ -75,7 +75,7 @@ Everything else the package refers to lives in the repository:
 | Artifact | Location | Role |
 | --- | --- | --- |
 | INERT toolchain (trusted computing base, agents, attacks, harness) | [src/inert/](../../../../src/inert) | Sections 4 and 5 |
-| baselines B0 to B4 | [baselines/](../../../../baselines), [docs/baselines.md](../../../baselines.md) | Table 6 |
+| baselines B0 to B4 | [baselines/](../../../../baselines), [docs/baselines.md](../../../baselines.md) | Table 4 |
 | TAMAS adapter and pinned upstream data | [adapters/tamas/](../../../../adapters/tamas), [docs/benchmarks.md](../../../benchmarks.md) | Section 7.6 |
 | 51 zoo models and the running example | [models/zoo/](../../../../models/zoo), [models/examples/](../../../../models/examples) | Sections 2.7, 6.2 |
 | experiment manifests (case grids) | [hpc/manifests/final_*.yaml](../../../../hpc/manifests) | Section 6.3 |

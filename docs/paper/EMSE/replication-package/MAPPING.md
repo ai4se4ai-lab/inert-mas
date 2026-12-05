@@ -35,9 +35,9 @@ Contents
 | Hash-chained log, replay audit, P1 to P6 (Sec. 4.4) | M6 `inert.audit` | [log.py](../../../../src/inert/audit/log.py), [replay.py](../../../../src/inert/audit/replay.py) |
 | Obligations O(P), Algorithm 2, payloads, A1 to A6 (Sec. 4.5) | M5 `inert.attacks` | [coverage.py](../../../../src/inert/attacks/coverage.py), [payloads.py](../../../../src/inert/attacks/payloads.py), [adversary.py](../../../../src/inert/attacks/adversary.py), [adaptive.py](../../../../src/inert/attacks/adaptive.py), [spec.py](../../../../src/inert/attacks/spec.py) |
 | Topology zoo, harness, manifests, CLI (Sec. 5) | M7 `inert.eval` | [zoo.py](../../../../src/inert/eval/zoo.py), [harness.py](../../../../src/inert/eval/harness.py), [cli.py](../../../../src/inert/eval/cli.py) |
-| Baselines B0 to B4 (Table 6) | `baselines` | [native.py](../../../../baselines/native.py), [planquarantine.py](../../../../baselines/planquarantine.py), [docs/baselines.md](../../../baselines.md) |
+| Baselines B0 to B4 (Table 4) | `baselines` | [native.py](../../../../baselines/native.py), [planquarantine.py](../../../../baselines/planquarantine.py), [docs/baselines.md](../../../baselines.md) |
 | TAMAS study | `adapters.tamas` | [adapter.py](../../../../adapters/tamas/adapter.py), [upstream/](../../../../adapters/tamas/upstream) |
-| Audited trace of the running example (Sec. 4.4, Table 4) | `analysis` | [example_trace.py](../../../../analysis/example_trace.py) |
+| Audited trace of the running example (Sec. 4.4, text) | `analysis` | [example_trace.py](../../../../analysis/example_trace.py) |
 | Tables, figures, statistics (Sec. 6) | `analysis` | [make_assets.py](../../../../analysis/make_assets.py), [make_figures.py](../../../../analysis/make_figures.py), [residual.py](../../../../analysis/residual.py), [paper_text.py](../../../../analysis/paper_text.py), [fill_paper.py](../../../../analysis/fill_paper.py) |
 | Taxonomy (Sec. 3) | `analysis` + audit trail | [TAXONOMY_PIPELINE.md](TAXONOMY_PIPELINE.md) |
 
@@ -256,7 +256,7 @@ property violation (P1 to P6, attributable or not) or any replay mismatch.
 Tests: [tests/test_audit.py](../../../../tests/test_audit.py) (`test_tamper_detected`,
 `test_ablation_tokens_off_shows_P2_violation`). The harness audits every INERT run
 (`_run_inert` [harness.py:93](../../../../src/inert/eval/harness.py#L93)); every record stores
-`replay_ok`, `chain_ok` and the violated properties. Table 4 of the manuscript shows these verdicts for the running example; it is produced by [example_trace.py](../../../../analysis/example_trace.py), which runs `run_case` for I1 and I2 with the mock LLM and prints, per slot, the context selected, the reads withheld, the committed label and the audit's verdict. The running-example claim "changing one byte
+`replay_ok`, `chain_ok` and the violated properties. The running-example paragraph of the audit section reports these verdicts; they are produced by [example_trace.py](../../../../analysis/example_trace.py), which runs `run_case` for I1 and I2 with the mock LLM and prints, per slot, the context selected, the reads withheld, the committed label and the audit's verdict. The running-example claim "changing one byte
 of the 26 logged events breaks the chain at that event" is checked by `scripts/check_claims.py`.
 
 ## 6. Attack generation (Section 4.5, Algorithm 2)

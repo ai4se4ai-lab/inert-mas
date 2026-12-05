@@ -187,7 +187,7 @@ GAP_MATRIX = [  # (family, keys, ratings R1..R8 with F/H/N, rationale)
 
     ("MAS control flow", "jha2025controlvalve", "HNNNHNNN",
      "LLM-generated control-flow graph enforced (R1 partial) with per-edge context rules (R5 partial)"),
-    ("MAS flow control (trees)", "PetersGill2026CamelsTalk", "HNNNHNHN",
+    ("MAS provenance (trees)", "PetersGill2026CamelsTalk", "HNNNHNHN",
      "multi-CaMeL: per-agent privileged planners (R1 partial), cross-agent provenance of opaque variables (R5) "
      "for tree-shaped agent-as-tool hierarchies only (partial); deterministic policy checks (R7 partial); no "
      "authentication, freshness, metadata integrity or release check"),
@@ -217,7 +217,7 @@ GAP_MATRIX = [  # (family, keys, ratings R1..R8 with F/H/N, rationale)
 GAPS = [
     ("G1", "Detection and guardrails; Prompt-level and training; MAS monitors, data management", "R5",
      "learned judgments that an adaptive attacker can probe", "checks contain no learned component"),
-    ("G2", "Single-agent flow control; MAS flow control (trees)", "R2;R3;R5", "flow control for one agent's plan, "
+    ("G2", "Single-agent flow control; MAS provenance (trees)", "R2;R3;R5", "flow control for one agent's plan, "
      "or across agents only in tree-shaped hierarchies and without authenticating values or checking freshness",
      "labels carried across agents inside dependency keys"),
     ("G3", "all families", "R1-R6", "apart from multi-CaMeL (run-time plans, trees only), no family combines structural "

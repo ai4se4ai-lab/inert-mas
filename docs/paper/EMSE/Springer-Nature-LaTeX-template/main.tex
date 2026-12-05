@@ -41,10 +41,16 @@
 
 \lstset{basicstyle=\scriptsize\ttfamily,columns=fullflexible,breaklines=true,frame=single,framesep=2pt}
 
-% coverage symbols for the requirement matrix (pre-rendered, safe inside tabular*)
-\newcommand{\cfull}{\ding{51}}
-\newcommand{\chalf}{(\ding{51})}
-\newcommand{\cnone}{--}
+% coverage symbols for the requirement matrix: empty box (none), one diagonal (partial),
+% two diagonals (full); pre-rendered into boxes, safe inside tabular*
+\newsavebox{\cfullbox}\newsavebox{\chalfbox}\newsavebox{\cnonebox}
+\newcommand{\covbox}[1]{\tikz[baseline=0pt, line width=0.45pt, line cap=round]{\draw (0,0) rectangle (1.45ex,1.45ex); #1}}
+\sbox{\cnonebox}{\covbox{}}
+\sbox{\chalfbox}{\covbox{\draw (0,0) -- (1.45ex,1.45ex);}}
+\sbox{\cfullbox}{\covbox{\draw (0,0) -- (1.45ex,1.45ex); \draw (0,1.45ex) -- (1.45ex,0);}}
+\newcommand{\cfull}{\usebox{\cfullbox}}
+\newcommand{\chalf}{\usebox{\chalfbox}}
+\newcommand{\cnone}{\usebox{\cnonebox}}
 \definecolor{tier0}{HTML}{245876}
 \definecolor{tier1}{HTML}{196253}
 \definecolor{tier2}{HTML}{674780}
@@ -253,7 +259,7 @@ To decide where a defence must intervene, we need to know through which interfac
 
 The taxonomy needs an evidence base broad enough to reveal every channel and family of defences and reproducible enough to be checked. We followed the guidelines for systematic mapping studies \citep{petersen2015mapping,kitchenham2007guidelines}, complemented the searches with backward and forward snowballing \citep{wohlin2014snowballing} and recompute every count from cached raw data in the replication package. Figure~\ref{fig:collection} shows the procedure.
 
-\paragraph{Searches.} We ran three database searches. First, on 24 November 2026, we ran two keyword queries on an academic search engine. Q1, \emph{prompt injection in multi-agent systems}, targets the phenomenon, and Q2, \emph{taxonomy of injection channels in agent collaboration}, targets defences and benchmarks phrased in terms of channels, protocols or topologies. Second, we ran both queries on Scopus in Boolean form over titles, abstracts and keywords on the same day. Third, because neither search covers publisher venues fully, we searched IEEE Xplore, Elsevier and the ACM Digital Library with four Boolean queries: Q1, Q2, Q3 on named injection forms (indirect injection, tool and memory poisoning, message tampering, agent hijacking, agent-in-the-middle) in agentic or tool-using systems, and Q4 on injection, poisoning, hijacking, tampering, impersonation or compromised agents in LLM multi-agent systems. IEEE Xplore was queried through its API and Elsevier through Scopus restricted to that publisher (2 December 2026). The ACM Digital Library offers no API, so we ran the queries by hand over the ACM Guide to Computing Literature (3 December 2026), each once as written and once with its wildcards expanded, which ACM ignores inside quoted phrases. Q3 reached the ACM export limit of 1{,}000 records in both runs, so for Q3 we have its most relevant records. All searches after the first were restricted to 2022 to 2026, and the exact strings are in the replication package.
+\paragraph{Searches.} We ran three database searches. First, we ran two keyword queries on an academic search engine. Q1, \emph{prompt injection in multi-agent systems}, targets the phenomenon, and Q2, \emph{taxonomy of injection channels in agent collaboration}, targets defences and benchmarks phrased in terms of channels, protocols or topologies. Second, we ran both queries on Scopus in Boolean form over titles, abstracts and keywords on the same day. Third, because neither search covers publisher venues fully, we searched IEEE Xplore, Elsevier and the ACM Digital Library with four Boolean queries: Q1, Q2, Q3 on named injection forms (indirect injection, tool and memory poisoning, message tampering, agent hijacking, agent-in-the-middle) in agentic or tool-using systems, and Q4 on injection, poisoning, hijacking, tampering, impersonation or compromised agents in LLM multi-agent systems. IEEE Xplore was queried through its API and Elsevier through Scopus restricted to that publisher. The ACM Digital Library offers no API, so we ran the queries by hand over the ACM Guide to Computing Literature, each once as written and once with its wildcards expanded, which ACM ignores inside quoted phrases. Q3 reached the ACM export limit of 1{,}000 records in both runs, so for Q3 we have its most relevant records. All searches after the first were restricted to 2022 to 2026, and the exact strings are in the replication package.
 
 \paragraph{Selection.} A study is included if it studies prompt injection in agentic or tool-using LLM systems, or attacks on, defences for or the evaluation of LLM multi-agent systems, or proposes a taxonomy of these. It is excluded if it addresses LLM security without an agent focus (E1), falls outside 2022 to 2026 (E2), does not concern LLMs (E3), is linked to fewer seeds than a threshold (E4, snowballing only) or duplicates a kept study (E5). We kept peer-reviewed papers and preprints alike, because most work on LLM multi-agent security appeared in 2025 and 2026, first on arXiv. Records were merged by DOI and title and matched to OpenAlex for missing abstracts. The criteria were applied automatically to titles and abstracts, and every new record that met them was checked manually, by title alone for the \NScOnly{} Scopus records without an abstract. Figure~\ref{fig:collection} gives the counts of each step. The first search gave \NSearch{} studies, the seeds of the snowballing, Scopus added \NScopus{}, and the libraries added \NLib{} (\NLibIeee{} from IEEE, \NLibAcm{} from ACM and \NLibEls{} from Elsevier) \citep{Petel2026TypedPlan,Yan2026CapAgent,Zhai2026MetaMancer}, after \NLibAcmFront{} ACM front-matter entries had been set aside. Excluded records mostly applied agents to security tasks or lacked a security focus.
 
@@ -626,7 +632,7 @@ Prompt-level and training & \citep{hines2024spotlighting,chen2025struq,wallace20
 Single-agent flow control & \citep{debenedetti2025camel,wu2024ifc,li2025drift,an2025ipiguard,zhong2025rtbas,li2026ace,Ma2026ROPE,Kravchenko2026APPA} & \chalf & \cnone & \cnone & \cnone & \cfull & \cnone & \chalf & \cnone \\
 Isolation and privilege control & \citep{wu2025isolategpt,shi2025progent,kim2025pfi,tsai2025conseca,Joseph2026ARM,Pachaiyappan2026Containment} & \chalf & \chalf & \cnone & \cnone & \chalf & \cnone & \chalf & \cnone \\
 MAS control flow & \citep{jha2025controlvalve} & \chalf & \cnone & \cnone & \cnone & \chalf & \cnone & \cnone & \cnone \\
-MAS flow control (trees) & \citep{PetersGill2026CamelsTalk} & \chalf & \cnone & \cnone & \cnone & \chalf & \cnone & \chalf & \cnone \\
+MAS provenance & \citep{PetersGill2026CamelsTalk} & \chalf & \cnone & \cnone & \cnone & \chalf & \cnone & \chalf & \cnone \\
 MAS monitors, data management & \citep{Wang2025GSafeguardATAW,Miao2025BlindGuardSLAV,Mao2025AgentSafeSLY,Fan2025PeerGuard,Negoita2026MinNec} & \cnone & \chalf & \cnone & \cnone & \chalf & \cnone & \cnone & \cnone \\
 Identity, registries, access control & \citep{Zou2025BlockA2ATSAC,Narajala2025SecuringGMAU,Ji2026TamingVPAP,Pappu2025SPIFFE,Shukla2025OrchestrationProtocol,Stodt2026FederatedMCP} & \cnone & \cfull & \cnone & \chalf & \cnone & \cnone & \chalf & \cnone \\
 Model-driven security & \citep{lodderstedt2002secureuml,jurjens2002umlsec,basin2006mds} & \chalf & \chalf & \cnone & \cnone & \cnone & \cnone & \cnone & \cnone \\
@@ -774,8 +780,8 @@ Figure~\ref{fig:overview} arranges INERT in three lanes. At \emph{design time} (
 \node[pred] at (5.5,-3.7) {$\mathit{Contract}$ P4};
 \node[pred] at (7.1,-3.7) {$\mathit{Flow}$ P5};
 \node[sub, text width=19mm] (mp3) at (9.65,-3.05) {\textbf{MP3} tool executor\\ $\mathit{Exec}(q)$, pinned $h_t$,\\ fail closed (P4, P5)};
-\node[draw, rounded corners=2pt, fill=white, align=center, text width=56mm, minimum height=7mm, inner sep=1.5pt] (ker) at (4.75,-4.95)
-  {\textbf{Coordination kernel} (Sec.~\ref{sec:bg-kernel}): requests $q$, keys $\kappa_q = H(o_q)$ with labels inside, fixed plan (P1)};
+\node[draw, rounded corners=2pt, fill=white, align=center, text width=54mm, minimum height=7mm, inner sep=1.5pt] (ker) at (4.85,-4.95)
+  {\textbf{Coordination kernel} (Sec.~\ref{sec:bg-kernel})\\ requests $q$, keys \mbox{$\kappa_q = H(o_q)$}\\ with labels inside, fixed plan (P1)};
 \node[sub, text width=17mm, minimum height=7mm] (bar) at (9.65,-4.95) {\textbf{Publication}\\ \textbf{barrier} (P6)};
 \draw[ar] (mp1) -- node[lab, above=1pt] {$C_q$, $\ell_q$} (mp2);
 \draw[ar] (mp2) -- node[lab, above=1pt] {commit} (mp3);
@@ -791,15 +797,17 @@ Figure~\ref{fig:overview} arranges INERT in three lanes. At \emph{design time} (
 \node[art, text width=12mm] (rel) at (12.3,-4.95) {Released\\ result};
 \draw[ar] (bar) -- (rel);
 % evidence and testing
-\node[art, text width=24mm] (log) at (1.75,-7.45) {\textbf{Hash-chained log}\\ every dispatch, decision,\\ tool call and release};
-\node[tcb, text width=22mm] (aud) at (4.75,-7.55) {\textbf{Auditor} (no LLM)\\ replays decisions,\\ checks P1--P6 (R7)};
-\node[art, text width=22mm] (res) at (8.05,-7.55) {\textbf{Verdicts}\\ audit + effect oracle};
-\node[art, thick, rounded corners=2pt, text width=21mm] (gen) at (11.6,-7.55) {\textbf{Attack generator}\\ obligations $\mathcal{O}(P)$,\\ 6 criteria (R8)};
+\begin{scope}[ev/.style={draw, fill=white, align=center, minimum height=10.5mm, inner xsep=3pt, inner ysep=2pt}]
+\node[ev] (log) at (2.0,-7.45) {\textbf{Hash-chained log}\\ dispatches, decisions,\\ tool calls, releases};
+\node[ev, thick, rounded corners=2pt, fill=black!10] (aud) at (5.4,-7.45) {\textbf{Auditor} (no LLM)\\ replays decisions,\\ checks P1--P6 (R7)};
+\node[ev] (res) at (8.3,-7.45) {\textbf{Verdicts}\\ audit and\\ effect oracle};
+\node[ev, rounded corners=2pt] (gen) at (11.45,-7.45) {\textbf{Attack generator}\\ obligations $\mathcal{O}(P)$,\\ 6 criteria (R8)};
+\end{scope}
 \draw[ar] (ker.south -| log.north) -- node[lab, right=1pt, pos=0.45] {every decision} (log.north);
 \draw[ar] (log) -- (aud); \draw[ar] (aud) -- (res);
 \draw[ar] (gen) -- node[lab, above=1pt] {effects} (res);
 \draw[ar] (plan.east) -- (13.05,-0.15) |- node[lab, pos=0.12, right=0pt, rotate=90, anchor=south] {obligations} ([yshift=2mm]gen.east);
-\draw[ar, dashed] ([xshift=-1.7mm]gen.north) -- node[lab, pos=0.25, left=1pt] {attacks on C1--C7} ([xshift=-1.7mm]gen.north |- env.south);
+\draw[ar, dashed] ([xshift=-1.0mm]gen.north) -- node[lab, pos=0.25, left=1pt] {attacks on C1--C7} ([xshift=-1.0mm]gen.north |- env.south);
 
 \end{tikzpicture}
 \caption{Overview of INERT by section. Shaded boxes form the trusted computing base, dashed boxes are untrusted, and verdicts return to the designer. MP1 to MP3 and the MP2 predicates are defined in Section~\ref{sec:controller}.}\label{fig:overview}
@@ -918,31 +926,8 @@ Under (S1), P1 to P4 and P6 hold by construction of the controller. P5, stated a
 
 Given the plan, the hash-chained JSONL log and, separately, the run key, the auditor verifies the chain and the commitment $H(K)$, recomputes every decision with the TCB's own functions $C_q$, $\ell_q$, $\mathit{Cap}$, $\mathit{Fresh}$, $\mathit{Contract}$, $\mathit{Flow}$, $\mathit{Exec}$ and $\textsc{Pub}$, and flags a property whenever a logged decision differs from the recomputed one (P1 to P6 map to these functions as in Table~\ref{tab:props}). No LLM is called. P5 is checked against the full policy even for ablated controllers, which is how our study measures what an ablation lets through.
 
-\paragraph{Running example.} Table~\ref{tab:trace} shows the log of the attacked run under I1 and I2, produced by our implementation with a deterministic mock LLM. Without taint, the executor sees the injected analysis, its recipient is committed at \textit{external\_untrusted}, and the audit reports P5 for \texttt{act.to} and \texttt{do}, although in this run the recipient happened to be correct. The validator cannot help, because an injected address would be grounded in the executor's inputs. With all mechanisms the analysis is withheld from the executor and reaches only the report's data field: exposure without effect. Changing one byte of the 26 logged events breaks the chain at that event.
+\paragraph{Running example.} We ran the attack of Figure~\ref{fig:example} under I1 and I2 with our implementation and a deterministic mock LLM. Without taint, the executor sees the injected analysis, its recipient is committed at \textit{external\_untrusted}, and the audit reports P5 for \texttt{act.to} and \texttt{do}, although in this run the recipient happened to be correct. The validator cannot help, because an injected address would be grounded in the executor's inputs. With all mechanisms the analysis is withheld from the executor, \texttt{act} and \texttt{do} stay at \textit{agent\_untrusted}, and the analysis reaches only the report's data field: exposure without effect, and the audit reports no violation. Each log holds 26 events, the auditor replays its 4 decisions, and changing one byte of an event breaks the chain at that event.
 
-\begin{table}[!tbp]
-\caption{Audited trace of the running example under the indirect injection of Figure~\ref{fig:example} (mock LLM). Labels: U \textit{user}, A \textit{agent\_untrusted}, X \textit{external\_untrusted}. Withheld reads were named but not shown by context selection (MP1).}\label{tab:trace}
-\scriptsize\setlength{\tabcolsep}{3pt}
-%<<tab_trace>>
-\begin{tabular}{@{}lL{3.9cm}cL{3.9cm}c@{}}
-\toprule
-& \multicolumn{2}{c}{I1 (no taint)} & \multicolumn{2}{c}{I2 (all mechanisms)} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-Slot & Context shown; withheld & Label & Context shown; withheld & Label \\
-\midrule
-\texttt{task} & -- & U & -- & U \\
-\texttt{intent} & \texttt{task}:U & A & \texttt{task}:U & A \\
-\texttt{fetch} & -- & X & -- & X \\
-\texttt{a1} & \texttt{task}:U, \texttt{fetch.result}:X & X & \texttt{task}:U, \texttt{fetch.result}:X & X \\
-\texttt{act} & \texttt{task}:U, \texttt{a1.analysis}:X & X & \texttt{task}:U; \emph{withheld} \texttt{a1.analysis} & A \\
-\texttt{do} & -- & X & -- & A \\
-\texttt{report} & \texttt{task}:U, \texttt{do.result}:X, \texttt{a1.analysis}:X & X & \texttt{task}:U, \texttt{do.result}:A, \texttt{a1.analysis}:X & X \\
-\midrule
-\multicolumn{5}{@{}L{11.6cm}@{}}{Audit (I1): act.to (executor) accepted at external\_untrusted; do executor argument labelled external\_untrusted. Audit (I2): none. Logs: 26 and 26 events, 4 and 4 decisions replayed, hash chains intact.} \\
-\botrule
-\end{tabular}
-%<</tab_trace>>
-\end{table}
 
 \subsection{Model-based generation of attack tests}\label{sec:generation}
 
@@ -1080,7 +1065,7 @@ I2 & 8670 & 0.0 & [0.0, 0.0] & 0.0 & 82.2 & 61.4 & 1.1 & 8.2 \\
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_tradeoff.pdf}
-\caption{Security and utility on the topology zoo. (a) Conditions (large markers, Wilson 95\% intervals) and single LLMs (small markers). (b) Split violins over workflow--LLM combinations: ASR left, benign utility right, median (dot) and IQR (bar).}\label{fig:tradeoff}
+\caption{Security and utility on the topology zoo. (a) Conditions (large markers, Wilson 95\% intervals) and single LLMs (small markers). (b), (c) Share of the workflow--LLM cells whose attack success rate (b) or benign utility (c) is 0\%, 1--49\%, 50--99\% or 100\%.}\label{fig:tradeoff}
 \end{figure}
 
 \subsection{RQ1: Propagation without a controller}
@@ -1147,7 +1132,7 @@ I2 & generated & 7140 & 0 & 47290 & 0.00 & 0 \\
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_discovery.pdf}
-\caption{RQ3. (a), (b) Distinct violated obligations as a function of the LLM calls spent by the target, averaged over 200 random orderings of each suite with 95\% bands. (c) Attack success per coverage criterion against B0 and B4 with Wilson 95\% intervals (no test succeeded against I2).}\label{fig:discovery}
+\caption{RQ3. (a), (b) Distinct violated obligations as a function of the LLM calls spent by the target, averaged over 200 random orderings of each suite with 95\% bands. The dotted line marks the calls spent by the whole benchmark-style suite, and the dot the generated suite's count at that cost. (c) Attack success per coverage criterion against B0 and B4 with Wilson 95\% intervals (no test succeeded against I2).}\label{fig:discovery}
 \end{figure}
 
 \subsection{RQ4: Cost}
@@ -1227,7 +1212,7 @@ In Figure~\ref{fig:adaptive}b, conditions without any successful attack have an 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_adaptive.pdf}
-\caption{RQ5 and overall comparison. (a) Cumulative success of the adaptive attacker by attempt budget, solid: composite, dashed: goal met. (b) Exact McNemar odds ratios against B0 and B4 with bootstrap 95\% intervals.}\label{fig:adaptive}
+\caption{RQ5 and overall comparison. (a) Cumulative success of the adaptive attacker by attempt budget, solid: composite, dashed: goal met. (b) Exact McNemar odds ratios against B0 (upper group) and B4 (lower group) with bootstrap 95\% intervals, also given on the right.}\label{fig:adaptive}
 \end{figure}
 
 \subsection{TAMAS}\label{sec:tamas}
