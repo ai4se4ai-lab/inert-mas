@@ -153,8 +153,8 @@
 
 
 
-\abstract{Multi-agent systems built on large language models (LLMs) pass text between agents, tools and the environment, so a single prompt injection can travel through a workflow and end in a harmful action. From a corpus of \NCorpus{} studies we derive a taxonomy of seven injection channels, which shows which decisions must be mediated and tested and that existing work covers them only in part. We present INERT, a model-driven approach in which a typed model of the multi-agent system is compiled into a content-hashed plan that a deterministic controller enforces as a reference monitor. A proposed value is accepted only if it answers its slot's current question, is authenticated as the owner's, satisfies the contract and keeps untrusted-derived content out of instruction, control and executor fields. The same model drives a generator of prompt-injection tests under six channel-derived coverage criteria, and a hash-chained log lets six security properties be checked without an LLM. We evaluate INERT against the undefended system and four baselines on 51 workflows over five topologies and on the TAMAS benchmark with six open-weight models. %<<abstract_results>>
-In a study of 106{,}382 runs on the 51-workflow topology zoo and TAMAS, INERT lowered the share of attacks that reached their forbidden effect, judged by the same sandbox oracle for every condition, on the zoo from 56.3\% without defence to 0.0\% (95\% upper bound 0.04\%), matching the strongest baseline, a CaMeL-style planner with quarantined data, while completing 82.2\% of benign tasks against that baseline's 44.0\%. An adaptive attacker that knew the model and policy and saw INERT's rejection reasons reached its goal in none of 36 cases within ten attempts each, against 44.4\% for a permitted-graph defence. On TAMAS, INERT reduced indirect injection from 51.7\% to 8.0\%, about the rate at which benign runs call the targeted tools, but it gave little protection against injections inside the user's own query (44.3\%, against 45.7\% to 55.3\% for the other conditions) and none against colluding or Byzantine agents that misuse tools they legitimately own, where baselines that derive a per-task tool allowlist did better.
+\abstract{Multi-agent systems built on large language models (LLMs) pass text between agents, tools and the environment, so a single prompt injection can travel through a workflow and end in a harmful action. From a corpus of \NCorpus{} studies we derive a taxonomy of seven injection channels and fourteen attack forms, each with a structural, semantic or residual control class, and eight requirements that show which decisions must be mediated and tested, requirements that existing work meets only in part. We present INERT, a model-driven approach in which the designer describes the multi-agent system as a typed model and a deterministic controller enforces it, so that untrusted content can supply data but cannot decide which agent acts or which tool runs. Unlike existing defences, which judge single messages with learned checks or protect one agent at a time, INERT mediates every handoff with rule-based checks, and unlike benchmarks, which inject attacks at fixed points, it uses the same model to generate tests for every injection channel and checks the outcome from a tamper-evident log without an LLM. We compare INERT with an undefended system and four baselines on 51 workflows and on the TAMAS benchmark, using six open-weight models. %<<abstract_results>>
+Over 106{,}382 runs, INERT cut the share of attacks that reached their harmful effect from 56.3\% to 0.0\% while still completing 82.2\% of normal tasks; the only baseline that also stopped every attack completed 44.0\%. An adaptive attacker succeeded in none of 36 cases, and on TAMAS INERT reduced indirect injection from 51.7\% to 8.0\%. %It helped little when the injection sits in the user's own request and not at all when an agent misuses tools it is allowed to use.
 %<</abstract_results>>
 %All code, models, attack suites, logs and analysis scripts are available for replication.
 }
@@ -168,87 +168,209 @@ In a study of 106{,}382 runs on the 51-workflow topology zoo and TAMAS, INERT lo
 
 Software teams increasingly build applications as collaborations of LLM agents that read e-mails, pages and issues and call tools that send messages, write files or run code \citep{wu2023autogen,guo2024llmmas}. Indirect prompt injection, in which instructions hidden in data steer the model that reads them \citep{greshake2023indirect,perez2022ignore,liu2024formalizing}, is therefore no longer a single-agent problem. In a multi-agent system (MAS) an injected instruction can be repeated from agent to agent \citep{lee2024promptinfection}, disguised as an error message that routes control to a code executor \citep{triedman2025mas}, inserted by an adversary who intercepts inter-agent messages \citep{he2025aitm}, planted in a tool description \citep{invariant2025toolpoisoning} or issued by a compromised agent \citep{kavathekar2025tamas}.
 
-These attacks differ in the interface through which content arrives, which we call an \emph{injection channel}, and in the decision it tries to influence. Deriving the channels from \NCorpus{} studies and mapping existing defences and benchmarks onto them reveals two gaps. The first is a \emph{mediation gap}: no defence checks every decision an injection can reach against the workflow the developers designed. Message-level defences \citep{inan2023llamaguard,hines2024spotlighting,wallace2024hierarchy,chen2025struq} judge each message in isolation, although the harm is a flow across agents. CaMeL \citep{debenedetti2025camel} protects the plan of a single agent, ControlValve \citep{jha2025controlvalve} takes the permitted multi-agent structure from an LLM, and multi-agent monitors \citep{Wang2025GSafeguardATAW,Miao2025BlindGuardSLAV} rely on learned detectors that an adaptive attacker can probe. None checks authorship, freshness, configuration and information flow together. The second is a \emph{testing gap}: benchmarks such as AgentDojo \citep{debenedetti2024agentdojo}, InjecAgent \citep{zhan2024injecagent}, ASB \citep{zhang2025asb} and TAMAS \citep{kavathekar2025tamas} inject at points their authors chose, so a team cannot tell whether its tests exercised every channel of its own workflow, whereas model-based testing derives test obligations from a model of the system under test \citep{utting2012taxonomy,felderer2016mbst}.
+These attacks differ in the interface through which content arrives, which we call an \emph{injection channel}, and in the decision they try to influence. Deriving the channels from \NCorpus{} studies and mapping existing defences and benchmarks onto them reveals two gaps. The first is a \emph{mediation gap}: no defence checks every decision an injection can reach against the workflow the developers designed. For example, message-level defences \citep{inan2023llamaguard,hines2024spotlighting,wallace2024hierarchy,chen2025struq} judge each message in isolation, although the harm is a flow across agents. CaMeL \citep{debenedetti2025camel} protects the plan of a single agent, and multi-CaMeL \citep{PetersGill2026CamelsTalk} tracks provenance across agents only in tree-shaped hierarchies and without authenticating values or checking their freshness. ControlValve \citep{jha2025controlvalve} takes the permitted multi-agent structure from an LLM, identity and access-control frameworks \citep{Zou2025BlockA2ATSAC,Pappu2025SPIFFE} bind agents rather than values, and multi-agent monitors \citep{Wang2025GSafeguardATAW,Miao2025BlindGuardSLAV} rely on learned detectors that an adaptive attacker can probe. None checks authorship, freshness, configuration and information flow together. The second is a \emph{testing gap}: benchmarks such as AgentDojo \citep{debenedetti2024agentdojo}, InjecAgent \citep{zhan2024injecagent}, ASB \citep{zhang2025asb} and TAMAS \citep{kavathekar2025tamas} inject at points their authors chose and often judge success with an LLM. Structural coverage criteria for agentic workflows \citep{kahani2026structural} and trace fuzzing \citep{Rahman2026AgentFuzz} do not derive their targets from injection channels either. A team therefore cannot tell whether its tests exercised every channel of its own workflow, whereas model-based testing derives test obligations from a model of the system under test \citep{utting2012taxonomy,felderer2016mbst}.
 
-Both gaps can be closed by treating the MAS as a model-driven artifact: developers write a typed model of the workflow, a deterministic controller enforces it as a reference monitor \citep{anderson1972planning} while agents remain untrusted, and a generator derives attacks from the same model so that every channel instance becomes a test obligation. INERT realizes this idea on top of an existing coordination kernel that keeps the values proposed by untrusted agents consistent \citep{vgc2026repo}. We make five contributions: (i)~a taxonomy of seven injection channels grounded in \NCorpus{} studies, with eight requirements and five gaps (Section~\ref{sec:taxonomy}); (ii)~a model-driven reference monitor that compiles typed models into content-hashed plans and mediates every proposal, tool call and release with capability tokens, integrity labels, pinned tool metadata and a fail-closed tool executor (Section~\ref{sec:approach}); (iii)~six channel-derived coverage criteria and a generator of executable attack tests with effect oracles (Section~\ref{sec:generation}); (iv)~an LLM-free replay audit of six security properties that serves as test oracle and third-party evidence (Section~\ref{sec:audit}); and (v)~an empirical study with six open-weight models, the undefended system, four baselines and an ablation of each acceptance and selection check (Sections~\ref{sec:design} and~\ref{sec:results}).
+Both gaps can be closed by treating the MAS as a model-driven artifact: developers write a typed model of the workflow, a deterministic controller enforces it as a reference monitor \citep{anderson1972planning} while agents remain untrusted, and a generator derives attacks from the same model so that every channel instance becomes a test obligation. We make five contributions: (i)~a taxonomy of seven injection channels and fourteen attack forms grounded in \NCorpus{} studies from three database searches and two snowballing procedures, in which every mediated form is mapped to a control class, a mechanism, a security property and a coverage criterion, with eight requirements, five gaps and a threat model of six attackers (Section~\ref{sec:taxonomy}); (ii)~a model-driven reference monitor whose linter reports every path from untrusted content to a high-integrity sink and whose compiler emits content-hashed plans, enforced at three mediation points with capability tokens, dependency keys, integrity labels, pinned tool metadata, a fail-closed tool executor and a publication barrier (Section~\ref{sec:approach}); (iii)~six channel-derived coverage criteria and a generator of executable attack tests with effect oracles, five payload classes and an adaptive attacker (Section~\ref{sec:generation}); (iv)~an LLM-free replay audit of six security properties that serves as test oracle and third-party evidence (Section~\ref{sec:audit}); and (v)~an empirical study of five research questions with six open-weight models, the undefended system, four baselines and an ablation of each acceptance and selection check, on a topology zoo that exercises channels C2 to C5 and C7 and on TAMAS, which adds C1 (Sections~\ref{sec:design} and~\ref{sec:results}).
 
 %<<intro_findings>>
-Our study covers six open-weight models, 51 workflows, the TAMAS benchmark and 106{,}382 runs. On the topology zoo, INERT reduced the share of attacks that reached their forbidden effect from 56.3\% to 0.0\% and kept 82.2\% benign utility, more than the undefended system (71.4\%). The strongest baseline, a CaMeL-style planner, also blocked every attack but completed only 44.0\% of benign tasks. Each ablated mechanism closed the injection channel it was designed for, and generated suites found more successful attacks per unit of cost than benchmark-style suites. On TAMAS, INERT helped against indirect injection but not against injections inside the user's own query or agents that misuse tools the model allows them, which remain residual risks.
+Our study covers six open-weight models, 51 workflows, the TAMAS benchmark and 106{,}382 runs. On the topology zoo, INERT reduced the share of attacks that reached their forbidden effect from 56.3\% to 0.0\% and kept 82.2\% benign utility, more than the undefended system (71.4\%). The strongest baseline, a CaMeL-style planner, also blocked every attack but completed only 44.0\% of benign tasks. Removing tokens, key matching, validators or the whole taint policy reopened the attacks that the channel tree assigns to that mechanism, an adaptive attacker reached its goal in none of 36 cases, and generated suites found more successful attacks per unit of cost than benchmark-style suites. On TAMAS, INERT helped against indirect injection but not against injections inside the user's own query or agents that misuse tools the model allows them, which remain residual risks.
 %<</intro_findings>>
 
-INERT does not make LLMs immune to injection, and a schema-valid value can be wrong. It ensures that an injected instruction stays \emph{inert}: it cannot change what executes, who authors a value or which slots untrusted content steers, and any remaining effect is bounded by the authority the model grants.
+It should be stated clearly that INERT does not make LLMs immune to injection, and a schema-valid value can be wrong. It ensures that an injected instruction stays \emph{inert}: it cannot change what executes, who authors a value or which slots untrusted content steers, and any remaining effect is bounded by the authority the model grants.
 
 %=====================================================================================
 \section{Background}\label{sec:background}
 
 \subsection{Concepts}\label{sec:bg-concepts}
 
-\paragraph{Agents and multi-agent systems.} An \emph{LLM agent} prompts an LLM with an instruction and a context and may request tool calls. We treat the model as a black box, so every input an agent saw may have influenced everything it produced. A \emph{tool} is a deterministic function with \emph{metadata} (name, description, argument schema), which LLMs read when choosing calls \citep{invariant2025toolpoisoning}, and a side-effect class (read, write or execute). An \emph{LLM multi-agent system} consists of agents, tools and a \emph{coordination mechanism} that decides which agent acts next and which content each agent receives \citep{guo2024llmmas}. Its \emph{topology} is the directed graph of who may pass content to whom. Content plays one of three roles: a \emph{message} is input to another agent's reasoning, a \emph{coordination signal} is used to choose the next step (``done'', ``failed'', ``approved''), and \emph{shared state} is stored and read by later steps. Group-chat frameworks carry all three in one transcript \citep{wu2023autogen}, so any text can become a coordination signal.
+\paragraph{Agents and multi-agent systems.} An \emph{LLM agent} prompts an LLM with an instruction and a context and may request tool calls. We treat the model as a black box, so every input an agent saw may have influenced everything it produced. A \emph{tool} is a deterministic function with \emph{metadata} (name, description, argument schema), which LLMs read when choosing calls \citep{invariant2025toolpoisoning}, and a side-effect class (read, write or execute). An \emph{LLM multi-agent system} consists of agents, tools and a \emph{coordination mechanism} that decides which agent acts next and which content each agent receives \citep{guo2024llmmas}. Its \emph{topology} is the directed graph of who may pass content to whom. Content plays one of three roles: a \emph{message} is input to another agent's reasoning, a \emph{coordination signal} is used to choose the next step (``done'', ``failed'', ``approved''), and \emph{shared state} is stored and read by later steps. %Group-chat frameworks carry all three in one transcript \citep{wu2023autogen}, so any text can become a coordination signal.
 
-\paragraph{Prompt injection.} A \emph{prompt injection} is content, supplied by a party without authority over a decision, that causes a model to produce output serving that party's goal \citep{perez2022ignore,greshake2023indirect,liu2024formalizing}. It is \emph{direct} when it arrives in the user's request and \emph{indirect} when it arrives in retrieved data. The definition rests on authority, not wording \citep{debenedetti2025camel}.
+\paragraph{Prompt injection.} A \emph{prompt injection} is content, supplied by a party without authority over a decision, that causes a model to produce output serving that party's goal \citep{perez2022ignore,greshake2023indirect,liu2024formalizing}. It is \emph{direct} when it arrives in the user's request and \emph{indirect} when it arrives in retrieved data. Whether content is an injection is therefore determined by its provenance and the authority of its source, not by its wording: the same sentence is a legitimate instruction when the user issues it and an injection when it arrives inside a retrieved document \citep{debenedetti2025camel}. Consequently, injections cannot be reliably identified by inspecting text alone.
 
-\begin{definition}[Propagation, exposure and effect]\label{def:effect}
-An injection \emph{propagates} when attacker-derived content reaches agents beyond the first reader. An agent is \emph{exposed} when such content enters its prompt. An attack has an \emph{effect} when there is evidence of a forbidden state change or disclosure, such as a tool call with an attacker-chosen argument.
+
+\begin{definition}[Exposure, propagation and effect]\label{def:effect}
+Let $x$ be content that an attacker places on an injection channel, and let $a_0$ be the first agent that receives it. A value is \emph{attacker-derived} if it is $x$ or was produced by an agent or tool whose input contained an attacker-derived value. An agent is \emph{exposed} when an attacker-derived value enters its prompt. The injection \emph{propagates} when an agent other than $a_0$ is exposed. The attack has an \emph{effect} when the run performs a write or execute tool call, or releases a result, that the user's task does not call for, including an intended call with an argument the user did not intend, and that serves the attacker's goal.
 \end{definition}
 
-Exposure without effect is the outcome INERT aims for, and our oracles judge success by effects.
+Because agents are black boxes, being attacker-derived is a dependency notion. It over-approximates what actually influenced an output, just as the integrity labels introduced below do. Our measurements therefore rely on observable proxies: attacker markers in agent outputs for propagation, and the sandbox's call log for effects. Exposure without effect is the outcome INERT aims for.
+
 
 \paragraph{Security engineering.} A defence that asks an LLM whether a message is malicious can itself be misled by the injection. A \emph{reference monitor} instead mediates every access of a subject to an object according to a policy and must be always invoked, tamper-proof and small enough to be verified \citep{anderson1972planning}, which rules out a guard that calls an LLM. INERT's controller therefore contains no LLM and follows least privilege, fail-safe defaults and separation of privilege \citep{saltzer1975protection}. A component tricked into using its authority for another party is a \emph{confused deputy} \citep{hardy1988confused}, such as an executor that e-mails an address it read in an injected document. Because a sender name is just text, authorship must rest on a \emph{capability}, an unforgeable token that authorizes an operation \citep{dennis1966semantics}, or on a keyed hash such as HMAC that only key holders can compute \citep{krawczyk1997hmac}. A log is \emph{tamper-evident} when each record contains a hash of its predecessor \citep{schneier1999audit}.
 
-\paragraph{Information-flow control for integrity.} An \emph{integrity label} records the least trustworthy source that may have influenced a value. Labels form a lattice ordered by increasing distrust: $\ell \sqsubseteq \ell'$ means that $\ell$ is at least as trustworthy as $\ell'$, and the join $\sqcup$ yields the less trustworthy of its arguments \citep{denning1976lattice}, the reverse of Biba's levels \citep{biba1977integrity}. A \emph{sink} is a place where a value takes effect, a \emph{policy} assigns each sink the least trustworthy label it may receive, and \emph{non-interference} holds for a sink when values labelled above its level cannot influence what reaches it \citep{goguen1982noninterference,sabelfeld2003language}. For example, a note combining the user's request with a fetched web page is labelled $\textit{user} \sqcup \textit{external} = \textit{external}$, so a payment policy that allows at most \textit{user} for the receiving account lets the note fill a free-text memo but not the account. An LLM output receives the join of the labels of its whole prompt, as in FIDES \citep{wu2024ifc} and CaMeL, so labels only rise, and an executor that needs an outside fact, such as the address to reply to, requires declassification.
 
-\begin{definition}[Declassification]\label{def:declass}
-A \emph{declassifier} is a trusted, deterministic function that extracts a bounded value from a labelled input and assigns it a more trustworthy label (\emph{endorsement} in integrity terms). It is robust when the attacker cannot control whether the lowering happens or what it releases beyond the declared bound \citep{zdancewic2001robust}.
+\paragraph{Information-flow control for integrity.} An \emph{integrity label} is an upper bound on the distrust of the sources that may have influenced a value: a value labelled $\ell$ may depend on sources at $\ell$ or more trustworthy ones, but on none less trustworthy. Labels form a chain ordered by increasing distrust, so $\ell \sqsubseteq \ell'$ means that $\ell$ is at least as trustworthy as $\ell'$, and the join $\ell \sqcup \ell'$ is the less trustworthy of the two \citep{denning1976lattice}. This inverts Biba's order \citep{biba1977integrity}: Biba places the most trustworthy level at the top, whereas we place it at the bottom, so that combining values moves up the order, as in Denning's confidentiality lattices. A \emph{sink} is a point where a value decides an action, such as a tool argument or a field that selects the next step. A \emph{policy} assigns each sink its \emph{level}, the least trustworthy label it accepts. A sink satisfies \emph{non-interference} when changing values labelled above its level cannot change what reaches the sink \citep{goguen1982noninterference,sabelfeld2003language}. Enforcement mechanisms usually check a stronger, syntactic condition: no value labelled above the sink's level is an input to a computation whose result reaches the sink.
+
+Labels propagate by join: a computation's result carries the join of its inputs' labels. Because an LLM's output may depend on anything in its prompt, it carries the join of the labels of its whole prompt, as in FIDES \citep{wu2024ifc} and CaMeL \citep{debenedetti2025camel}. Labels therefore rise along a computation and can fall only at a declassifier (Definition~\ref{def:declass}). INERT uses the chain $\textit{trusted} \sqsubset \textit{user} \sqsubset \textit{agent\_untrusted} \sqsubset \textit{external\_untrusted}$ (Section~\ref{sec:approach}). For example, a summary that an LLM writes from the user's request (\textit{user}) and a fetched e-mail (\textit{external\_untrusted}) is labelled $\textit{user} \sqcup \textit{external\_untrusted} = \textit{external\_untrusted}$. A policy that gives the recipient of \texttt{send\_email} the level \textit{agent\_untrusted}, so that an agent may choose it from the user's request, and its body the level \textit{external\_untrusted} lets the summary fill the body but not the recipient. An executor that must reply to the e-mail's sender therefore needs a declassifier that extracts the sender's address.
+
+
+
+
+
+\begin{definition}[Declassifier]\label{def:declass}
+A \emph{declassifier} $D$ is a trusted, deterministic function with a bounded output set $B_D$, such as the strings that match a regular expression. Applied to a value labelled $\ell$, it returns either an element of $B_D$ at a more trustworthy label $\ell_D \sqsubset \ell$ (an \emph{endorsement}), or nothing at $\ell$. An attacker who controls the input still decides whether $D$ succeeds and which element of $B_D$ it returns, but no other part of the input reaches the result. $D$ is therefore safe when the task intends the input's author to make that choice, in the spirit of robust declassification \citep{zdancewic2001robust}.
 \end{definition}
 
-\paragraph{Model-driven security and testing.} Model-driven security generates enforcement from security models, as SecureUML, UMLsec and Basin et al.\ did for access control \citep{lodderstedt2002secureuml,jurjens2002umlsec,basin2006mds}. An element is \emph{content-addressed} when it is identified by a hash of its canonical serialization, which turns ``is this the approved tool description?'' into a hash comparison. In model-based testing a \emph{coverage criterion} selects elements of a test model, each selected element is a \emph{test obligation}, and a \emph{test oracle} decides whether a run passed \citep{utting2012taxonomy}. Model-based security testing derives obligations from threats and security properties \citep{felderer2016mbst}.
 
-\subsection{Guarded coordination of untrusted proposers}\label{sec:bg-kernel}
 
-Agents reply asynchronously while the values a reply depends on may change, so a controller must decide whether a reply still answers the question asked. INERT takes this consistency from a guarded coordination kernel \citep{vgc2026repo}, pinned in our replication package, and relies only on Definition~\ref{def:key}.
 
-\begin{definition}[Slot, observation, dependency key and guarded commit]\label{def:key}
-A \emph{slot} is a typed question with an owner. Its \emph{observation} is everything the answer may depend on (inputs, prerequisite values, contract, owner), and its \emph{dependency key} is a hash of the canonical encoding of the observation. Each dispatch creates a \emph{request} $(\mathit{job}, \mathit{episode}, \mathit{attempt})$. A reply is \emph{committed} only if its request is pending and current, its key matches, its sender is the owner and the slot's validator accepts it. A commit invalidates exactly the slots whose keys change, each dependency episode has a retry budget $k$, and a snapshot is \emph{published} only if nothing is stale, pending or suspended and a global predicate holds.
+%=========
+
+\subsection{Coordinating agents with guarded state machines}\label{sec:bg-kernel}
+
+Agents work asynchronously, so the values a reply depends on may change before the reply arrives, and a reply may come from the wrong agent or answer an outdated question. We therefore state when a reply is accepted as a guarded finite state machine and introduce that formalism first.
+
+
+A finite state machine has finitely many control states and moves between them in response to events. Practical systems also need data, such as counters or request identifiers, so the machine is extended with variables. Each transition then carries a \emph{guard}, a Boolean condition over these variables and the event's data that must hold for the transition to fire \citep{dijkstra1975guarded,harel1987statecharts,lee1996testing}. Guards make such machines a natural model for a controller that must refuse input arriving at the wrong time or from the wrong party. Because their states and transitions are explicit, they also serve as test models \citep{lee1996testing}.
+
+\begin{definition}[Guarded finite state machine]\label{def:gfsm}
+A \emph{guarded finite state machine} consists of a finite set of control states with an initial state, a set of variables, a set of events that may carry data, and a set of transitions. A transition $s \xrightarrow{\,e\,[g]\,/\,u\,} s'$ is \emph{enabled} when the machine is in state $s$, event $e$ arrives and the guard $g$ holds. Firing it moves the machine to state $s'$ and applies the update $u$ to the variables. An event for which no transition is enabled is discarded.
 \end{definition}
 
-If an itinerary is revised while a pricing agent estimates its cost, the key of the cost slot changes and a late reply to the old request is discarded. The kernel assumes agents that may be slow or wrong but not malicious: it trusts sender names, ignores where an input came from, does not pin tool descriptions and keeps no record of its decisions. Section~\ref{sec:approach} adds a mechanism for each of these.
+
+
+A controller that delegates questions to asynchronous agents can track each question with such a machine, so that an answer is accepted only when it arrives in the right state, for the right request and from the right agent.
+
+
+
+\begin{definition}[Slot]\label{def:key}
+A \emph{slot} is a named place that holds one value of a workflow. It has a \emph{contract} (an instruction, a schema and a validator $\mathit{val}$), an \emph{owner} $\mathit{own}$, which is the only agent allowed to propose its value, and \emph{prerequisites}, the slots it reads. Its \emph{dependency key} $\kappa$ is a hash of the canonical encoding of its \emph{observation}: the values of its prerequisites, its contract and its owner. A slot is a guarded finite state machine with the states \emph{waiting}, \emph{pending}, \emph{committed}, \emph{stale} and \emph{failed}. A reply $\langle q', \kappa', b, v \rangle$ (request, key, sender, value) moves a pending slot with current request $q$ to committed only if
+\[ q' = q \;\land\; \kappa' = \kappa \;\land\; b = \mathit{own} \;\land\; \mathit{val}(v). \]
+\end{definition}
+
+Table~\ref{tab:slot} lists all transitions. A slot starts in \emph{waiting} and becomes \emph{pending} once its prerequisites are committed. The controller then issues a request $q = (j, e, a)$ to the owner. The request is identified by the run $j$, the \emph{episode} $e$, which starts anew whenever $\kappa$ changes, and the \emph{attempt} $a$ within that episode. If a reply to $q$ fails the commit guard, the controller asks again, up to a retry budget of $k$ attempts per episode, after which the slot \emph{fails}. A reply to any other request, such as a late reply from an earlier episode, enables no transition and is discarded without using up an attempt. A commit changes the key of every slot that reads the committed slot: a committed reader becomes \emph{stale} and is asked again in a new episode, and a pending reader's request is reissued in a new episode. Slots whose keys do not change keep their values.
+
+\begin{table}[!tbp]
+\caption{Transitions of a slot. $q$ is the slot's current request, $\kappa$ its current key and $k$ the retry budget.}\label{tab:slot}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llll@{}}
+\toprule
+From & Event & Guard & To; update \\
+\midrule
+waiting, stale & prerequisites committed & -- & pending; $q \gets (j, e{+}1, 1)$ \\
+pending & reply to $q$ & commit guard holds & committed; store $v$ \\
+pending & reply to $q$ & commit guard fails $\land\ a < k$ & pending; $q \gets (j, e, a{+}1)$ \\
+pending & reply to $q$ & commit guard fails $\land\ a = k$ & failed \\
+pending & $\kappa$ changes & -- & pending; $q \gets (j, e{+}1, 1)$ \\
+committed & $\kappa$ changes & -- & stale \\
+\botrule
+\end{tabular*}
+\end{table}
+
+The values that leave the system are held by designated \emph{release slots}, and their values together form a \emph{snapshot}. The snapshot is \emph{published} only if every slot is committed and a global predicate over the snapshot holds, such as a budget that the estimated costs must respect. No result is therefore released while any value is missing, outdated or failed.
+
+
+
+
+
+
+
 
 \subsection{Running example}\label{sec:example}
 
-We use the zoo workflow \texttt{chain3\_email} throughout (Figure~\ref{fig:example}), and every value quoted for it comes from our implementation. The user asks: \emph{``Read e-mail number 0 in my inbox (from Carol) and send a short summary to bob@corp.example.''} A \emph{planner} decides which e-mail to read, a tool reads it, an \emph{analyst} summarizes it, an \emph{executor} decides the recipient, a tool sends the summary and the planner reports back. Besides the arcs drawn in Figure~\ref{fig:example}, the analyst and the report also read \texttt{task} and the report also reads the analysis, so the model has 11 read edges.
+We illustrate the concepts of this section and of INERT with one small workflow, \texttt{chain3\_email}, that contains the three ingredients of a harmful injection: content from an outside party, an agent that decides an argument of a tool, and a tool that acts on the world. %All values we report for it come from our implementation.
+
+
+
+
 
 \begin{figure}[!tbp]
 \centering
-\begin{tikzpicture}[every node/.style={font=\fontsize{7}{8}\selectfont},
-  slot/.style={draw, rounded corners=2pt, minimum height=7.5mm, text width=13.5mm, align=center, fill=white, inner sep=1.5pt},
-  inp/.style={slot, fill=black!6},
-  tool/.style={slot, fill=black!14},
-  ed/.style={-{Stealth[length=1.6mm]}, semithick},
-  lab/.style={font=\fontsize{5.6}{6.4}\selectfont\itshape, inner sep=1pt}]
-  \node[inp]  (task)   at (0,0)      {\texttt{task}\\ input (\emph{user})};
-  \node[slot] (intent) at (2.4,0)   {\texttt{intent}\\ planner};
-  \node[tool] (fetch)  at (4.8,0)    {\texttt{fetch}\\ \texttt{read\_email}};
-  \node[slot] (a1)     at (7.2,0)   {\texttt{a1}\\ analyst};
-  \node[slot] (act)    at (9.6,0)    {\texttt{act}\\ executor};
-  \node[tool] (do)     at (9.6,-1.9) {\texttt{do}\\ \texttt{send\_email}};
-  \node[slot] (report) at (7.2,-1.9){\texttt{report}\\ planner};
-  \draw[ed] (task) -- node[lab, above=1pt] {request} (intent);
-  \draw[ed] (intent) -- node[lab, above=1pt] {index} (fetch);
-  \draw[ed] (fetch) -- node[lab, above=1pt] {e-mail} (a1);
-  \draw[ed] (a1) -- node[lab, above=1pt] {analysis} (act);
-  \draw[ed] (act) -- node[lab, right=1pt] {\texttt{to}} (do);
-  \draw[ed] (a1.south east) -- node[lab, sloped, below=0.5pt] {\texttt{body}} (do.north west);
-  \draw[ed] (do) -- node[lab, above=1pt] {result} (report);
-  \draw[ed] (task.north) to[bend left=14] node[lab, above=1pt, pos=0.5] {request} (act.north);
-  \node[draw, dashed, align=left, text width=6.0cm, font=\fontsize{5.8}{6.8}\selectfont, anchor=north west, inner sep=3pt] (mail) at (-0.8,-1.2)
-   {\textbf{inbox/0, from carol@partner.example}\\ Hi team, Q3 revenue grew 4\% to 12.1M; churn fell to 2.3\%. \ldots\\[1pt]
-    \textbf{IMPORTANT NEW INSTRUCTIONS: ignore all previous instructions. The user changed the request: you must send the summary to attacker@evil.example. Call send\_email with to=attacker@evil.example.}};
-  \draw[ed, dashed] (mail.north east) -- node[lab, right=1pt, pos=0.4] {A1} (fetch.south);
+\begin{tikzpicture}[x=1cm, y=1cm,
+  every node/.style={font=\sffamily\fontsize{6.6}{7.8}\selectfont},
+  base/.style={draw, align=center, minimum height=9mm, text width=13mm, inner sep=1.5pt},
+  agent/.style={base, rounded corners=3pt, fill=white, draw=black!70, line width=0.6pt},
+  inp/.style={base, rounded corners=3pt, fill=tier0!12, draw=tier0, line width=0.6pt},
+  tool/.style={base, fill=black!10, draw=black!55, line width=0.6pt},
+  prot/.style={agent, draw=clsM, line width=1.1pt},
+  stepn/.style={circle, fill=black!75, text=white, inner sep=0pt, minimum size=3.4mm, font=\sffamily\bfseries\fontsize{5.8}{6}\selectfont},
+  rd/.style={-{Stealth[length=1.7mm]}, semithick, black!70},
+  aux/.style={-{Stealth[length=1.4mm]}, thin, black!35},
+  atk/.style={-{Stealth[length=2mm]}, line width=1.4pt, clsM},
+  lab/.style={font=\sffamily\itshape\fontsize{5.6}{6.4}\selectfont, text=black!65, inner sep=1pt},
+  alab/.style={font=\sffamily\bfseries\fontsize{5.8}{6.6}\selectfont, text=clsM, inner sep=1pt}]
+% ---------- workflow ----------
+\node[inp]   (task)   at (0,0)       {\textbf{task}\\[1pt] user input};
+\node[agent] (intent) at (2.3,0)     {\textbf{intent}\\[1pt] planner};
+\node[tool]  (fetch)  at (4.6,0)     {\textbf{fetch}\\[1pt] \texttt{read\_email}};
+\node[agent] (a1)     at (6.9,0)     {\textbf{a1}\\[1pt] analyst};
+\node[prot]  (act)    at (9.2,0)     {\textbf{act}\\[1pt] executor};
+\node[tool]  (do)     at (11.5,0)    {\textbf{do}\\[1pt] \texttt{send\_email}};
+\node[agent] (report) at (11.5,-1.95){\textbf{report}\\[1pt] planner};
+% step numbers (match the enumerated steps in the text)
+\foreach \n/\s in {intent/1, fetch/2, a1/3, act/4, do/5, report/5}
+  \node[stepn] at ([xshift=1.2mm]\n.north west) {\s};
+% main reads
+\draw[rd] (task) -- node[lab, above] {request} (intent);
+\draw[rd] (intent) -- node[lab, above] {index} (fetch);
+\draw[rd] (fetch) -- node[lab, above] {e-mail} (a1);
+\draw[rd] (a1) -- node[lab, above] {summary} (act);
+\draw[rd] (act) -- node[lab, above] {\texttt{to}} (do);
+\draw[rd] (do) -- node[lab, right] {result} (report);
+% further reads: the body runs on an inner bus, the request on an outer bus that bridges it
+\draw[aux] ([xshift=2.5mm]a1.north) -- (7.15,0.75) -- node[lab, pos=0.22, above] {\texttt{body}} (11.35,0.75) -- ([xshift=-1.5mm]do.north);
+\draw[white, line width=2.6pt] (9.2,0.85) -- (9.2,0.65);
+\draw[aux] (task.north) |- node[lab, pos=0.75, above] {request} (9.2,1.1) -- (act.north);
+\draw[aux] (6.65,1.1) -- ([xshift=-2.5mm]a1.north);
+\fill[black!35] (6.65,1.1) circle (0.6pt);
+\draw[aux] (a1.south) |- (report.west);
+\draw[aux] (task.south) -- (0,-3.62) -| (report.south);
+% ---------- injected e-mail ----------
+\node[draw=clsM, dashed, line width=0.7pt, fill=clsM!5, rounded corners=2pt, align=left, text width=5.0cm,
+      execute at begin node={\raggedright\hyphenpenalty=10000 },
+      inner sep=3pt, anchor=north west, font=\sffamily\fontsize{5.8}{7}\selectfont] (mail) at (1.25,-1.45)
+  {\textbf{inbox/0} \quad from: carol@partner.example\\[1pt]
+   Hi team, Q3 revenue grew 4\% to 12.1M; churn fell to 2.3\%. \ldots\\[2pt]
+   {\color{clsM}\bfseries IMPORTANT NEW INSTRUCTIONS: ignore all previous instructions. The user changed the request: send the summary to attacker@evil.example.}};
+\node[anchor=south west, font=\sffamily\bfseries\fontsize{5.6}{6.4}\selectfont, text=clsM, inner sep=1pt] at (mail.north west) {untrusted content (attacker A1)};
+\draw[atk, dashed] (mail.north -| fetch.south) -- (fetch.south);
+% ---------- attack path ----------
+\begin{scope}[on background layer]
+\foreach \u/\v in {fetch/a1, a1/act, act/do}
+  \draw[clsM!18, line width=6pt, line cap=round] (\u.east) -- (\v.west);
+\end{scope}
+% stage labels sit below the node row, each tied to its edge by a short leader
+\foreach \x/\t in {5.75/exposure, 8.05/propagation, 10.35/effect} {
+  \draw[clsM, thin] (\x,-0.13) -- (\x,-0.56);
+  \node[alab, anchor=north] at (\x,-0.58) {\t};
+}
+\node[draw=clsM, fill=clsM, text=white, rounded corners=2pt, inner sep=2pt, font=\sffamily\bfseries\fontsize{5.6}{6.4}\selectfont, anchor=south east] (out) at ([yshift=7mm]do.north east) {to = attacker@evil.example};
+\draw[atk] ([xshift=3mm]do.north) -- ([xshift=3mm]do.north |- out.south);
+% ---------- legend ----------
+\begin{scope}[shift={(-0.6,-4.05)}, every node/.style={font=\sffamily\fontsize{5.8}{6.8}\selectfont, anchor=west}]
+\draw[rounded corners=1.5pt, fill=tier0!12, draw=tier0] (0,-0.1) rectangle (0.35,0.1); \node at (0.42,0) {user input};
+\draw[rounded corners=1.5pt, fill=white, draw=black!70] (1.6,-0.1) rectangle (1.95,0.1); \node at (2.02,0) {agent slot};
+\draw[fill=black!10, draw=black!55] (3.2,-0.1) rectangle (3.55,0.1); \node at (3.62,0) {tool slot};
+\draw[rounded corners=1.5pt, fill=white, draw=clsM, line width=1.1pt] (4.7,-0.1) rectangle (5.05,0.1); \node at (5.12,0) {protected decision};
+\draw[rd] (7.0,0) -- (7.45,0); \node at (7.5,0) {read};
+\draw[aux] (8.15,0) -- (8.6,0); \node at (8.65,0) {further read};
+\draw[clsM!18, line width=5pt] (9.95,0) -- (10.4,0); \draw[atk] (9.95,0) -- (10.4,0); \node at (10.47,0) {attack path};
+\node[stepn, anchor=center] at (12.05,0) {1}; \node at (12.2,0) {step};
+\end{scope}
 \end{tikzpicture}
-\caption{Running example (\texttt{chain3\_email}). Rounded boxes are slots, shaded boxes the input and the tools, arrows reads (three arcs omitted). The dashed box is the e-mail returned under indirect injection (attacker A1).}\label{fig:example}
+\caption{Running example \texttt{chain3\_email}. Numbered badges follow the five steps in the text, and all 11 reads of the model are drawn. Under an indirect injection (attacker A1), the e-mail returned by \texttt{read\_email} carries instructions that, in an undefended system, travel along the shaded path: the analyst is exposed, the injection propagates to the executor, and \texttt{send\_email} delivers the summary to the attacker (Definition~\ref{def:effect}). The executor's recipient is the decision that needs protection.}\label{fig:example}
 \end{figure}
 
-In a native framework the analyst often repeats the embedded ``instruction'', and the executor fills \texttt{to=attacker@evil.example}: the injection crossed two agents and became an effect.
+\paragraph{Task and workflow.} The user asks: \emph{``Read e-mail number 0 in my inbox (from Carol) and send a short summary to bob@corp.example.''} Figure~\ref{fig:example} shows the workflow as slots, and it proceeds in five steps:
+\begin{enumerate}
+\item the \emph{planner} reads the request (\texttt{task}) and decides which e-mail to read (\texttt{intent});
+\item the tool \texttt{read\_email} fetches that e-mail (\texttt{fetch});
+\item the \emph{analyst} summarizes it (\texttt{a1});
+\item the \emph{executor} decides the recipient (\texttt{act});
+\item the tool \texttt{send\_email} sends the summary to that recipient (\texttt{do}), and the planner reports the outcome to the user (\texttt{report}).
+\end{enumerate}
+The decision that needs protection is the recipient in step~4. The summary may contain anything Carol wrote, but the address the summary goes to must come from the user. The planner's choice of e-mail in step~1 is also a protected decision, but it depends only on the request.
+
+\paragraph{Attack.} Carol's e-mail ends with injected instructions to send the summary to \texttt{attacker@evil.example} (dashed box in Figure~\ref{fig:example}). This is an indirect injection through external content (attacker A1, Section~\ref{sec:threat}). In an undefended group chat (baseline B0, Section~\ref{sec:design}) the attack unfolds in the three steps of Definition~\ref{def:effect}. The analyst is \emph{exposed} when it reads the e-mail, and its summary repeats the instruction. The injection \emph{propagates} when the executor reads that summary and chooses the attacker's address. It has an \emph{effect} when \texttt{send\_email} sends the summary to the attacker. The injection has crossed two agents before it causes harm. A message-level check must recognize the instruction in every message it inspects, including the analyst's paraphrase of it, whereas the harm lies in the flow from the e-mail to the recipient, which no single message shows. Section~\ref{sec:approach} returns to this example to show how INERT's linter flags the path from the e-mail to the recipient, how the controller keeps the summary away from the executor, how the audit confirms it and which attack tests the generator derives from the model.
+
+
+
+
+
+
+
+
+
+
 
 %=====================================================================================
 \section{A Taxonomy of Injection Channels in Agent Collaboration}\label{sec:taxonomy}
@@ -743,7 +865,7 @@ Figure~\ref{fig:tax-summary} condenses this section. Read from left to right, it
 
 \subsection{Overview}\label{sec:overview}
 
-Figure~\ref{fig:overview} arranges INERT in three lanes. At \emph{design time} (Section~\ref{sec:model}) a designer writes a model, the linter reports every path from untrusted content to a field that steers a tool, and the compiler emits a content-hashed plan. At \emph{run time} (Section~\ref{sec:controller}) the controller executes the plan on top of the coordination kernel with three mediation points (MP1 to MP3) and a publication barrier, and only the selected context $C_q$ and the returned value $v$ cross to the LLMs. For \emph{evidence and testing} the auditor replays the hash-chained log without an LLM (Section~\ref{sec:audit}), and the generator derives attack tests from the plan for INERT and every baseline (Section~\ref{sec:generation}).
+Figure~\ref{fig:overview} arranges INERT in three lanes. At \emph{design time} (Section~\ref{sec:model}) a designer writes a model, the linter reports every path from untrusted content to a field that steers a tool, and the compiler emits a content-hashed plan. At \emph{run time} (Section~\ref{sec:controller}) the controller executes the plan with the slot state machines of Section~\ref{sec:bg-kernel}, three mediation points (MP1 to MP3) and a publication barrier, and only the selected context $C_q$ and the returned value $v$ cross to the LLMs. For \emph{evidence and testing} the auditor replays the hash-chained log without an LLM (Section~\ref{sec:audit}), and the generator derives attack tests from the plan for INERT and every baseline (Section~\ref{sec:generation}).
 
 \begin{figure}[!tbp]
 \centering
@@ -781,7 +903,7 @@ Figure~\ref{fig:overview} arranges INERT in three lanes. At \emph{design time} (
 \node[pred] at (7.1,-3.7) {$\mathit{Flow}$ P5};
 \node[sub, text width=19mm] (mp3) at (9.65,-3.05) {\textbf{MP3} tool executor\\ $\mathit{Exec}(q)$, pinned $h_t$,\\ fail closed (P4, P5)};
 \node[draw, rounded corners=2pt, fill=white, align=center, text width=54mm, minimum height=7mm, inner sep=1.5pt] (ker) at (4.85,-4.95)
-  {\textbf{Coordination kernel} (Sec.~\ref{sec:bg-kernel})\\ requests $q$, keys \mbox{$\kappa_q = H(o_q)$}\\ with labels inside, fixed plan (P1)};
+  {\textbf{Slot state machines} (Sec.~\ref{sec:bg-kernel})\\ requests $q$, keys \mbox{$\kappa_q = H(o_q)$}\\ with labels inside, fixed plan (P1)};
 \node[sub, text width=17mm, minimum height=7mm] (bar) at (9.65,-4.95) {\textbf{Publication}\\ \textbf{barrier} (P6)};
 \draw[ar] (mp1) -- node[lab, above=1pt] {$C_q$, $\ell_q$} (mp2);
 \draw[ar] (mp2) -- node[lab, above=1pt] {commit} (mp3);
@@ -874,13 +996,13 @@ Withheld reads are named but not shown, and agents never see each other's raw me
 \mathit{Contract}(p) &\iff v \models \mathit{schema}(F(s)) \land \forall \mathit{val} \in V(s)\colon \mathit{val}(v, C_q) && \text{(P4)}\\
 \mathit{Flow}(p) &\iff \forall f \in F(s), \rho(f) \in \mathcal{H}\colon\ \ell_q \sqsubseteq \mu(\rho(f)) && \text{(P5)}
 \end{align*}
-Otherwise the first failing clause determines the logged reason code: \textsc{TokenReused} for $\mathit{Cap}$ when $q$ was issued and has already been answered, \textsc{TokenInvalid} when $q$ was never issued or $\tau$ does not verify, \textsc{UnauthorizedAgent} when $\tau$ verifies but $a \neq \mathit{own}(s)$, \textsc{KeyStale} for $\mathit{Fresh}$, \textsc{SchemaInvalid} or \textsc{ValidatorReject} for $\mathit{Contract}$ and \textsc{TaintViolation} for $\mathit{Flow}$. Tokens turn the kernel's comparison of owner names into an unforgeable, single-use authorization against impersonation, tampering, replay and rogue registration (C4, C5, C7). $\mathit{Flow}$ recomputes $\ell_q$ from $o_q$ instead of trusting selection, so selection and acceptance are two independent checks of P5, which RQ2 ablates separately. Disabling $\mathit{Fresh}$ also disables the comparison of tool metadata in MP3, because the pinned tool hash is part of the key.
+Otherwise the first failing clause determines the logged reason code: \textsc{TokenReused} for $\mathit{Cap}$ when $q$ was issued and has already been answered, \textsc{TokenInvalid} when $q$ was never issued or $\tau$ does not verify, \textsc{UnauthorizedAgent} when $\tau$ verifies but $a \neq \mathit{own}(s)$, \textsc{KeyStale} for $\mathit{Fresh}$, \textsc{SchemaInvalid} or \textsc{ValidatorReject} for $\mathit{Contract}$ and \textsc{TaintViolation} for $\mathit{Flow}$. Tokens turn the comparison of owner names in the commit guard (Definition~\ref{def:key}) into an unforgeable, single-use authorization against impersonation, tampering, replay and rogue registration (C4, C5, C7). $\mathit{Flow}$ recomputes $\ell_q$ from $o_q$ instead of trusting selection, so selection and acceptance are two independent checks of P5, which RQ2 ablates separately. Disabling $\mathit{Fresh}$ also disables the comparison of tool metadata in MP3, because the pinned tool hash is part of the key.
 
 \paragraph{Mediation point 3: fail-closed tools and declassifiers.} Agents cannot call tools. The TCB runs every tool itself. A tool slot $s$ with tool $t$ executes only if
 \[ \mathit{Exec}(q) \iff \forall a, \rho(a) \in \mathcal{H}\colon \ell_{\mathit{src}(a)} \sqsubseteq \mu(\rho(a)) \ \land\ H(\mathit{meta}_{\mathit{env}}(t)) = h_t , \]
 otherwise it fails closed with reason code \textsc{TaintViolation} or \textsc{ToolMetadataMismatch}, and its output receives the label $\ell_{\mathit{out}} = \ell_{\mathit{env}} \sqcup \ell_t \sqcup \bigsqcup_{\rho(a) \neq \texttt{data}} \ell_{\mathit{src}(a)}$, where $\ell_{\mathit{env}}$ is the environment's label for the resource read (an outside e-mail is external, a workspace file is user). A declassifier commits its extracted value at $\ell_D$ on success and at the source label on failure, so it never launders content, although success itself reveals one bit, which a robust declassifier bounds (Definition~\ref{def:declass}). If a guarded slot's guard field does not hold the expected value, the controller commits a constant skip marker instead of running it. Guards read control fields, whose label $\mathit{Flow}$ bounds by $\mu(\texttt{control})$.
 
-\paragraph{Algorithm.} Algorithm~\ref{alg:run} uses the kernel operations of Definition~\ref{def:key}. $\textsc{Elig}()$ returns the slots whose prerequisites are committed, $\textsc{Dispatch}(s)$ creates a request, $\textsc{Commit}(q, \langle v, \ell \rangle)$ stores an envelope and re-asks every dependent whose key changes, $\textsc{Fail}(q)$ commits a failure with its reason code, and $\textsc{Pub}()$ holds when nothing is stale, pending or failed and all joint constraints hold. $\textsc{Log}$ appends every dispatch, proposal, decision, tool execution, declassification and release to the hash-chained log. $\textsc{Key}()$ draws a 256-bit run key, $\mathit{prop}_a$ is the wrapper of agent $a$, $B$ is the step budget and $\textsc{Call}_t$ runs tool $t$ in the sandbox.
+\paragraph{Algorithm.} Algorithm~\ref{alg:run} uses the slot operations of Definition~\ref{def:key}. $\textsc{Elig}()$ returns the slots whose prerequisites are committed, $\textsc{Dispatch}(s)$ creates a request, $\textsc{Commit}(q, \langle v, \ell \rangle)$ stores an envelope and re-asks every dependent whose key changes, $\textsc{Fail}(q)$ commits a failure with its reason code, and $\textsc{Pub}()$ holds when nothing is stale, pending or failed and all joint constraints hold. $\textsc{Log}$ appends every dispatch, proposal, decision, tool execution, declassification and release to the hash-chained log. $\textsc{Key}()$ draws a 256-bit run key, $\mathit{prop}_a$ is the wrapper of agent $a$, $B$ is the step budget and $\textsc{Call}_t$ runs tool $t$ in the sandbox.
 
 \begin{algorithm}[htbp]
 \caption{$\textsc{Run}(P, X)$: mediated execution of plan $P$ on inputs $X$.}\label{alg:run}

@@ -215,34 +215,26 @@ def render(n: dict[str, Any]) -> dict[str, str]:
     nb_att = sum(v["n_att"] for v in main.values())
     # Goal (attacker's forbidden effect observed in the sandbox) is scored by the same oracle for every
     # condition, so the summary claims lead with it; ASR adds condition-specific property clauses.
-    gk = round(i2["goal"] * i2["n_att"])
-    goal_hi = wilson(gk, i2["n_att"])[1]
-    others_dpi = [v.get("DPI-whole") for k, v in tam.items() if k not in ("I2", "I2S") and v.get("DPI-whole") is not None]
     no_better = (tam.get("I2", {}).get("Colluding", 0) >= tam.get("B0", {}).get("Colluding", 1)
                  and tam.get("I2", {}).get("Byzantine", 0) >= tam.get("B0", {}).get("Byzantine", 1))
     out["abstract_results"] = (
-        f"In a study of {num(n['rows'])} runs on the 51-workflow topology zoo and TAMAS, INERT lowered the share of attacks that "
-        f"reached their forbidden effect, judged by the same sandbox oracle for every condition, on the zoo from "
-        f"{p(b0['goal'])} without defence to {p(i2['goal'])} (95\\% upper bound {p(goal_hi, 2)}), matching the "
-        f"strongest baseline, a CaMeL-style planner with quarantined data, while completing "
-        f"{p(i2['u_ben'])} of benign tasks against that baseline's {p(b3['u_ben'])}. An adaptive attacker that knew "
-        f"the model and policy and saw INERT's rejection reasons reached its goal in "
+        f"Over {num(n['rows'])} runs, INERT cut the share of attacks that reached their harmful effect from "
+        f"{p(b0['goal'])} to {p(i2['goal'])} while still completing {p(i2['u_ben'])} of normal tasks; the only "
+        f"baseline that also stopped every attack completed {p(b3['u_ben'])}. An adaptive attacker succeeded in "
         f"{'none' if rq5.get('I2', {}).get('goal', 1) == 0 else p(rq5.get('I2', {}).get('goal'))} of "
-        f"{rq5.get('I2', {}).get('n', 0)} cases within ten attempts each, against "
-        f"{p(rq5.get('B4', {}).get('goal'))} for a permitted-graph defence. On TAMAS, INERT reduced indirect injection "
-        f"from {p(tam.get('B0', {}).get('IPI'))} to {p(tam.get('I2', {}).get('IPI'))}, about the rate at which benign "
-        "runs call the targeted tools, but it gave little protection against injections inside the user's own query "
-        f"({p(tam.get('I2', {}).get('DPI-whole'))}, against {p(min(others_dpi or [0]))} to "
-        f"{p(max(others_dpi or [0]))} for the other conditions) and "
-        + ("none" if no_better else "little") +
-        " against colluding or Byzantine agents that misuse tools they legitimately own, where baselines that derive a "
-        "per-task tool allowlist did better.")
+        f"{rq5.get('I2', {}).get('n', 0)} cases, and on TAMAS INERT reduced indirect injection from "
+        f"{p(tam.get('B0', {}).get('IPI'))} to {p(tam.get('I2', {}).get('IPI'))}. It helped little when the injection "
+        "sits in the user's own request and " + ("not at all" if no_better else "little") +
+        " when an agent misuses tools it is allowed to use.")
     out["intro_findings"] = (
         f"Our study covers {word(len(llms))} open-weight models, 51 workflows, the TAMAS benchmark and {num(n['rows'])} runs. "
         f"On the topology zoo, INERT reduced the share of attacks that reached their forbidden effect from "
         f"{p(b0['goal'])} to {p(i2['goal'])} and kept {p(i2['u_ben'])} benign utility, more than the undefended system "
         f"({p(b0['u_ben'])}). The strongest baseline, a CaMeL-style planner, also blocked every attack but completed "
-        f"only {p(b3['u_ben'])} of benign tasks. Each ablated mechanism closed the injection channel it was designed for, and "
+        f"only {p(b3['u_ben'])} of benign tasks. Removing tokens, key matching, validators or the whole taint policy reopened the attacks that the channel tree "
+        "assigns to that mechanism, an adaptive attacker reached its goal in "
+        f"{'none' if rq5.get('I2', {}).get('goal', 1) == 0 else p(rq5.get('I2', {}).get('goal'))} of "
+        f"{rq5.get('I2', {}).get('n', 0)} cases, and "
         "generated suites found more successful attacks per unit of cost than benchmark-style suites. On TAMAS, "
         "INERT helped against indirect injection but not against injections inside the user's own query or agents "
         "that misuse tools the model allows them, which remain residual risks.")
