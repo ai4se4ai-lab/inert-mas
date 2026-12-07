@@ -142,3 +142,17 @@ Each entry: the question, the choice taken (most conservative), and where it mat
     in the RQ5 figure, although the overview cites it first. Moving it needs a change to
     `make_figures.py`; the manuscript no longer calls it an RQ5 result.
 29. **Page limit (2026-12-03, open).** The author asked for at most 35 pages of content without removing necessary data. Tightening the prose took the body from 41 to 40 pages (the conclusion ends on page 40, declarations and references start on page 41) with every number, table, figure and citation kept. The remaining five pages cannot be cut from the prose alone. Conservative choice: nothing is moved or deleted until the author chooses. Candidates for an Online Resource are Listing 1, Algorithms 1 and 2, Table 4 (audited trace), Table 6 (runs), Tables 9 and 10 (per model and family), Table 12 (taxonomy comparison) and Figure 5 (taxonomy summary).
+30. **Unseeded mixed-model fit (2026-12-07, open).** `make_assets.py` calls
+    `BinomialBayesMixedGLM.fit_vb()` without `rng`, so statsmodels draws the variational starting
+    values from an unseeded generator, against the rule that all randomness is seeded. Two runs on the
+    same records give different printed values: posterior standard deviations 0.01 instead of
+    0.02-0.03, and -3.32 instead of -3.34 for I1. The direction and size of every coefficient, and
+    every claim built on them, are unchanged. Conservative choice: the manuscript keeps the committed
+    `numbers.json` values, and the replication package README reports the variation as a known
+    difference. Passing a fixed `rng` (and, if the posterior SDs depend on it, reporting a fit that
+    converges from several seeds) would make the numbers reproducible but changes printed values,
+    so it waits for the author.
+31. **Byzantine analysis is post hoc (2026-12-07).** The Discussion explains why I2 exceeds B0 for
+    TAMAS Byzantine agents with `analysis/tamas_byzantine.py`, which was written after the results.
+    Its McNemar test is labelled as not pre-registered, and the prompt-framing explanation is stated
+    as an untested hypothesis, because no prompt ablation was run.

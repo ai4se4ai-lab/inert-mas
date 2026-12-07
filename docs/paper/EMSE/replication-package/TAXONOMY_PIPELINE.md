@@ -149,7 +149,7 @@ records rather than every hit.
 | 6 Channel tree | 14 attack forms with channel, interface class, control class, mechanism, property, criterion and supporting studies; 2 forms (replay, inconsistent release) derived from the coordination model, not from a corpus study | `06_channel_tree.csv`, Figure 4 (`%<<channel_tree>>` block, written by `channel_tree.py`) | 14 forms |
 | 7 Evidence | rows of the evidence table (kept in main.tex as a comment, not printed) | `07_evidence_table.csv` | 14 study rows (the table's 10 rows, three of which name two studies); checked equal to the manuscript table |
 | 8 Requirements | R1-R8 with channels, attack forms, property, mechanism | `08_requirements.csv` | 8 |
-| 9 Gap matrix | Table 2 with a rationale per rating | `09_gap_matrix.csv` | checked equal to the manuscript table |
+| 9 Gap matrix | Table 3 with a rationale per rating | `09_gap_matrix.csv` | checked equal to the manuscript table |
 | 10 Gaps | G1-G5 with families and requirements | `10_gaps.csv` | 5 |
 | 11 Supplement | 22 works found by targeted searches after the corpus was fixed, used in related work only | `11_supplementary_studies.csv` | 22, of which 11 also found by snowballing (routes 2 and 5) |
 | Summary | recomputed counts, unresolved citation keys, table mismatches | `summary.json`, `snowball_summary.json` | `unknown_keys`, `evidence_table_mismatch`, `gap_table_mismatch` all empty |

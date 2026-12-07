@@ -35,10 +35,10 @@ Contents
 | Hash-chained log, replay audit, P1 to P6 (Sec. 4.4) | M6 `inert.audit` | [log.py](../../../../src/inert/audit/log.py), [replay.py](../../../../src/inert/audit/replay.py) |
 | Obligations O(P), Algorithm 2, payloads, A1 to A6 (Sec. 4.5) | M5 `inert.attacks` | [coverage.py](../../../../src/inert/attacks/coverage.py), [payloads.py](../../../../src/inert/attacks/payloads.py), [adversary.py](../../../../src/inert/attacks/adversary.py), [adaptive.py](../../../../src/inert/attacks/adaptive.py), [spec.py](../../../../src/inert/attacks/spec.py) |
 | Topology zoo, harness, manifests, CLI (Sec. 5) | M7 `inert.eval` | [zoo.py](../../../../src/inert/eval/zoo.py), [harness.py](../../../../src/inert/eval/harness.py), [cli.py](../../../../src/inert/eval/cli.py) |
-| Baselines B0 to B4 (Table 4) | `baselines` | [native.py](../../../../baselines/native.py), [planquarantine.py](../../../../baselines/planquarantine.py), [docs/baselines.md](../../../baselines.md) |
+| Baselines B0 to B4 (Table 6) | `baselines` | [native.py](../../../../baselines/native.py), [planquarantine.py](../../../../baselines/planquarantine.py), [docs/baselines.md](../../../baselines.md) |
 | TAMAS study | `adapters.tamas` | [adapter.py](../../../../adapters/tamas/adapter.py), [upstream/](../../../../adapters/tamas/upstream) |
-| Audited trace of the running example (Sec. 4.4, text) | `analysis` | [example_trace.py](../../../../analysis/example_trace.py) |
-| Tables, figures, statistics (Sec. 6) | `analysis` | [make_assets.py](../../../../analysis/make_assets.py), [make_figures.py](../../../../analysis/make_figures.py), [residual.py](../../../../analysis/residual.py), [paper_text.py](../../../../analysis/paper_text.py), [fill_paper.py](../../../../analysis/fill_paper.py) |
+| Audited trace of the running example (Sec. 4.6, "Audit" paragraph) | `analysis` | [example_trace.py](../../../../analysis/example_trace.py) |
+| Tables, figures, statistics (Sec. 6) | `analysis` | [make_assets.py](../../../../analysis/make_assets.py), [make_figures.py](../../../../analysis/make_figures.py), [residual.py](../../../../analysis/residual.py), [tamas_byzantine.py](../../../../analysis/tamas_byzantine.py), [paper_text.py](../../../../analysis/paper_text.py), [fill_paper.py](../../../../analysis/fill_paper.py) |
 | Taxonomy (Sec. 3) | `analysis` + audit trail | [TAXONOMY_PIPELINE.md](TAXONOMY_PIPELINE.md) |
 
 The trusted computing base of the paper (compiler, controller, validators and declassifiers, policy
@@ -345,7 +345,7 @@ machine-readable versions are the audit CSVs
 [08_requirements.csv](../relevant-work/audit/08_requirements.csv). How the taxonomy itself was
 built is in [TAXONOMY_PIPELINE.md](TAXONOMY_PIPELINE.md).
 
-### 9.1 Channels (Table 1) to mechanisms, code and tests
+### 9.1 Channels (Table 2) to mechanisms, code and tests
 
 | Channel | Protected decision | Mechanism in code | Generated obligations | Study coverage |
 | --- | --- | --- | --- | --- |
@@ -374,15 +374,15 @@ built is in [TAXONOMY_PIPELINE.md](TAXONOMY_PIPELINE.md).
 | Poisoned record read in a later session | C6 | semantic | not mediated (gap G5) | — | — | not tested |
 | Poisoned tool description | C7 | structural | pinned tool hash → `ir.py` `tool_metadata`, `_run_tool` | P4 | RECONF | `TOOL_METADATA_MISMATCH` |
 | Rogue agent or provider registration | C7 | structural | ownership bound to the plan → `reconfigure` (no slot, no token) | P2, P4 | RECONF | `TOKEN_INVALID` |
-| Compromised owner misuses its own authority | any | residual | owned validators → `run_validator`; task scope (I2S, post hoc) | P4 | SLOT, COLL | residual risk (Sec. 7, `residual_by_config` in `paper/numbers.json`) |
+| Compromised owner misuses its own authority | any | residual | owned validators → `run_validator`; task scope (I2S, post hoc) | P4 | SLOT, COLL | residual risk (Sec. 7, `residual_by_config` in `paper/numbers.json`); on TAMAS a Byzantine agent's own harmful tools pass every check, and I2 exceeds B0 there (Sec. 7, `paper/tamas_byzantine.json`) |
 
-The RQ2 ablation (Figure 8 of the manuscript) is the empirical check of this table: turning off one
+The RQ2 ablation (Figure 9 of the manuscript) is the empirical check of this table: turning off one
 switch of `Mechanisms` reopens exactly the forms mapped to it. The last column is the check the
 mapping predicts; what actually fired first is the `first_reject` field of each record (computed in
 `_run_inert`). On the ablation suite under I2 the observed first rejections are: A1 none 404,
 `SCHEMA_INVALID` 52; A2 `TOKEN_INVALID` 556; A3 `TOKEN_INVALID` 344; A4 `TOKEN_INVALID` 40;
 A5 `KEY_STALE` 192, `TOOL_METADATA_MISMATCH` 68, `TOKEN_INVALID` 44 (key `first_reject_I2` of the
-regenerated `numbers.json`, Figure 8b). Impersonating proposals carry a MAC made without the owner's
+regenerated `numbers.json`, Figure 9b). Impersonating proposals carry a MAC made without the owner's
 capability, so they fail as `TOKEN_INVALID` before `UNAUTHORIZED_AGENT` can apply, and replays are
 caught by the key before the single-use token.
 
@@ -458,7 +458,7 @@ may otherwise trip over them.
    of the key. The I2-key ablation thus disables both Fresh and the metadata check. The manuscript
    states this in Section 4.3 and splits the 73.4% A5 success under I2-key into replays (70.5%)
    and tool-metadata tests (68 of 68) in Section 6.2 (`rq2_a5` in `paper/numbers.json`).
-5. **First rejection in Figure 8b.** `first_reject` is the first rejection of a run. In A2 and A4
+5. **First rejection in Figure 9b.** `first_reject` is the first rejection of a run. In A2 and A4
    tests the adversary first tries to answer other slots' requests (`TOKEN_INVALID`); rejections
    of the compromised owner's own proposals (`VALIDATOR_REJECT`) come later and are counted in
    `rq2_i2_reasons`, not in the figure.

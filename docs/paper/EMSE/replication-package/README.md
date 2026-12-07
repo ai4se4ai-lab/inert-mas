@@ -30,8 +30,8 @@ connection or an API key, and none modifies the repository.
 | Check | Script | What it shows | Time |
 | --- | --- | --- | --- |
 | A. tests | `pytest` | 133 unit, property-based (Hypothesis) and integration tests of the linter, compiler, controller, audit and attack generator, with the deterministic mock LLM | ~1 min |
-| B. claims | [scripts/check_claims.py](scripts/check_claims.py) | provenance of every record; an **independent** recount, with the Python standard library only, of the run counts, Table 6, RQ3, RQ5 and TAMAS headline numbers; the running example of Sections 2.7 and 5 | ~5 s |
-| C. results | [scripts/verify_results.sh](scripts/verify_results.sh) | regenerates all tables, `numbers.json`, residual-risk files and the six statistical figures from the 182 archived shards and compares them with the committed assets and the manuscript | ~2 min |
+| B. claims | [scripts/check_claims.py](scripts/check_claims.py) | provenance of every record; an **independent** recount, with the Python standard library only, of the run counts, Table 8, RQ3, RQ5 and TAMAS headline numbers and of the Byzantine-agent analysis of the Discussion; the running example of Sections 2.3 and 4.6 | ~5 s |
+| C. results | [scripts/verify_results.sh](scripts/verify_results.sh) | regenerates all tables, `numbers.json`, residual-risk files, the Byzantine-agent analysis and the six statistical figures from the 182 archived shards and compares them with the committed assets and the manuscript | ~2 min |
 | D. taxonomy | [scripts/verify_taxonomy.sh](scripts/verify_taxonomy.sh) | replays the taxonomy pipeline from the cached OpenAlex and Scopus responses and compares every audit file, corpus file and manuscript block | ~10 s |
 
 Expected result on the published commit:
@@ -75,16 +75,16 @@ Everything else the package refers to lives in the repository:
 | Artifact | Location | Role |
 | --- | --- | --- |
 | INERT toolchain (trusted computing base, agents, attacks, harness) | [src/inert/](../../../../src/inert) | Sections 4 and 5 |
-| baselines B0 to B4 | [baselines/](../../../../baselines), [docs/baselines.md](../../../baselines.md) | Table 4 |
-| TAMAS adapter and pinned upstream data | [adapters/tamas/](../../../../adapters/tamas), [docs/benchmarks.md](../../../benchmarks.md) | Section 7.6 |
-| 51 zoo models and the running example | [models/zoo/](../../../../models/zoo), [models/examples/](../../../../models/examples) | Sections 2.7, 6.2 |
-| experiment manifests (case grids) | [hpc/manifests/final_*.yaml](../../../../hpc/manifests) | Section 6.3 |
-| HPC job template and fleet scripts | [hpc/](../../../../hpc) | Section 6.3 |
-| analysis scripts and pre-registration | [analysis/](../../../../analysis), [analysis/preregistration.md](../../../../analysis/preregistration.md) | Sections 6.4, 7 |
-| generated tables, figures, numbers | [paper/](../../../../paper) | Section 7 |
+| baselines B0 to B4 | [baselines/](../../../../baselines), [docs/baselines.md](../../../baselines.md) | Table 6 |
+| TAMAS adapter and pinned upstream data | [adapters/tamas/](../../../../adapters/tamas), [docs/benchmarks.md](../../../benchmarks.md) | Sections 6.7, 7 |
+| 51 zoo models and the running example | [models/zoo/](../../../../models/zoo), [models/examples/](../../../../models/examples) | Sections 2.3, 4.6, 5.2 |
+| experiment manifests (case grids) | [hpc/manifests/final_*.yaml](../../../../hpc/manifests) | Section 5.3 |
+| HPC job template and fleet scripts | [hpc/](../../../../hpc) | Section 5.3 |
+| analysis scripts and pre-registration | [analysis/](../../../../analysis), [analysis/preregistration.md](../../../../analysis/preregistration.md) | Sections 5.4, 6, 7 |
+| generated tables, figures, numbers | [paper/](../../../../paper) | Sections 6, 7 |
 | manuscript source and PDF | [Springer-Nature-LaTeX-template/](../Springer-Nature-LaTeX-template) | |
 | taxonomy corpus, audit trail, API cache | [relevant-work/](../relevant-work) | Section 3 |
-| design decisions, deviations, incidents | [docs/open-questions.md](../../../open-questions.md) | Section 9 |
+| design decisions, deviations, incidents | [docs/open-questions.md](../../../open-questions.md) | Section 8 |
 | result records | [results/final/](../../../../results/final) (`<site>/<tag>/<model>/shard_*.jsonl`), described in [results/README.md](../../../../results/README.md) | tracked in git |
 | code snapshots that produced the records | `hpc/fetched/code/code-<hash>.tar.gz` | git-ignored: shipped in the deposit archive (Section 4) |
 
@@ -93,7 +93,7 @@ Everything else the package refers to lives in the repository:
 | Level | What a reviewer does | Needs | Covers |
 | --- | --- | --- | --- |
 | 0 Inspect | read CLAIMS.md and MAPPING.md, browse the audit CSVs | nothing | traceability of every claim |
-| 1 Reproduce the analysis | `verify_all.sh` | CPU, ~5 min | every table, figure and number of Sections 3 and 7 from the archived records and cached API responses |
+| 1 Reproduce the analysis | `verify_all.sh` | CPU, ~5 min | every table, figure and number of Sections 3, 6 and 7 from the archived records and cached API responses |
 | 2 Re-execute the pipeline offline | `inert run-manifest --manifest hpc/manifests/smoke.yaml --backend mock --out /tmp/smoke.jsonl` then `python analysis/quick.py /tmp/smoke.jsonl` | CPU, minutes | the harness, all conditions and attack suites end to end, with a deterministic mock LLM (never used for results) |
 | 3 Re-run a slice with a real model | `inert run-manifest --manifest hpc/manifests/final_zoo.yaml --backend ollama --model qwen2.5:7b --shard 0/12 --limit 500 --out /tmp/slice.jsonl`, compare with the corresponding records | one GPU, Ollama with the model digests of Section 5 | that the code produces records of the same kind; LLM outputs are not bit-reproducible across hardware and Ollama versions, so compare rates, not individual runs |
 | 4 Full re-run | the seven final manifests for the six models (repository README, Section 9.2) | GPU cluster; at the observed throughput (repository README §9.2) roughly 90 GPU-hours for the ~89,000 cases of the four 8-24B models and 55-110 job-hours for the ~18,000 cases of the two 70B-class models | the whole study |
@@ -131,7 +131,7 @@ Every result record carries a `meta` object, for example:
 | `git_commit` = commit + `code.<hash>` | the commit was dirty during deployment, so the `code.<hash>` suffix is authoritative: it names the content hash of the code tree deployed to the cluster, archived as `hpc/fetched/code/code-<hash>.tar.gz`. Four snapshots produced the records (79,249 / 19,747 / 6,336 / 1,050 records after de-duplication). `check_claims.py` verifies a snapshot exists for each. |
 | `model_digest` | one Ollama digest per model, constant across all records (checked by `check_claims.py`): gemma2:9b `ff02c370…`, llama3.1:8b `46e0c10c…`, llama3.3:70b `a6eb4748…`, mistral-small:24b `8039dd90…`, qwen2.5:72b `424bad2c…`, qwen2.5:7b `845dbda0…` |
 | `manifest_sha256` | equals the SHA-256 of the committed `hpc/manifests/final_*.yaml` for every record (checked) |
-| `decoding`, `seed` | as stated in Section 6.3; the seed sub-study uses temperature 0.7 and top-p 0.9 |
+| `decoding`, `seed` | as stated in Section 5.3; the seed sub-study uses temperature 0.7 and top-p 0.9 |
 | `benchmark_versions.tamas` | pinned upstream commit `545c112a`, see [adapters/tamas/upstream/COMMIT](../../../../adapters/tamas/upstream/COMMIT) |
 
 The 147,400 raw lines in the shards contain rows repeated by resumed shards; analysis
@@ -142,12 +142,17 @@ changes, failed jobs, the TAMAS DPI-split fix and re-run) are recorded in
 
 ## 6. Known differences
 
-These are the only differences the checks report on the published commit. None changes a number
-printed in the manuscript.
+These are the only differences the checks report on the published commit. Only the first can change
+a number printed in the manuscript (the mixed-model coefficients).
 
-1. **Mixed-model coefficients vary in the 7th-8th significant digit.** The variational Bayes fit of
-   `statsmodels` is iterative and not bit-reproducible across runs; the standard deviations differ
-   by about 1e-8. The manuscript prints two decimals, which are stable.
+1. **Mixed-model coefficients vary from run to run.** `make_assets.py` calls the variational Bayes
+   fit of `statsmodels` (`fit_vb`) without a seed, so its starting values differ between runs. The
+   posterior means usually agree to two decimals, but not always: one rerun gave -3.32 instead of
+   -3.34 for I1. The posterior standard deviations can differ more (0.01 instead of 0.02-0.03).
+   `compare_numbers.py` reports these as notes. When they reach two decimals, check C also shows
+   the "Statistical tests" sentence of Section 6 in its manuscript diff. No other number depends on
+   the fit, and every coefficient keeps its sign and order of magnitude. See
+   [docs/open-questions.md](../../../open-questions.md), item 30.
 2. **Figure PDFs differ in bytes, not in content.** Matplotlib embeds a creation date. The script
    therefore compares rendered pixels (`pdftoppm -r 60`), which are identical for all six figures.
 3. **The residual-risk coding sheet has empty rater columns.** `paper/residual_coding.csv` is a

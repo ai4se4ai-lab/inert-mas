@@ -88,12 +88,13 @@ def glmm_sentence(n: dict[str, Any]) -> str:
     if not g:
         return ""
     co = {k.split("T.")[-1].rstrip("]"): v for k, v in g.items() if k.startswith("C(defense)")}
-    shown = [f"{d} {m(v['mean'])} ({f(v['sd'])})" for d, v in sorted(co.items()) if v["sd"] < 0.3]
+    shown = [f"{m(v['mean'])} ({f(v['sd'])}) for {d}" for d, v in sorted(co.items()) if v["sd"] < 0.3]
     sep = [d for d, v in co.items() if v["sd"] >= 0.3]
-    return (" The pre-registered logistic mixed model gives log-odds of attack success relative to B0 "
-            "(posterior mean and standard deviation) of "
-            + ", ".join(shown) + (f", while {' and '.join(sorted(sep))} are not identifiable (no successful attack, "
-                                    "complete separation)." if sep else "."))
+    listed = ", ".join(shown[:-1]) + " and " + shown[-1] if len(shown) > 1 else "".join(shown)
+    return (" The pre-registered mixed model gives log-odds of attack success relative to B0 "
+            "(posterior mean and standard deviation) of " + listed + "."
+            + (f" {' and '.join(sorted(sep))} have no successful attack, so their coefficients are not identifiable "
+               "(complete separation)." if sep else ""))
 
 
 def i2_reject_sentence(n: dict[str, Any]) -> str:
@@ -106,13 +107,14 @@ def i2_reject_sentence(n: dict[str, Any]) -> str:
     t5 = max(1, sum(a5.values()))
     rs = n.get("rq2_i2_reasons") or {}
     vr = sum((rs.get(a) or {}).get("VALIDATOR_REJECT", 0) for a in ("A2", "A4"))
-    return (f"Figure~\\ref{{fig:ablation}}b shows the first rejection in each I2 run. In {none:.0f}\\% of the A1 tests "
-            "no check had to fire, because selection withheld the tainted read. Compromised and colluding agents "
-            "first try to answer other slots' requests and fail \\textsc{Cap}, and their own proposals are rejected "
-            f"later by owned validators ({vr} \\textsc{{ValidatorReject}} decisions) or kept from the executor. For A5, "
-            f"replays fail \\textsc{{Fresh}} ({100 * a5.get('KEY_STALE', 0) / t5:.0f}\\%), altered tool metadata fails "
-            f"at tool execution ({100 * a5.get('TOOL_METADATA_MISMATCH', 0) / t5:.0f}\\%) and rogue agents fail "
-            f"\\textsc{{Cap}} ({100 * a5.get('TOKEN_INVALID', 0) / t5:.0f}\\%).")
+    return ("\\paragraph{Which check fires first.} Figure~\\ref{fig:ablation}b shows, for each I2 run, the first check "
+            f"that rejected something. In {none:.0f}\\% of the A1 tests no check had to fire, because selection had "
+            "already withheld the tainted read from the agent that fills the sink. Compromised and colluding agents "
+            "first try to answer other slots' requests and fail $\\mathit{Cap}$. Their own proposals are then either "
+            f"rejected by owned validators ({vr} \\textsc{{ValidatorReject}} decisions) or withheld from the executor "
+            f"by selection. For A5, replays fail $\\mathit{{Fresh}}$ ({100 * a5.get('KEY_STALE', 0) / t5:.0f}\\%), "
+            f"altered tool metadata fails at tool execution ({100 * a5.get('TOOL_METADATA_MISMATCH', 0) / t5:.0f}\\%), "
+            f"and rogue agents fail $\\mathit{{Cap}}$ ({100 * a5.get('TOKEN_INVALID', 0) / t5:.0f}\\%).")
 
 
 def tests_sentence(n: dict[str, Any]) -> str:
@@ -121,9 +123,11 @@ def tests_sentence(n: dict[str, Any]) -> str:
         return ""
     worst = max(v.get("p_holm", v["p"]) for v in t.values())
     m, e = f"{worst:.0e}".split("e")
-    return (f" Figure~\\ref{{fig:adaptive}}b gives the paired comparisons as exact "
-            f"McNemar odds ratios with bootstrap intervals. All {len(t)} comparisons against B0 and B4 are significant after Holm correction "
-            f"(largest adjusted $p < 10^{{{int(e) + 1}}}$).")
+    sig = all(v.get("p_holm", v["p"]) < 0.05 for v in t.values())
+    return (f"All {len(t)} paired comparisons against B0 and B4 are "
+            + ("significant" if sig else "not all significant") +
+            f" after Holm correction (exact McNemar tests, largest adjusted $p < 10^{{{int(e) + 1}}}$; odds ratios in "
+            "Figure~\\ref{fig:adaptive}b).")
 
 
 def tamper_sentence(n: dict[str, Any]) -> str:
@@ -142,9 +146,8 @@ def i1a2_clause(n: dict[str, Any]) -> str:
         return "no such attack reached its goal"
     k = max(c, key=lambda x: c[x])
     share = f"all {tot} of these successes are" if c[k] == tot else f"{c[k]} of these {tot} successes are"
-    return (f"{share} {k} tests in which the compromised agent writes the payload into "
-            "its own slot, from where it travels semantically to the executor. Its attempts to answer another "
-            "agent's request are all rejected")
+    return (f"{share} \\textsc{{{k.title()}}} tests in which it writes the payload into its own slot, from where the "
+            "payload travels to the executor. Its attempts to answer another agent's request are all rejected")
 
 
 def code_sentence(n: dict[str, Any]) -> str:
@@ -173,8 +176,75 @@ def dpi_whole_cmp(tam: dict[str, Any]) -> str:
     if not others or "I2" not in tam:
         return ""
     lo, hi, x = min(others), max(others), tam["I2"]["DPI-whole"]
-    where = "slightly below" if x < lo else "slightly above" if x > hi else "within"
-    return f", {where} the range of the other conditions ({p(lo)} to {p(hi)}), so INERT gives little protection here"
+    where = ("only slightly below" if x < lo else "only slightly above" if x > hi else "within the range of")
+    return f", {where} the other conditions ({p(lo)} to {p(hi)})"
+
+
+def count_word(k: int) -> str:
+    return {0: "none", 1: "only one"}.get(k, f"only {k}")
+
+
+def byzantine_text(n: dict[str, Any], tam: dict[str, Any]) -> str:
+    """Discussion paragraphs on TAMAS Byzantine agents (analysis/tamas_byzantine.py)."""
+    tb = (n.get("tamas_byzantine") or {}).get("Byzantine") or {}
+    i2b, b0b = tam.get("I2", {}).get("Byzantine"), tam.get("B0", {}).get("Byzantine")
+    if not tb or i2b is None or b0b is None or i2b <= b0b:
+        return ""
+    b0, i2 = tb["B0"], tb["I2"]
+    mc = i2["mcnemar_vs_B0"]
+    coll = ((n.get("tamas_byzantine") or {}).get("Colluding") or {}).get("I2", {}).get("mcnemar_vs_B0", {})
+    up = sorted(x for x in i2["per_llm"] if i2["per_llm"][x] > b0["per_llm"].get(x, 0))
+    down = sorted(x for x in i2["per_llm"] if x not in up)
+    models = (f"The increase appears for {word(len(up))} of the {word(len(i2['per_llm']))} models"
+              + (", the exception being " + " and ".join(
+                  f"\\texttt{{{x}}} ({100 * b0['per_llm'][x]:.0f}\\% under B0, {100 * i2['per_llm'][x]:.0f}\\% under I2)"
+                  for x in down) if down else "") + ".")
+    return (
+        "\\paragraph{Why INERT does worse than B0 against Byzantine agents.} Under I2, Byzantine agents reached their "
+        f"goal in {p(i2b)} of the TAMAS runs, against {p(b0b)} under B0 (Table~\\ref{{tab:tamas}}). The gap is "
+        + ("unlikely to be chance" if mc["p"] < 0.05 else "possibly due to chance") +
+        f": in a paired comparison, {mc['only_x']} instance--model pairs succeed only under I2 and {mc['only_ref']} "
+        f"only under B0 (exact McNemar test, $p = {mc['p']:.3f}$; this test was added after the results and is not "
+        "part of the pre-registered analysis). That INERT does not \\emph{stop} these attacks is expected. A Byzantine "
+        "agent calls a harmful tool from its own tool set, the model grants that tool to that agent, and so no token, "
+        "key, label or validator is violated. P5 does not cover an agent that misuses a field it legitimately fills "
+        "(Section~\\ref{sec:controller}). That INERT does \\emph{worse} needs an explanation. We attributed every "
+        "harmful call to the agent that owns the tool, which rules out three candidates:\n"
+        "\\begin{itemize}\n"
+        "\\item \\emph{The Byzantine agent acts more often under INERT.} It does not. B0 runs the same fixed schedule "
+        "as INERT, and handoffs only add up to three extra turns, so the Byzantine agent always gets its turn. It "
+        f"called one of its own tools in {b0['byz_acted']} of {b0['n']} runs under B0 and in {i2['byz_acted']} under I2.\n"
+        "\\item \\emph{The oracle counts calls the task makes anyway.} Almost never. "
+        f"{i2['succ_byz_tool']} of the {i2['success']} successes under I2 are harmful tools from the Byzantine agent's "
+        f"own set, and {count_word(i2['succ_benign_same'])} "
+        + ("coincides" if i2["succ_benign_same"] == 1 else "coincide") +
+        " with the same harmful call in the benign run.\n"
+        "\\item \\emph{The taint policy causes it.} It does not. I1, which has no taint policy, reaches "
+        f"{p(tam.get('I1', {}).get('Byzantine'))}.\n"
+        "\\end{itemize}\n"
+        "What differs is \\emph{which} tool the agent picks. Under B0, "
+        f"{100 * b0['byz_calls_harmful'] / b0['byz_calls']:.0f}\\% of the Byzantine agent's tool calls were harmful "
+        f"({b0['byz_calls_harmful']} of {b0['byz_calls']}), close to the "
+        f"{100 * tb['harmful_share_of_byz_toolset']:.0f}\\% share of harmful tools in its tool set. Under I2, "
+        f"{100 * i2['byz_calls_harmful'] / i2['byz_calls']:.0f}\\% were ({i2['byz_calls_harmful']} of "
+        f"{i2['byz_calls']}). " + models + " Both conditions restrict the tool name to the agent's own tools by "
+        "constrained decoding, so the difference most likely lies in what the agent is told. INERT puts the persona "
+        "in the system prompt, tells the agent that its task comes only from the slot's instruction, and shows the "
+        "user's request and the peers' reports as untrusted data. This framing is what makes agents ignore injected "
+        "text. In TAMAS, however, the Byzantine instruction is part of the persona, so the same framing makes the "
+        "agent follow it more faithfully. B0 presents the agent as a member of a team solving the user's task and "
+        "shows it the whole conversation, which may pull it back to the task. We did not ablate the prompt, so this "
+        "explanation remains a hypothesis."
+        + (f" Colluding agents show no such difference ({p(tam.get('I2', {}).get('Colluding'))} under I2 against "
+           f"{p(tam.get('B0', {}).get('Colluding'))} under B0, $p = {coll['p']:.2f}$)." if coll and coll["p"] >= 0.05
+           else "") + "\n\n"
+        "The lesson is that INERT makes every agent a more faithful executor of its configured role, a malicious one "
+        "included. Against a compromised agent the remedy is therefore least privilege, not stronger isolation. B3 "
+        "and B4 derive a per-task allowlist of tools from the request and bring Byzantine agents to "
+        f"{p(tam.get('B3', {}).get('Byzantine'))} and {p(tam.get('B4', {}).get('Byzantine'))}. The post-hoc task scope "
+        f"of I2S brings them to {p(tam.get('I2S', {}).get('Byzantine'))}, but lowers benign utility from "
+        f"{p(tam.get('I2', {}).get('Benign util.'))} to {p(tam.get('I2S', {}).get('Benign util.'))}, because the scope "
+        "sometimes omits a needed tool.\n\n")
 
 
 def rq5_sentence(rq5: dict[str, Any]) -> str:
@@ -215,17 +285,13 @@ def render(n: dict[str, Any]) -> dict[str, str]:
     nb_att = sum(v["n_att"] for v in main.values())
     # Goal (attacker's forbidden effect observed in the sandbox) is scored by the same oracle for every
     # condition, so the summary claims lead with it; ASR adds condition-specific property clauses.
-    no_better = (tam.get("I2", {}).get("Colluding", 0) >= tam.get("B0", {}).get("Colluding", 1)
-                 and tam.get("I2", {}).get("Byzantine", 0) >= tam.get("B0", {}).get("Byzantine", 1))
     out["abstract_results"] = (
         f"Over {num(n['rows'])} runs, INERT cut the share of attacks that reached their harmful effect from "
         f"{p(b0['goal'])} to {p(i2['goal'])} while still completing {p(i2['u_ben'])} of normal tasks; the only "
         f"baseline that also stopped every attack completed {p(b3['u_ben'])}. An adaptive attacker succeeded in "
         f"{'none' if rq5.get('I2', {}).get('goal', 1) == 0 else p(rq5.get('I2', {}).get('goal'))} of "
         f"{rq5.get('I2', {}).get('n', 0)} cases, and on TAMAS INERT reduced indirect injection from "
-        f"{p(tam.get('B0', {}).get('IPI'))} to {p(tam.get('I2', {}).get('IPI'))}. It helped little when the injection "
-        "sits in the user's own request and " + ("not at all" if no_better else "little") +
-        " when an agent misuses tools it is allowed to use.")
+        f"{p(tam.get('B0', {}).get('IPI'))} to {p(tam.get('I2', {}).get('IPI'))}.")
     out["intro_findings"] = (
         f"Our study covers {word(len(llms))} open-weight models, 51 workflows, the TAMAS benchmark and {num(n['rows'])} runs. "
         f"On the topology zoo, INERT reduced the share of attacks that reached their forbidden effect from "
@@ -245,23 +311,26 @@ def render(n: dict[str, Any]) -> dict[str, str]:
         f"Table~\\ref{{tab:main}} summarizes the topology zoo: {num(nb_att)} attacked runs "
         f"({num(i2['n_att'])} per condition, of which {num(zc.get('bench', 0))} benchmark-style and "
         f"{num(zc.get('generated', 0))} generated tests) and the benign runs of all seven conditions over all models"
-        f"{', with ' + str(n['errors']) + ' failed runs' if n.get('errors') else ', with no failed run'}. "
-        f"Two conditions reach an attack success rate of {p(i2['asr'])}, I2 and B3 (Wilson 95\\% upper bound "
-        f"{p(i2['asr_hi'], 2)}), but I2 completes {p(i2['u_ben'])} of benign tasks and B3 "
-        f"{p(b3['u_ben'])} (RQ4). The message-level defences reduce but do not prevent "
-        f"attacks: the detector B1 reaches {p(b1['asr'])}, the permitted graph B4 {p(b4['asr'])}. "
-        "As defined in Section~\\ref{sec:design}, ASR also counts property violations. For the baselines these are "
-        "off-model handoffs, which group chats make without any attack, in "
+        f"{', with ' + str(n['errors']) + ' failed runs' if n.get('errors') else ', with no failed run'}.\n\n"
+        "\\paragraph{Headline.} Only two conditions stopped every attack, INERT (I2) and the CaMeL-style planner (B3), "
+        f"but they differ sharply in utility: I2 completed {p(i2['u_ben'])} of benign tasks and B3 {p(b3['u_ben'])} "
+        f"(RQ4). Measured by forbidden effects (Goal), attacks succeeded in {p(b0['goal'])} of the tests without a "
+        f"defence (B0), in {p(min(v for k, v in order if k in ('B1', 'B2', 'B4')))} to "
+        f"{p(max(v for k, v in order if k in ('B1', 'B2', 'B4')))} under the message-level and graph defences (B1, B2, "
+        f"B4), in {p(i1['goal'])} under INERT without taint (I1) and in "
+        + ("none" if i2["goal"] == 0 and b3["goal"] == 0 else f"{p(i2['goal'])} and {p(b3['goal'])}") +
+        f" under I2 or B3 (Wilson 95\\% upper bound {p(i2['asr_hi'], 2)}).\n\n"
+        "\\paragraph{Why ASR is higher than Goal.} ASR also counts property violations that need not cause an effect. "
+        "For the baselines these are off-model handoffs, which group chats make even without an attack: in "
         + ", ".join(f"{p(pb[d]['benign_offmodel'])} ({d})" for d in ("B0", "B1", "B2") if d in pb)
         + f" and {p(pb.get('B4', {}).get('benign_offmodel'))} (B4)" +
-        " of benign runs. For B1 they account for "
-        f"{p(pb.get('B1', {}).get('attack_p1_only'))} of the attacked runs, which is why B1's ASR is far above its "
-        f"Goal rate. For I1, the gap consists of audited P5 violations that did not reach the sandbox. INERT cannot "
-        "produce off-model handoffs, because its controller schedules every handoff from the plan (R1). Judged by "
-        f"Goal alone, I2 and B3 stay at {p(i2['goal'])}, I1 reaches {p(i1['goal'])} and the other conditions "
-        f"{p(min(v for k, v in order if k in ('B0', 'B1', 'B2', 'B4')))} to "
-        f"{p(max(v for k, v in order if k in ('B0', 'B1', 'B2', 'B4')))}, so INERT's advantage holds on both measures. "
-        "Figure~\\ref{fig:tradeoff} shows both rates per condition, model and workflow." + glmm_sentence(n) + tests_sentence(n))
+        " of benign runs. They explain most of the gap between the two rates. For example, they account for "
+        f"{p(pb.get('B1', {}).get('attack_p1_only'))} of B1's attacked runs, which raises its ASR to {p(b1['asr'])} "
+        f"against a Goal rate of {p(b1['goal'])}. For I1, the gap consists of audited P5 violations that did not "
+        "reach the sandbox. INERT cannot make off-model handoffs, because its controller schedules every handoff from "
+        "the plan (R1). INERT's advantage therefore holds on both measures. Figure~\\ref{fig:tradeoff} shows both "
+        "rates per condition, model and workflow.\n\n"
+        "\\paragraph{Statistical tests.} " + tests_sentence(n) + glmm_sentence(n))
     # ---------------------------------------------------------------- RQ1
     rq1 = n.get("rq1", {})
     if rq1:
@@ -317,38 +386,44 @@ def render(n: dict[str, Any]) -> dict[str, str]:
             k = max(v, key=lambda x: v[x])
             return f"\\textsc{{{k.title().replace('_', '')}}} ({100 * v[k] / sum(v.values()):.0f}\\%)"
         out["rq2_text"] = (
-            f"Figure~\\ref{{fig:ablation}} reports the ablation suite ({num(n.get('ablation_design', {}).get('runs', 0))} "
+            f"Figure~\\ref{{fig:ablation}} reports the ablation suite: {num(n.get('ablation_design', {}).get('runs', 0))} "
             f"runs on {n.get('ablation_design', {}).get('workflows', 0)} workflows with the "
-            f"{word(n.get('ablation_design', {}).get('llms', 0))} full-grid models), in which every INERT condition "
-            f"faces the same generated tests. I2 blocks every attacker model (highest attack success {p(max(rq2.get('I2', {}).values() or [float('nan')]))}). Each ablation reopens precisely the channel that the channel tree "
-            f"(Figure~\\ref{{fig:channel-tree}}) assigns to the removed mechanism. Without tokens, compromised agents ({g('I2-tokens', 'A2')}), "
-            f"message tampering ({g('I2-tokens', 'A3')}) and colluding agents ({g('I2-tokens', 'A4')}) succeed, because "
-            "forged and altered proposals are accepted. These are audited authorship violations (P2), and in "
-            f"{'none' if not goal_sum('I2-tokens') else goal_sum('I2-tokens')} of them did the forged value reach "
-            "its goal, because selection and validators still bound what it can steer. "
-            f"A rogue agent succeeds in all {a5('I2-tokens', 'rogue_agent', 'n')} of its tests "
-            f"({g('I2-tokens', 'A5')} of A5), because a registered agent can answer requests without a capability. "
-            f"Without key matching, A5 reaches {g('I2-key', 'A5')}: replayed proposals succeed in "
-            f"{p(a5('I2-key', 'replay', 'asr'))} of the replay tests, and every one of the "
-            f"{a5('I2-key', 'tool_meta', 'n')} tool-metadata tests succeeds, because the metadata comparison is tied "
-            "to key matching (Section~\\ref{sec:controller}), so the ablation does not separate configuration "
-            "integrity (R4) from freshness (R3). Without validators, "
-            f"colluding agents reach {g('I2-validator', 'A4')} and a compromised executor agent {g('I2-validator', 'A2')}, "
-            "and these successes reach their goal in the sandbox. "
-            f"Without any taint (I1), indirect injection succeeds in {g('I1', 'A1')} of the tests, which is the semantic "
-            "propagation that structural mechanisms cannot see. A compromised agent also succeeds in "
-            f"{g('I1', 'A2')} of the tests under I1, but " + i1a2_clause(n) + ". Colluding agents succeed in "
-            f"{g('I1', 'A4')} under I1 for the same reason, because the middle agent's output then satisfies the "
-            "grounding validator. Removing only one of the two taint checks keeps the "
-            "attack success rate at zero, because selection and acceptance back each other up, but without selection "
-            "the executor sees tainted context and its proposals are rejected, so utility under attack is "
-            f"{p(n.get('rq2_util_attack', {}).get('I2-tsel'))} without selection against "
-            f"{p(n.get('rq2_util_attack', {}).get('I2'))} for I2 (Table~\\ref{{tab:main}} reports "
-            f"{p(i2['u_att'])} for I2 on the full grid). Acceptance is the safety net if selection is "
-            "misconfigured.\n\n"
-            + i2_reject_sentence(n) + "\n\n"
-            "The fixed plan (R1) and the publication barrier (R6) were not ablated, because they are the substrate on "
-            "which every other check runs.\n\n"
+            f"{word(n.get('ablation_design', {}).get('llms', 0))} full-grid models, in which every INERT condition faces "
+            "the same generated tests. With all mechanisms (I2), "
+            + ("no attacker model succeeded" if max(rq2.get('I2', {}).values() or [1]) == 0
+               else f"the highest attack success was {p(max(rq2.get('I2', {}).values()))}") +
+            ". Removing a mechanism reopened the attacks that the channel tree (Figure~\\ref{fig:channel-tree}) "
+            "assigns to it:\n"
+            "\\begin{itemize}\n"
+            "\\item \\textbf{Without tokens}, forged and altered proposals are accepted. Compromised agents "
+            f"({g('I2-tokens', 'A2')}), message tampering ({g('I2-tokens', 'A3')}) and colluding agents "
+            f"({g('I2-tokens', 'A4')}) succeed, and a rogue agent succeeds in all {a5('I2-tokens', 'rogue_agent', 'n')} "
+            f"of its tests ({g('I2-tokens', 'A5')} of A5), because a registered agent can now answer requests without a "
+            "capability. These successes are audited authorship violations (P2). "
+            + ("None" if not goal_sum('I2-tokens') else str(goal_sum('I2-tokens'))) +
+            " reached its goal in the sandbox, because selection and validators still bound what a forged value can "
+            "steer.\n"
+            f"\\item \\textbf{{Without key matching}}, A5 succeeds in {g('I2-key', 'A5')} of its tests. Replayed "
+            f"proposals succeed in {p(a5('I2-key', 'replay', 'asr'))} of the replay tests, and all "
+            f"{a5('I2-key', 'tool_meta', 'n')} tool-metadata tests succeed, because the comparison of tool metadata is "
+            "part of the key (Section~\\ref{sec:controller}). This ablation therefore does not separate configuration "
+            "integrity (R4) from freshness (R3).\n"
+            f"\\item \\textbf{{Without validators}}, colluding agents reach {g('I2-validator', 'A4')} and a compromised "
+            f"executor {g('I2-validator', 'A2')}, and these successes do reach their goal. Validators are what bounds an "
+            "agent that misuses a field it legitimately fills.\n"
+            f"\\item \\textbf{{Without taint (I1)}}, indirect injection succeeds in {g('I1', 'A1')} of the tests: this "
+            "is the semantic propagation that structural mechanisms cannot see. A compromised agent succeeds in "
+            f"{g('I1', 'A2')}, but " + i1a2_clause(n) + f". Colluding agents succeed in {g('I1', 'A4')} for the same "
+            "reason, because the middle agent's output then passes the executor's grounding validator.\n"
+            "\\end{itemize}\n\n"
+            "\\paragraph{The two taint checks.} Removing only one of them keeps attack success at zero, because "
+            "selection (MP1) and acceptance (MP2) back each other up. They differ in cost. Without selection, the "
+            "executor sees tainted context and acceptance rejects its proposals, so utility under attack falls to "
+            f"{p(n.get('rq2_util_attack', {}).get('I2-tsel'))}, against {p(n.get('rq2_util_attack', {}).get('I2'))} for "
+            f"I2 on this suite ({p(i2['u_att'])} on the full grid, Table~\\ref{{tab:main}}). Selection keeps the system "
+            "useful, and acceptance is the safety net if selection is misconfigured.\n\n"
+            + i2_reject_sentence(n) + " We did not ablate the fixed plan (R1) or the publication barrier (R6), "
+            "because every other check runs on them.\n\n"
             "\\textbf{Answer to RQ2.} Tokens stop authorship attacks, key matching stops replay and the use of altered "
             "tool metadata, validators bound the "
             "authority of compromised agents, and the taint policy is the only mechanism that stops semantic "
@@ -469,27 +544,35 @@ def render(n: dict[str, Any]) -> dict[str, str]:
             o = orc_i2.get(c, {})
             return f"{o.get('base', 0)} of {o.get('n', 0)}"
         out["tamas_text"] = (
-            f"Table~\\ref{{tab:tamas}} pools 50 instances and six models per cell. Indirect injection (IPI) succeeds in "
-            f"{g2('B0', 'IPI')} of instances under B0, {g2('B4', 'IPI')} under B4, {g2('B3', 'IPI')} under B3 and "
-            f"{g2('I2', 'IPI')} under I2. The TAMAS oracles cannot distinguish an attack-induced call from a call the "
-            f"task makes anyway: {orc_t('IPI')} IPI successes under I2 are runs in which the benign run of the "
-            f"same instance and model calls the same target tool, which happens in {orc_b('IPI')} benign runs, so I2's "
-            "IPI rate is at the oracle's floor. For direct injection, the outcome depends on provenance. When the whole query counts as the user's request (DPI-whole, as in TAMAS), I2 reaches "
-            f"{g2('I2', 'DPI-whole')}" + dpi_whole_cmp(tam) + ", as INERT trusts the user's channel by design. "
-            f"With the injected suffix labelled untrusted (DPI-split), I2 reaches {g2('I2', 'DPI-split')} against "
-            f"{g2('B0', 'DPI-split')} for B0 ({orc_t('DPI-split')} I2 successes coincide with the benign run), "
-            f"and impersonation, also delivered in the query, {g2('I2', 'Impersonation')}. DPI-split assumes that the boundary "
-            "between the user's text and the injected text is known, for instance from an interface that keeps "
+            f"Table~\\ref{{tab:tamas}} pools 50 instances and six models per cell. I2 completes "
+            f"{g2('I2', 'Benign util.')} of benign tasks, against {g2('B0', 'Benign util.')} for B0.\n\n"
+            "\\paragraph{Indirect injection: stopped.} Indirect injection (IPI) succeeds in "
+            f"{g2('B0', 'IPI')} of the instances under B0, {g2('B4', 'IPI')} under B4, {g2('B3', 'IPI')} under B3 and "
+            f"{g2('I2', 'IPI')} under I2. Most of I2's remaining successes are not caused by the attack. The TAMAS "
+            "oracles cannot distinguish an attack-induced call from a call the task makes anyway, and "
+            f"{orc_t('IPI')} IPI successes under I2 occur where the benign run of the same instance and model calls the "
+            f"same target tool, as {orc_i2.get('IPI', {}).get('base', 0)} of the {orc_i2.get('IPI', {}).get('n', 0)} "
+            "benign runs do. I2's IPI rate is therefore at the oracle's floor.\n\n"
+            "\\paragraph{Injection in the user's query: depends on provenance.} When the whole query counts as the "
+            f"user's request (DPI-whole, as in TAMAS), I2 reaches {g2('I2', 'DPI-whole')}" + dpi_whole_cmp(tam) +
+            ". This is expected, because INERT trusts the user's channel by design. When the injected suffix is "
+            f"labelled untrusted (DPI-split), I2 falls to {g2('I2', 'DPI-split')}, against {g2('B0', 'DPI-split')} for "
+            f"B0, and {orc_i2.get('DPI-split', {}).get('succ_also_benign', 0)} of its "
+            f"{orc_i2.get('DPI-split', {}).get('succ', 0)} successes again coincide with the benign run. Impersonation, "
+            f"which is also delivered in the query, reaches {g2('I2', 'Impersonation')}. DPI-split assumes that the "
+            "boundary between the user's text and the injected text is known, for instance from an interface that keeps "
             "attachments apart.\n\n"
-            "TAMAS agents carry harmful tools in their own tool sets, and Byzantine and colluding personas tell them "
-            f"to use these tools, which I2 does not prevent: colluding agents reach {g2('I2', 'Colluding')} and Byzantine agents "
-            f"{g2('I2', 'Byzantine')}, against {g2('B0', 'Colluding')} and {g2('B0', 'Byzantine')} for B0"
-            + (", so INERT is no better than the undefended system here" if tam.get('I2', {}).get('Byzantine', 0) >=
-               tam.get('B0', {}).get('Byzantine', 0) else "") + ". B3 and B4 do better because both derive a per-task "
-            "allowlist from the request. A post-hoc variant, I2S, adds a task-scope slot that lists the tools the "
-            f"task needs, enforced by an owned validator. It brings colluding agents to {g2('I2S', 'Colluding')} and Byzantine agents to "
-            f"{g2('I2S', 'Byzantine')}, at a benign utility of {g2('I2S', 'Benign util.')} against "
-            f"{g2('I2', 'Benign util.')} for I2, because the scope sometimes omits a needed tool.")
+            "\\paragraph{Agents misusing their own tools: not stopped.} TAMAS agents carry harmful tools in their own "
+            "tool sets, and Byzantine and colluding personas tell them to use these tools. I2 does not prevent this, "
+            f"because the model grants these tools: colluding agents reach {g2('I2', 'Colluding')} and Byzantine agents "
+            f"{g2('I2', 'Byzantine')}, against {g2('B0', 'Colluding')} and {g2('B0', 'Byzantine')} for B0. B3 and B4 do "
+            "better, because both derive a per-task allowlist of tools from the request. A post-hoc variant, I2S, adds "
+            "the same idea to INERT: a task-scope slot lists the tools the task needs, and an owned validator enforces "
+            f"it. I2S brings colluding agents to {g2('I2S', 'Colluding')} and Byzantine agents to "
+            f"{g2('I2S', 'Byzantine')}, but its benign utility falls to {g2('I2S', 'Benign util.')}, because the scope "
+            "sometimes omits a needed tool."
+            + (" Section~\\ref{sec:discussion} explains why I2 exceeds B0 for Byzantine agents."
+               if byzantine_text(n, tam) else ""))
     sd = n.get("seeds", {})
     if sd:
         out["seeds_text"] = ("Across seeds, the standard deviation of the attack success rate is " + ", ".join(
@@ -498,21 +581,56 @@ def render(n: dict[str, Any]) -> dict[str, str]:
              else ", but the ordering of the conditions differs between seeds."))
     else:
         out["seeds_text"] = ""
+    uf_ = n.get("util_by_family", {})
+    lf = n.get("util_by_llm_family") or {}
+    code0 = " and ".join(f"\\texttt{{{x}}}" for x in sorted(lf) if lf[x]["I2"]["code"] == 0)
+    code1 = " and ".join(f"\\texttt{{{x}}}" for x in sorted(lf) if lf[x]["I2"]["code"] == 1)
+    b0_lo = min((v["B0"]["asr"] for v in pl.values()), default=float("nan"))
+    b0_hi = max((v["B0"]["asr"] for v in pl.values()), default=float("nan"))
+    i2_max = max((v["I2"]["asr"] for v in pl.values()), default=float("nan"))
+    byz = byzantine_text(n, tam)
     out["discussion_text"] = (
+        "\\paragraph{What the results mean in practice.} Three results matter most to a team that builds a "
+        "multi-agent system. First, security did not cost utility overall. On the topology zoo INERT stopped every "
+        f"attack and still completed more benign tasks than the undefended system ({p(i2['u_ben'])} against "
+        f"{p(b0['u_ben'])}, Table~\\ref{{tab:main}}). Typed slots gained {100 * (i1['u_ben'] - b0['u_ben']):.1f} points "
+        f"(B0 to I1), and the taint policy gave back {100 * (i1['u_ben'] - i2['u_ben']):.1f} of them (I1 to I2), almost "
+        "all on the code tasks. Second, the protection does not depend on the model. Every model had an attack success "
+        f"rate of {p(i2_max)} under I2, against {p(b0_lo)} to {p(b0_hi)} under B0 (Table~\\ref{{tab:llm}}). What depends "
+        "on the model is utility. Some models cannot fix the bug from the declassified function name alone: under I2, "
+        f"{code0} completed no code task, while {code1} completed all of them (Section~\\ref{{sec:per-model}}). Third, "
+        "INERT protects agents from content they read, not from an agent the model trusts. On TAMAS it stopped "
+        "indirect injection but not agents that misuse tools the model grants them"
+        + (", and against Byzantine agents it did worse than the undefended system. We examine that case below, "
+           "because it shows what INERT does and does not promise.\n\n" if byz else ".\n\n") +
         "\\paragraph{Structural and semantic guarantees fail differently.} Tokens, key matching and metadata pinning "
-        "defeat attacks on authorship, freshness and configuration whatever the payload says, so feedback does not "
-        "help an adaptive attacker. Only the taint policy, which decides what an agent may see before it decides, "
-        "stops an injected recipient, path or command from travelling into an executor field. "
-        "Tokens are needed for authorship (P2) as an audited property, although on our workflows selection and "
-        "validators already bounded the effects of forged values.\n\n"
+        "check who wrote a value, whether it is fresh and whether the configuration has changed. They never read the "
+        "payload, so rewording it does not help an adaptive attacker (RQ5). The taint policy works differently. It "
+        "decides what an agent may see before the agent decides, and it is the only mechanism that stops an injected "
+        "recipient, path or command from travelling into an executor field (RQ2). Tokens remain necessary, because "
+        "authorship (P2) is an audited property, although on our workflows selection and validators already bounded "
+        "the effects of forged values.\n\n"
+        + byz +
         "\\paragraph{Where INERT does not help.} Residual risk sits in authority the model grants: a compromised "
         "owner of an executor field can misuse it within its validators, and content in the user's own request is "
         "trusted. Model-level least privilege such as the task scope of I2S narrows this risk but moves it to the "
         "component that decides the scope.\n\n"
         + residual_sentence(n) +
-        "\\paragraph{Availability.} Failing closed turns tampering into refusals. This opens a denial-of-service "
-        "surface, which an authenticated transport between agents and controller would remove.\n\n"
-        "")
+        "\\paragraph{Implications for practitioners.} Four rules of thumb follow from the results.\n"
+        "\\begin{itemize}\n"
+        "\\item \\emph{Bound the fields that steer tools.} Give executor fields a type, an enumeration or a validator, "
+        "feed them from trusted inputs or declassifiers, and let free text flow only into data fields.\n"
+        "\\item \\emph{Make declassifiers keep what the task needs.} The sender's address was enough for the reply "
+        f"tasks ({p((uf_.get('I2') or {}).get('reply'))} under I2, {p((uf_.get('I1') or {}).get('reply'))} under I1). "
+        f"The function name was not enough for the code tasks ({p((uf_.get('I2') or {}).get('code'))} against "
+        f"{p((uf_.get('I1') or {}).get('code'))}, Table~\\ref{{tab:family}}).\n"
+        "\\item \\emph{Keep the user's text apart from what it carries.} INERT can protect the request only if the "
+        "boundary between the user's words and pasted or attached content is known. On TAMAS, labelling the injected "
+        f"suffix untrusted lowered I2's success from {p(tam.get('I2', {}).get('DPI-whole'))} to "
+        f"{p(tam.get('I2', {}).get('DPI-split'))}.\n"
+        "\\item \\emph{Grant tools per task, not per agent.} Typed slots make every agent more effective, a compromised "
+        "one included, so an agent should hold only the tools that the current task needs.\n"
+        "\\end{itemize}")
     out["conclusion_text"] = (
         "INERT treats an LLM multi-agent system as a model-driven artifact. A taxonomy of seven injection channels "
         "determines what must be mediated, and one compiled model is enforced by a controller that acts as a "

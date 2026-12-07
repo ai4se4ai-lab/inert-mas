@@ -36,6 +36,9 @@ def main() -> int:
             continue
         tex = replace_block(tex, t.stem, t.read_text())
     numbers = json.loads((assets / "numbers.json").read_text())
+    byz = assets / "tamas_byzantine.json"  # analysis/tamas_byzantine.py (Discussion)
+    if byz.exists():
+        numbers["tamas_byzantine"] = json.loads(byz.read_text())
     if Path(a.text).exists():
         spec = importlib.util.spec_from_file_location("paper_text", a.text)
         mod = importlib.util.module_from_spec(spec)

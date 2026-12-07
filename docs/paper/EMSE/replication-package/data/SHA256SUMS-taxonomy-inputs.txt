@@ -1008,4 +1008,4 @@ e97f184c8230cbb0d0816b0dd7422067903aa0027d3490efa561c6fce9bf34d0  docs/paper/EMS
 c026836091ade4aa4b3d66faffa98c6b6e9bfd48397c32ebef29660678b3229d  docs/paper/EMSE/relevant-work/snowball/manual_screening.csv
 3670386b84c003c98d8e52eaff97e9d5fcb92855cd636d0b5fc0d9a4cd1d3a6b  docs/paper/EMSE/relevant-work/snowball/pending_manual.csv
 dc8e96c00d4ec8eb23e0e2ea9622cdf1c0a273203b3dadd1c4fb9370b21260b1  docs/paper/EMSE/relevant-work/taxonomy-of-injection-channels-in-agent-collaboration.md
-14002bfbaa4dce5521bcfcea1dc486ea3ee4486e9d0e154a55e5faa638eddf8d  docs/paper/EMSE/Springer-Nature-LaTeX-template/references.bib
+2d459c562956e20439264b9ef4e9fa21cc058e03606903f7ff8ea18c6617b816  docs/paper/EMSE/Springer-Nature-LaTeX-template/references.bib
