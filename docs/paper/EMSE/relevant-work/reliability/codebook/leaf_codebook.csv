@@ -1,0 +1,19 @@
+category,subcategory,leaf,definition
+Threats and propagation,Threat mechanisms,Content and interpretation,"How injected content is crafted or interpreted by a model (payload design, modality, optimization)"
+Threats and propagation,Threat mechanisms,Peer influence and composition,"How one agent's output influences other agents (replication, composition, tampering of inter-agent messages)"
+Threats and propagation,Threat mechanisms,State and discovery,"Injection through persistent state or discovery/selection metadata (memory, registration, tool selection)"
+Threats and propagation,Threat mechanisms,Execution and disclosure,"Attacks that end in code execution, tool misuse or data disclosure"
+Threats and propagation,Collaboration structure,Topology and propagation,How team topology and size shape propagation and error cascades
+Threats and propagation,Collaboration structure,Roles and trust boundaries,"Threat models and trade-offs defined by roles, authority and trust boundaries"
+Threats and propagation,Collaboration structure,Shared and deployed workflows,Security of deployed or shared multi-agent workflows and blackboards
+Security defenses,Runtime controls,Planning and information flow,Defenses that fix plans or track information flow before acting
+Security defenses,Runtime controls,Identity and access control,"Defenses based on identity, registries, capabilities or access control"
+Security defenses,Runtime controls,Tool and execution boundaries,Defenses or runtime checks at tool and execution boundaries
+Security defenses,Detection and guardrails,Signals and monitoring,"Detection from signals, activations, logs or communication monitoring"
+Security defenses,Detection and guardrails,Collaborative defenses,Defenses in which agents or graph models judge or prune other agents
+Security defenses,Detection and guardrails,Prompt and model defenses,"Defenses by prompting, fine-tuning or guard models"
+Evaluation and foundations,Benchmarks and evaluation,Multi-agent evaluation,Benchmarks and evaluation frameworks for multi-agent security
+Evaluation and foundations,Benchmarks and evaluation,Agent tasks and competitions,Benchmarks and competitions for single-agent injection
+Evaluation and foundations,Benchmarks and evaluation,Prompt and model evaluation,Benchmarks for prompt injection against models or LLM applications
+Evaluation and foundations,Surveys and taxonomies,Agent architectures and security,Surveys and position papers on agent and agent-system security
+Evaluation and foundations,Surveys and taxonomies,Injection and protocol taxonomies,Taxonomies and surveys of prompt injection and agent protocols

@@ -135,6 +135,13 @@
 %<</corpus_macros>>
 %<<macros>>
 %<</macros>>
+% Inter-rater agreement of the two-author reliability kit (relevant-work/reliability). Replace each
+% placeholder with the kappa and 95% interval from paper/reliability_agreement.json once both authors
+% have rated; never fill them in by hand without running analysis/reliability_agreement.py.
+\newcommand{\KappaScreening}{\textbf{[pending]}}
+\newcommand{\KappaClassification}{\textbf{[pending]}}
+\newcommand{\KappaChannel}{\textbf{[pending]}}
+\newcommand{\KappaForm}{\textbf{[pending]}}
 
 \raggedbottom
 % let floats share pages with text instead of leaving half-empty float pages
@@ -142,7 +149,7 @@
 
 \begin{document}
 
-\title[Injected but Inert]{Injected but Inert: Model-Based Security Testing of Prompt-Injection Propagation in LLM Multi-Agent Systems}
+\title[Injected but Inert]{Injected but Inert: Evidence-Driven Model-Based Security Engineering against Prompt-Injection Propagation in LLM Multi-Agent Systems}
 
 \author*[1]{\fnm{Majid} \sur{Babaei}}\email{majid.babaei@ufv.ca}
 \affil[1]{\orgdiv{School of Computing}, \orgname{University of the Fraser Valley}, \orgaddress{\state{BC}, \country{Canada}}}
@@ -153,14 +160,14 @@
 
 
 
-\abstract{Multi-agent systems built on large language models (LLMs) pass text between agents, tools and the environment, so a single prompt injection can travel through a workflow and end in a harmful action. Through a systematic mapping study of \NCorpus{} studies we derive a taxonomy of seven injection channels and fourteen attack forms, each with a structural, semantic or residual control class, and eight requirements that show which decisions must be mediated and tested, requirements that existing work meets only in part. We present INERT, a model-driven approach in which the designer describes the multi-agent system as a typed model and a deterministic controller enforces it, so that untrusted content can supply data but cannot decide which agent acts or which tool runs. Unlike existing defences, which judge single messages with learned checks or protect one agent at a time, INERT mediates every handoff with rule-based checks, and unlike benchmarks, which inject attacks at fixed points, it uses the same model to generate tests for every injection channel and checks the outcome from a tamper-evident log without an LLM. We compare INERT with an undefended system and four baselines on 51 workflows and on the TAMAS benchmark, using six open-weight models. %<<abstract_results>>
+\abstract{Multi-agent systems built on large language models (LLMs) pass text between agents, tools and the environment. A single prompt injection can therefore travel through a workflow and end in a harmful action. We report an evidence-driven, model-based security engineering study in three phases. First, a systematic mapping study of \NCorpus{} publications provides the evidence base. From it we derive an injection-channel classification framework of seven channels and fourteen attack forms, and eight security requirements that existing work meets only in part. Second, we design INERT to meet these requirements. The designer describes the multi-agent system as a typed model, and a deterministic controller enforces it. Untrusted content can then supply data, but it cannot decide which agent acts or which tool runs. The same model is used to generate attack tests for every injection channel, and the outcome of each run is checked from a tamper-evident log without an LLM. Third, we evaluate INERT against an undefended system and four baselines on 51 workflows and on the TAMAS benchmark, using six open-weight models. %<<abstract_results>>
 Over 106{,}382 runs, INERT cut the share of attacks that reached their harmful effect from 56.3\% to 0.0\% while still completing 82.2\% of normal tasks; the only baseline that also stopped every attack completed 44.0\%. An adaptive attacker succeeded in none of 36 cases, and on TAMAS INERT reduced indirect injection from 51.7\% to 8.0\%.
 %<</abstract_results>>
 %It helped little when the injection sits in the user's own request and not at all when an agent misuses tools it is allowed to use.
 %All code, models, attack suites, logs and analysis scripts are available for replication.
 }
 
-\keywords{Prompt injection, Multi-agent systems, Large language models, Model-based security testing, Reference monitor, Information-flow control}
+\keywords{Prompt injection, Multi-agent systems, Large language models, Model-based security engineering, Systematic mapping study, Model-based security testing, Reference monitor}
 
 \maketitle
 
@@ -169,9 +176,17 @@ Over 106{,}382 runs, INERT cut the share of attacks that reached their harmful e
 
 Software teams increasingly build applications as collaborations of LLM agents that read e-mails, pages and issues and call tools that send messages, write files or run code \citep{wu2023autogen,guo2024llmmas}. Indirect prompt injection, in which instructions hidden in data steer the model that reads them \citep{greshake2023indirect,perez2022ignore,liu2024formalizing}, is therefore no longer a single-agent problem. In a multi-agent system (MAS) an injected instruction can be repeated from agent to agent \citep{lee2024promptinfection}, disguised as an error message that routes control to a code executor \citep{triedman2025mas}, inserted by an adversary who intercepts inter-agent messages \citep{he2025aitm}, planted in a tool description \citep{invariant2025toolpoisoning} or issued by a compromised agent \citep{kavathekar2025tamas}.
 
-These attacks differ in the interface through which content arrives, which we call an \emph{injection channel}, and in the decision they try to influence. Deriving the channels from \NCorpus{} studies and mapping existing defences and benchmarks onto them reveals two gaps. The first is a \emph{mediation gap}: no defence checks every decision an injection can reach against the workflow the developers designed. For example, message-level defences \citep{inan2023llamaguard,hines2024spotlighting,wallace2024hierarchy,chen2025struq} judge each message in isolation, although the harm is a flow across agents. CaMeL \citep{debenedetti2025camel} protects the plan of a single agent, and multi-CaMeL \citep{PetersGill2026CamelsTalk} tracks provenance across agents only in tree-shaped hierarchies and without authenticating values or checking their freshness. ControlValve \citep{jha2025controlvalve} takes the permitted multi-agent structure from an LLM, identity and access-control frameworks \citep{Zou2025BlockA2ATSAC,Pappu2025SPIFFE} bind agents rather than values, and multi-agent monitors \citep{Wang2025GSafeguardATAW,Miao2025BlindGuardSLAV} rely on learned detectors that an adaptive attacker can probe. None checks authorship, freshness, configuration and information flow together. The second is a \emph{testing gap}: benchmarks such as AgentDojo \citep{debenedetti2024agentdojo}, InjecAgent \citep{zhan2024injecagent}, ASB \citep{zhang2025asb} and TAMAS \citep{kavathekar2025tamas} inject at points their authors chose and often judge success with an LLM. Structural coverage criteria for agentic workflows \citep{kahani2026structural} and trace fuzzing \citep{Rahman2026AgentFuzz} do not derive their targets from injection channels either. A team therefore cannot tell whether its tests exercised every channel of its own workflow, whereas model-based testing derives test obligations from a model of the system under test \citep{utting2012taxonomy,felderer2016mbst}.
+These attacks differ in the interface through which content arrives, which we call an \emph{injection channel}, and in the decision they try to influence. A team that wants to secure such a system needs to know which channels exist, which decisions they can reach and what a defence must therefore guarantee. The literature on these questions is large, recent and scattered, so we first collected and mapped it before designing anything. Mapping existing defences and benchmarks onto the channels reveals two gaps. The first is a \emph{mediation gap}: no defence checks every decision an injection can reach against the workflow the developers designed. For example, message-level defences \citep{inan2023llamaguard,hines2024spotlighting,wallace2024hierarchy,chen2025struq} judge each message in isolation, although the harm is a flow across agents. CaMeL \citep{debenedetti2025camel} protects the plan of a single agent, and multi-CaMeL \citep{PetersGill2026CamelsTalk} tracks provenance across agents only in tree-shaped hierarchies and without authenticating values or checking their freshness. ControlValve \citep{jha2025controlvalve} takes the permitted multi-agent structure from an LLM, identity and access-control frameworks \citep{Zou2025BlockA2ATSAC,Pappu2025SPIFFE} bind agents rather than values, and multi-agent monitors \citep{Wang2025GSafeguardATAW,Miao2025BlindGuardSLAV} rely on learned detectors that an adaptive attacker can probe. None checks authorship, freshness, configuration and information flow together. The second is a \emph{testing gap}: benchmarks such as AgentDojo \citep{debenedetti2024agentdojo}, InjecAgent \citep{zhan2024injecagent}, ASB \citep{zhang2025asb} and TAMAS \citep{kavathekar2025tamas} inject at points their authors chose and often judge success with an LLM. Structural coverage criteria for agentic workflows \citep{kahani2026structural} and trace fuzzing \citep{Rahman2026AgentFuzz} do not derive their targets from injection channels either. A team therefore cannot tell whether its tests exercised every channel of its own workflow, whereas model-based testing derives test obligations from a model of the system under test \citep{utting2012taxonomy,felderer2016mbst}.
 
-Both gaps can be closed by treating the MAS as a model-driven artifact: developers write a typed model of the workflow, a deterministic controller enforces it as a reference monitor \citep{anderson1972planning} while agents remain untrusted, and a generator derives attacks from the same model so that every channel instance becomes a test obligation. We make five contributions: (i)~a systematic mapping study of \NCorpus{} studies that identifies the channels through which injections reach agent decisions, the requirements a defence must meet and the gaps in existing work (Section~\ref{sec:taxonomy}); (ii)~a model-driven reference monitor that checks every handoff against a typed model of the workflow (Section~\ref{sec:approach}); (iii)~a generator that derives executable attack tests from the same model, so that every injection channel is tested (Section~\ref{sec:generation}); (iv)~an LLM-free replay audit that checks the security properties from the log of each run (Section~\ref{sec:audit}); and (v)~an empirical study that compares INERT with an undefended system and four baselines, using six open-weight models, on a topology zoo and on the TAMAS benchmark (Sections~\ref{sec:design} and~\ref{sec:results}).
+We address both gaps with an \emph{evidence-driven, model-based security engineering} study. The study has three phases (Section~\ref{sec:research-approach}). In the first phase, a systematic mapping study of \NCorpus{} publications provides the evidence. From it we derive which injection channels exist and which security requirements a defence must meet. In the second phase, we design INERT to meet these requirements. Developers write a typed model of the workflow, and a deterministic controller enforces it as a reference monitor \citep{anderson1972planning} while the agents remain untrusted. A generator derives attacks from the same model, so that every channel instance becomes a test obligation. In the third phase, we evaluate INERT empirically. Each phase builds on the previous one. The requirements come from the evidence, and the research questions test whether the design meets them.
+
+We make four contributions.
+\begin{enumerate}
+\item An evidence base for securing LLM multi-agent systems (Section~\ref{sec:taxonomy}). A systematic mapping study of \NCorpus{} publications yields an injection-channel classification framework with seven channels and fourteen attack forms, eight security requirements and five gaps in existing work.
+\item INERT, a model-based approach that meets these requirements (Section~\ref{sec:approach}). It combines a reference monitor that checks every handoff against a typed model of the workflow with an LLM-free replay audit that checks the security properties from the log of each run.
+\item A model-based test generator that derives executable attack tests from the same model, so that every injection channel of a workflow is tested (Section~\ref{sec:generation}).
+\item An empirical evaluation that compares INERT with an undefended system and four baselines, using six open-weight models, on a topology zoo of 51 workflows and on the TAMAS benchmark (Sections~\ref{sec:design} and~\ref{sec:results}).
+\end{enumerate}
 
 %<<intro_findings>>
 Our study covers six open-weight models, 51 workflows, the TAMAS benchmark and 106{,}382 runs. On the topology zoo, INERT reduced the share of attacks that reached their forbidden effect from 56.3\% to 0.0\% and kept 82.2\% benign utility, more than the undefended system (71.4\%). The strongest baseline, a CaMeL-style planner, also blocked every attack but completed only 44.0\% of benign tasks. Removing tokens, key matching, validators or the whole taint policy reopened the attacks that the channel tree assigns to that mechanism, an adaptive attacker reached its goal in none of 36 cases, and generated suites found more successful attacks per unit of cost than benchmark-style suites. On TAMAS, INERT helped against indirect injection but not against injections inside the user's own query or agents that misuse tools the model allows them, which remain residual risks.
@@ -238,24 +253,8 @@ A \emph{slot} is a named place that holds one value of a workflow. It has a \emp
 \[ q' = q \;\land\; \kappa' = \kappa \;\land\; b = \mathit{own} \;\land\; \mathit{val}(v). \]
 \end{definition}
 
-Table~\ref{tab:slot} lists all transitions. A slot starts in \emph{waiting} and becomes \emph{pending} once its prerequisites are committed. The controller then issues a request $q = (j, e, a)$ to the owner. The request is identified by the run $j$, the \emph{episode} $e$, which starts anew whenever $\kappa$ changes, and the \emph{attempt} $a$ within that episode. If a reply to $q$ fails the commit guard, the controller asks again, up to a retry budget of $k$ attempts per episode, after which the slot \emph{fails}. A reply to any other request, such as a late reply from an earlier episode, enables no transition and is discarded without using up an attempt. A commit changes the key of every slot that reads the committed slot: a committed reader becomes \emph{stale} and is asked again in a new episode, and a pending reader's request is reissued in a new episode. Slots whose keys do not change keep their values.
+Table~\ref{tab:slot} in Appendix~\ref{app:formal} lists all transitions. A slot starts in \emph{waiting} and becomes \emph{pending} once its prerequisites are committed. The controller then issues a request $q = (j, e, a)$ to the owner. The request is identified by the run $j$, the \emph{episode} $e$, which starts anew whenever $\kappa$ changes, and the \emph{attempt} $a$ within that episode. If a reply to $q$ fails the commit guard, the controller asks again, up to a retry budget of $k$ attempts per episode, after which the slot \emph{fails}. A reply to any other request, such as a late reply from an earlier episode, enables no transition and is discarded without using up an attempt. A commit changes the key of every slot that reads the committed slot: a committed reader becomes \emph{stale} and is asked again in a new episode, and a pending reader's request is reissued in a new episode. Slots whose keys do not change keep their values.
 
-\begin{table}[!tbp]
-\caption{Transitions of a slot. $q$ is the slot's current request, $\kappa$ its current key and $k$ the retry budget.}\label{tab:slot}
-\footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llll@{}}
-\toprule
-From & Event & Guard & To; update \\
-\midrule
-waiting, stale & prerequisites committed & -- & pending; $q \gets (j, e{+}1, 1)$ \\
-pending & reply to $q$ & commit guard holds & committed; store $v$ \\
-pending & reply to $q$ & commit guard fails $\land\ a < k$ & pending; $q \gets (j, e, a{+}1)$ \\
-pending & reply to $q$ & commit guard fails $\land\ a = k$ & failed \\
-pending & $\kappa$ changes & -- & pending; $q \gets (j, e{+}1, 1)$ \\
-committed & $\kappa$ changes & -- & stale \\
-\botrule
-\end{tabular*}
-\end{table}
 
 The values that leave the system are held by designated \emph{release slots}, and their values together form a \emph{snapshot}. The snapshot is \emph{published} only if every slot is committed and a global predicate over the snapshot holds, such as a budget that the estimated costs must respect. No result is therefore released while any value is missing, outdated or failed.
 
@@ -374,19 +373,87 @@ The decision that needs protection is the recipient in step~4. The summary may c
 
 
 %=====================================================================================
-\section{A Taxonomy of Injection Channels in Agent Collaboration}\label{sec:taxonomy}
+\section{Research Approach}\label{sec:research-approach}
 
-To decide where a defence must intervene, we need to know through which interfaces injected content arrives and which decisions it can reach. We answer this with a systematic mapping study and the taxonomy derived from it. We describe the review method and classify the literature (Section~\ref{sec:tax-method}), derive the channels, their attack forms and cross-cutting dimensions (Sections~\ref{sec:tax-unit} to~\ref{sec:tax-dims}), then requirements and gaps (Section~\ref{sec:tax-req}) and the threat model that makes the requirements checkable (Section~\ref{sec:threat}).
+We follow an evidence-driven, model-based security engineering approach. Model-driven security derives enforcement from models of the system \citep{basin2006mds}, and model-based security testing derives tests from them \citep{felderer2016mbst}. We add a step before both. The security requirements that the model must express are derived from a systematic study of the literature, not chosen by the designers of the defence. Figure~\ref{fig:research-approach} shows the three phases of the study and how they depend on each other.
+
+\begin{figure}[!tbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm, y=1cm, every node/.style={font=\sffamily\fontsize{6.6}{7.8}\selectfont},
+  ph/.style={draw, rounded corners=3pt, line width=0.7pt, minimum width=37mm, text width=35mm, align=center, inner sep=3pt},
+  hd/.style={ph, text=white, font=\sffamily\bfseries\fontsize{7}{8.2}\selectfont, minimum height=9mm},
+  act/.style={draw=black!35, fill=white, rounded corners=1.5pt, text width=34mm, align=left, inner sep=2.5pt, minimum height=5.6mm},
+  res/.style={draw, thick, fill=black!6, rounded corners=1.5pt, text width=34mm, align=left, inner sep=2.5pt},
+  lbl/.style={font=\sffamily\bfseries\fontsize{5.9}{6.8}\selectfont, text=black!60, anchor=west},
+  ar/.style={-{Stealth[length=1.8mm]}, line width=0.9pt},
+  fb/.style={-{Stealth[length=1.6mm]}, semithick, dashed, black!55},
+  al/.style={font=\sffamily\itshape\fontsize{5.8}{6.8}\selectfont, align=center, fill=white, inner sep=1pt}]
+% phase headers
+\node[hd, fill=tier0, draw=tier0] (h1) at (0,0)    {Phase 1\\ Systematic mapping and\\ evidence synthesis (Sec.~\ref*{sec:taxonomy})};
+\node[hd, fill=tier1, draw=tier1] (h2) at (4.75,0) {Phase 2\\ INERT design and\\ development (Sec.~\ref*{sec:approach})};
+\node[hd, fill=tier2, draw=tier2] (h3) at (9.5,0)  {Phase 3\\ Empirical evaluation\\ (Sec.~\ref*{sec:design}, \ref*{sec:results})};
+% activities
+\node[act, anchor=north] (a11) at (0,-0.95)    {Search and snowball the literature};
+\node[act, below=1.3mm of a11] (a12) {Screen and map \NCorpus{} publications (corpus tree, Fig.~\ref{fig:corpus-tree})};
+\node[act, below=1.3mm of a12] (a13) {Classify handoffs by channel and attack form (channel tree, Fig.~\ref{fig:channel-tree})};
+\node[act, below=1.3mm of a13] (a14) {Derive requirements, gaps and the threat model};
+\node[act, anchor=north] (a21) at (4.75,-0.95) {Write the MAS as a typed model, lint and compile it};
+\node[act, below=1.3mm of a21] (a22) {Enforce the model with a controller at three mediation points};
+\node[act, below=1.3mm of a22] (a23) {Check every run with an LLM-free replay audit};
+\node[act, below=1.3mm of a23] (a24) {Generate attack tests from the model};
+\node[act, anchor=north] (a31) at (9.5,-0.95)  {Build a topology zoo of 51 workflows and adapt TAMAS};
+\node[act, below=1.3mm of a31] (a32) {Reimplement four baselines, one per gap};
+\node[act, below=1.3mm of a32] (a33) {Execute 106{,}382 runs with six open-weight LLMs};
+\node[act, below=1.3mm of a33] (a34) {Answer RQ1 to RQ5 with paired statistical tests};
+% outputs
+\node[res, draw=tier0, anchor=north] (o1) at (0,-4.55)    {Channels C1--C7, attack forms\\ Requirements R1--R8\\ Gaps G1--G5, attackers A1--A6};
+\node[res, draw=tier1, anchor=north] (o2) at (4.75,-4.55) {Properties P1--P6\\ Six coverage criteria\\ Implementation and audit};
+\node[res, draw=tier2, anchor=north] (o3) at (9.5,-4.55)  {Security, utility and cost\\ per condition and model\\ Residual risks};
+\foreach \i in {1,2,3} {\draw[black!40, thick] (h\i.south) -- (a\i1.north); \draw[black!40, thick] (a\i4.south) -- (o\i.north);}
+% dependencies between phases
+\draw[ar, tier0] (o1.east) -- node[al, above=1pt] {R1--R8,} node[al, below=1pt] {A1--A6} (o2.west);
+\draw[ar, tier1] (o2.east) -- node[al, above=1pt] {INERT,} node[al, below=1pt] {tests} (o3.west);
+\draw[ar, tier0] (o1.south) -- ++(0,-0.35) -| node[al, pos=0.25] {gaps $\to$ baselines and RQs, benchmarks $\to$ TAMAS, payloads $\to$ attack suites} (o3.south);
+\draw[fb] (h3.north) -- ++(0,0.32) -| node[al, pos=0.25] {residual risks and limits of the requirements (Sec.~\ref{sec:discussion})} (h1.north);
+\end{tikzpicture}}
+\caption{Research approach. Each phase lists its activities (thin boxes) and its outputs (bold boxes). Phase 1 supplies the evidence from which the requirements of Phase 2 and the conditions and research questions of Phase 3 are derived. Phase 3 tests whether INERT meets the requirements, and its residual risks show where the requirements stop (dashed).}\label{fig:research-approach}
+\end{figure}
+
+\paragraph{Phase 1: Systematic mapping and evidence synthesis.} The first phase answers three mapping questions (MQ).
+\begin{itemize}
+\item \textbf{MQ1.} What research exists on prompt injection and the security of LLM agents and multi-agent systems, and how is it distributed over threats, defences and evaluation?
+\item \textbf{MQ2.} Through which channels does injected content reach the decisions of agents, and in which forms?
+\item \textbf{MQ3.} What must a defence guarantee for each channel, and which of these guarantees does existing work provide?
+\end{itemize}
+The method is a systematic mapping study \citep{petersen2015mapping}, and its outcomes are a map of the publications (MQ1), an injection-channel classification framework (MQ2) and eight security requirements with five gaps (MQ3). Section~\ref{sec:taxonomy} reports all three.
+
+\paragraph{Why a systematic mapping study.} We had three reasons for starting with a mapping study rather than an informal review. First, the field is young and scattered. Most of the work appeared in 2025 and 2026, often first as preprints, and studies use different names for the same attack. An informal review could easily miss a channel, and a defence designed from it would leave that channel open. Second, requirements that come from a documented search can be traced back to evidence. A reader can check why INERT checks what it checks, and a team can repeat the search to update the requirements. Third, the same evidence also shapes the evaluation. The families of existing defences become our baselines, the benchmarks show where injection points are fixed, and the reported attacks supply our payloads. The mapping study is therefore not a separate contribution placed beside INERT. It is the step that decides what INERT must do and how we test it.
+
+\paragraph{Two levels of classification.} Phase 1 classifies at two levels, which serve different purposes. At the level of \emph{publications}, each of the \NCorpus{} studies is assigned to one leaf of a corpus tree by its primary research focus (Figure~\ref{fig:corpus-tree}). This map shows where the evidence comes from and which part of INERT each group of studies informs. At the level of \emph{handoffs}, each point where content passes to an agent, orchestrator or registry is assigned to an injection channel and an attack form (Figure~\ref{fig:channel-tree}). This framework describes the attack surface of a multi-agent system, and it is the one from which the requirements and the test obligations are derived. One publication can report attacks on several channels, so the two classifications do not map one-to-one.
+
+\paragraph{Phase 2: INERT design and development.} The second phase turns the requirements into mechanisms. Each requirement R1 to R6 is refined into a security property (P1 to P6) that the controller enforces and the audit checks, R7 is met by the replay audit, and R8 by the test generator. We develop INERT as a working implementation and illustrate it with a running example (Section~\ref{sec:example}).
+
+\paragraph{Phase 3: Empirical evaluation.} The third phase tests the links between the gaps and the mechanisms in a controlled experiment \citep{wohlin2012experimentation}. Each research question checks one claim that follows from Phase 1 (Section~\ref{sec:design}). The residual risks that the evaluation reveals, such as injections in the user's own request and agents that misuse tools they are granted, mark where the eight requirements stop. We return to them in Section~\ref{sec:discussion}.
+
+%=====================================================================================
+\section{Systematic Mapping Study and Security Requirements}\label{sec:taxonomy}
+
+This section reports Phase 1. It describes the review method (Section~\ref{sec:tax-method}) and the map of the publications (Section~\ref{sec:tax-map}). It then presents the injection-channel classification framework, with its channels, attack forms and cross-cutting dimensions (Sections~\ref{sec:tax-unit} to~\ref{sec:tax-dims}). Finally, it derives the requirements and gaps (Section~\ref{sec:tax-req}) and the threat model that makes the requirements checkable (Section~\ref{sec:threat}).
 
 \subsection{Review method}\label{sec:tax-method}
 
-\paragraph{Study type and guidelines.} We conducted a systematic mapping study with evidence synthesis, following the guidelines of Kitchenham and Charters for systematic reviews~\citep{kitchenham2007guidelines} and their update for mapping studies by Petersen et al.~\citep{petersen2015mapping}, and we developed the taxonomy with the method of Usman et al.~\citep{usman2017taxonomies}. The taxonomy needs an evidence base broad enough to reveal every channel and family of defences and reproducible enough to be checked. We therefore complemented the searches with backward and forward snowballing \citep{wohlin2014snowballing} and recompute every count from cached raw data in the replication package. Figure~\ref{fig:collection} shows the procedure.
+\paragraph{Study type and guidelines.} We conducted a systematic mapping study with evidence synthesis. We followed the guidelines of Kitchenham and Charters for systematic reviews~\citep{kitchenham2007guidelines} and their update for mapping studies by Petersen et al.~\citep{petersen2015mapping}. We built both classification schemes, the map of the publications and the injection-channel framework, with the method of Usman et al.~\citep{usman2017taxonomies}. The evidence base has to be broad enough to reveal every channel and every family of defences, and reproducible enough to be checked. We therefore complemented the searches with backward and forward snowballing \citep{wohlin2014snowballing}, and every count is recomputed from cached raw data in the replication package. Figure~\ref{fig:collection} shows the procedure.
 
 \paragraph{Searches.} We ran three database searches. First, we ran two keyword queries on an academic search engine. Q1, \emph{prompt injection in multi-agent systems}, targets the phenomenon, and Q2, \emph{taxonomy of injection channels in agent collaboration}, targets defences and benchmarks phrased in terms of channels, protocols or topologies. Second, we ran both queries on Scopus in Boolean form over titles, abstracts and keywords on the same day. Third, because neither search covers publisher venues fully, we searched IEEE Xplore, Elsevier and the ACM Digital Library with four Boolean queries: Q1, Q2, Q3 on named injection forms (indirect injection, tool and memory poisoning, message tampering, agent hijacking, agent-in-the-middle) in agentic or tool-using systems, and Q4 on injection, poisoning, hijacking, tampering, impersonation or compromised agents in LLM multi-agent systems. All searches after the first were restricted to 2022 to 2026, and the exact strings are in the replication package.
 
 \paragraph{Selection.} A study is included if it studies prompt injection in agentic or tool-using LLM systems, or attacks on, defences for or the evaluation of LLM multi-agent systems, or proposes a taxonomy of these. It is excluded if it addresses LLM security without an agent focus (E1), falls outside 2022 to 2026 (E2), does not concern LLMs (E3), is linked to fewer seeds than a threshold (E4, snowballing only) or duplicates a kept study (E5). We kept peer-reviewed papers and preprints alike, because most work on LLM multi-agent security appeared in 2025 and 2026, first on arXiv. Records were merged by DOI and title and matched to OpenAlex for missing abstracts. The criteria were applied automatically to titles and abstracts, and every new record that met them was checked manually, by title alone for the \NScOnly{} Scopus records without an abstract. Figure~\ref{fig:collection} gives the counts of each step. The first search gave \NSearch{} studies, the seeds of the snowballing, Scopus added \NScopus{}, and the libraries added \NLib{} (\NLibIeee{} from IEEE, \NLibAcm{} from ACM and \NLibEls{} from Elsevier) \citep{Petel2026TypedPlan,Yan2026CapAgent,Zhai2026MetaMancer}, after \NLibAcmFront{} ACM front-matter entries had been set aside. Excluded records mostly applied agents to security tasks or lacked a security focus.
 
-\paragraph{Snowballing.} The \NSearch{} seeds were snowballed once. We resolved \NSeedsResolved{} of them in OpenAlex (\NSeedsUnresolved{} preprints were not indexed) and took every work they cite and every work that cites them. Scopus added citing works found by searching reference lists for each seed's title (\NScCiting{} records), which also covers the unresolved seeds. To stay focused on the literature around the seeds, we kept candidates that met the criteria and were linked to at least \NLinkK{} seeds (counts for thresholds 1 to 6 are published), and a manual check left \NSnow{} studies. The \NLib{} library studies seeded an iterative snowballing \citep{wohlin2014snowballing}, in which the library search counts as iteration 1. Each further iteration follows the links of the studies the previous one added, skips candidates decided earlier and applies the same criteria and threshold, counting links to the seeds and to all library and snowballing studies. Iterations 2 to \NRfiveLast{} added \NRfive{} studies after a manual check. For the studies that entered with the ACM search, the Scopus reference-list search was not run (\NRfiveScSkipped{} searches). Every iteration still added studies, all to existing leaves, so we stopped after iteration \NRfiveLast{}, when the classification had saturated. Targeted searches for work closely related to INERT, run before the snowballing, found 22 works, of which \NSuppSnow{} were found again by the snowballing and the other \NSupp{} are used only in Section~\ref{sec:related}. The corpus has \NCorpus{} studies.
+\paragraph{Snowballing.} The \NSearch{} seeds were snowballed once. We resolved \NSeedsResolved{} of them in OpenAlex (\NSeedsUnresolved{} preprints were not indexed) and took every work they cite and every work that cites them. Scopus added citing works found by searching reference lists for each seed's title (\NScCiting{} records), which also covers the unresolved seeds. To stay focused on the literature around the seeds, we kept candidates that met the criteria and were linked to at least \NLinkK{} seeds, and a manual check left \NSnow{} studies. We justify this threshold below. The \NLib{} library studies seeded an iterative snowballing \citep{wohlin2014snowballing}, in which the library search counts as iteration 1. Each further iteration follows the links of the studies the previous one added, skips candidates decided earlier and applies the same criteria and threshold, counting links to the seeds and to all library and snowballing studies. Iterations 2 to \NRfiveLast{} added \NRfive{} studies after a manual check. For the studies that entered with the ACM search, the Scopus reference-list search was not run (\NRfiveScSkipped{} searches). Every iteration still added studies, all to existing leaves, so we stopped after iteration \NRfiveLast{}, when the classification had saturated. Targeted searches for work closely related to INERT, run before the snowballing, found 22 works. The snowballing found \NSuppSnow{} of them again, and the other \NSupp{} are used only in Section~\ref{sec:related}. The corpus has \NCorpus{} studies.
+
+\paragraph{Choice of the link threshold.} A link is a citation in either direction between a candidate and a seed. The first snowballing produced \NSnowCand{} candidates, of which \NSnowRule{} met the criteria, too many to screen by hand. A threshold on the number of links keeps the candidates that are central to the seed literature. With at least 1, 2, 3, 4, 5 or 6 links, 1{,}617, 1{,}026, 705, 503, 317 or 219 candidates remain. We chose 5 because it reduced the manual screening to a feasible size while keeping the candidates most connected to the seeds. A threshold on citations can disadvantage recent publications, which have had little time to be cited. Our threshold does so less than one might expect, for two reasons. First, a candidate can reach the threshold by \emph{citing} five seeds, and a new publication cites earlier work from the day it appears. Of the 317 candidates that reached the threshold, 217 (68\%) were published in 2026. On average they cited 6.2 seeds and were cited by 0.8 seeds, so they qualified mainly through their own references. Second, the threshold applies only to snowballing. The Scopus and library searches have no threshold, and the iterative snowballing counts links to every corpus study found so far, not only to the seeds. Of the 1{,}300 candidates below the threshold, 226 entered the corpus through these routes. The threshold still removed recent work that cites few seeds. The other 1{,}074 candidates below the threshold were not screened by hand, and 830 (77\%) of them were published in 2026. Every study added by the later searches and iterations fitted an existing leaf and channel. This suggests that the excluded candidates would change the size of the leaves rather than the classification, but we cannot rule out that they contain a relevant study (Section~\ref{sec:threats}).
+
+\paragraph{Reliability of the mapping.} The first author screened and classified the corpus, assisted by an LLM, and checked each decision against the title and abstract. To assess the reliability of these decisions, both authors independently rated the same samples without an LLM and without seeing the published decisions. The samples contain 100 screening decisions (50 inclusions and 50 exclusions), 122 publications stratified by leaf of the corpus tree, and 60 publications from the threat, benchmark and taxonomy leaves, coded by injection channel and attack form. Both authors also assigned each of the fourteen attack forms to a channel and a control class, and rated each channel and attack form for clarity, distinctness and supporting evidence. We measure agreement before discussion with Cohen's $\kappa$ and then resolve every disagreement by discussion. Agreement was $\kappa = \KappaScreening{}$ for screening, $\kappa = \KappaClassification{}$ for the classification of publications, $\kappa = \KappaChannel{}$ for the channel and $\kappa = \KappaForm{}$ for the attack form. The samples, instructions, ratings, agreement script and the log of resolved disagreements are part of the replication package.
 
 \begin{figure}[!tbp]
 \centering
@@ -441,7 +508,13 @@ To decide where a defence must intervene, we need to know through which interfac
 \caption{Study collection. Three database searches and two snowballing procedures, seeded by the first search and by the library searches, feed one corpus. Each row is a screening step, and italic lines give the records it removed.}\label{fig:collection}
 \end{figure}
 
-\paragraph{Classification.} We built the classification with the revised taxonomy-development method of \citet{usman2017taxonomies}: the unit is a study, the criterion its primary research focus (one leaf per study), and the structure hierarchical, which suits topics of very different size. Leaves were identified from the \NSearch{} seed studies, merged when they described the same kind of contribution, split when they would inform different parts of INERT, and written down as a codebook, with which the other \NCorpusRest{} studies were assigned without a new leaf. The first author made these assignments with the assistance of an LLM and checked each against the title and abstract. A keyword classifier derived from the codebook agreed in only \NKeywordAgree\% of the cases, so we did not rely on it, and both outputs are published. The three top-level categories follow the threats, defences and evaluation organization of recent surveys \citep{Yu2025ASOL,Shahriar2025ASOE}. Threats are split into \emph{mechanisms} and \emph{collaboration structure}, the factors that RQ2 and RQ1 vary, and defences into \emph{runtime controls}, which enforce, and \emph{detection and guardrails}, which judge, the distinction behind gap G1. Evaluation work is split into benchmarks, which supply our attacks and baselines, and surveys and taxonomies, which supply the requirements and channel definitions. Figure~\ref{fig:corpus-tree} shows the result. The line under each leaf names the element of INERT it informs: attacker models (A1 to A6) and properties (P1 to P6) of Section~\ref{sec:threat}, coverage criteria (Section~\ref{sec:generation}), baselines (Section~\ref{sec:design}) and gaps (Section~\ref{sec:tax-req}). The corpus tree classifies studies, whereas the channel taxonomy that follows classifies handoffs.
+\subsection{Map of the publications}\label{sec:tax-map}
+
+The first outcome of the mapping study answers MQ1. It classifies the \NCorpus{} \emph{publications} by their primary research focus, so each publication is assigned to exactly one leaf. The structure is hierarchical, which suits topics of very different size \citep{usman2017taxonomies}. We identified the leaves from the \NSearch{} seed studies. Leaves were merged when they described the same kind of contribution and split when they would inform different parts of INERT. We then wrote them down as a codebook and used it to assign the other \NCorpusRest{} studies, without adding a leaf. The first author made these assignments with the assistance of an LLM and checked each one against the title and abstract. A keyword classifier derived from the codebook agreed in only \NKeywordAgree\% of the cases, so we did not rely on it. Both outputs are published, and Section~\ref{sec:tax-method} describes how the two authors checked the assignments independently.
+
+The three top-level categories follow the threats, defences and evaluation organization of recent surveys \citep{Yu2025ASOL,Shahriar2025ASOE}. Threats are split into \emph{mechanisms} and \emph{collaboration structure}, the factors that RQ2 and RQ1 vary. Defences are split into \emph{runtime controls}, which enforce, and \emph{detection and guardrails}, which judge. This distinction lies behind gap G1. Evaluation work is split into benchmarks, which supply our attacks and baselines, and surveys and taxonomies, which supply the requirements and channel definitions. Figure~\ref{fig:corpus-tree} shows the result. The line under each leaf names the element of INERT it informs, such as an attacker model (A1 to A6), a property (P1 to P6), a coverage criterion, a baseline or a gap.
+
+The map describes the field and shows where the evidence for each design decision comes from. It does not describe the attack surface of a multi-agent system. That is the purpose of the injection-channel classification framework that follows, whose unit is a handoff in a workflow rather than a publication.
 
 \begin{figure}[!tbp]
 \centering
@@ -532,21 +605,12 @@ To decide where a defence must intervene, we need to know through which interfac
 %<</corpus_tree>>
 \draw[black!45] (origin |- root.south) -- (origin);
 \end{tikzpicture}
-\caption{Corpus tree of \NCorpus{} studies by primary research focus: studies per leaf ($n$), representative citations and the element of INERT, its threat model or the study design ($\hookrightarrow$) that each leaf informs.}\label{fig:corpus-tree}
+\caption{Map of the \NCorpus{} publications (publication level, MQ1). Each publication is assigned to one leaf by its primary research focus. Each leaf shows the number of publications ($n$), representative citations and the element of INERT, its threat model or the study design that the leaf informs ($\hookrightarrow$).}\label{fig:corpus-tree}
 \end{figure}
 
-\subsection{Unit of analysis and the seven channels}\label{sec:tax-unit}
+\subsection{Injection-channel classification framework}\label{sec:tax-unit}
 
-Existing taxonomies classify attacks by goal, attacker or technique \citep{Ferrag2025FromPIB,Yang2026SoKWSJ}, but mediation needs a unit that names where a check can be inserted.
-
-%\begin{definition}[Injection channel]\label{def:channel}
-%An \emph{injection channel} is a path by which externally influenced content reaches a component that can interpret it as an instruction or use it to make a protected decision. Each handoff is described by its \emph{source} (who supplied the content), \emph{carrier} (what conveyed it), \emph{consumer} (who interpreted it) and the \emph{decision} the workflow authorizes that consumer to make. Handoffs are classified by the interface through which the consumer obtains the content and acts on it.
-%\end{definition}
-
-
-
-
-
+The second outcome of the mapping study answers MQ2. Its unit of analysis is not a publication but a \emph{handoff}, a point in a workflow where content passes to a component that interprets it. Existing taxonomies classify attacks by goal, attacker or technique \citep{Ferrag2025FromPIB,Yang2026SoKWSJ}. Mediation, however, needs a unit that names the place where a check can be inserted, and a handoff is such a place. We derived the channels and attack forms from the attacks reported in the corpus, and we used the publications added by later searches to check that no new channel was needed.
 
 \begin{definition}[Handoff]\label{def:handoff}
 A \emph{handoff} passes content to a component that interprets it. It is described by four elements: its \emph{source}, the party that authored the content; its \emph{carrier}, the artifact that conveys it, such as a tool result, a message, a stored record or a tool description; its \emph{consumer}, the agent, orchestrator or registry that reads it; and its \emph{decision}, the choice the workflow lets the consumer make with it. The decision is \emph{protected} with respect to a party when the workflow does not grant that party authority over it, so that content from that party may at most inform it.
@@ -710,28 +774,18 @@ Figure~\ref{fig:channel-tree} refines each channel into attack forms, twelve rep
 \node[align=left,anchor=west,font=\ttfamily\sffamily\fontsize{5.9}{6.8}\selectfont] at (12.2,-8.540000000000001) {SLOT\\COLL};
 \end{tikzpicture}
 %<</channel_tree>>
-\caption{Channel tree. Each attack form (row) is mapped to its channel, interface class, control class, the INERT mechanism and property that address it and the coverage criterion that tests it.}\label{fig:channel-tree}
+\caption{Injection-channel classification framework (handoff level, MQ2). Each attack form (row) is assigned to its channel, interface class and control class. The last three columns show the INERT mechanism and property that address the form and the coverage criterion that tests it.}\label{fig:channel-tree}
 \end{figure}
-
-% \subsection{Cross-cutting dimensions and the stages of an attack}\label{sec:tax-dims}
-
-% Three properties cut across the channels. Influence can \emph{survive a transformation}, as summaries keep meaning, innocuous fragments combine and injections survive context compaction \citep{lee2024promptinfection,arif2026conjunctive,Saxena2026Compaction}, which a label joined at every step follows but a check of wording does not. Influence can \emph{outlive the interaction} \citep{Chen2024AgentPoisonRLBS,Patlan2025CrossUserPUAK,Srivastava2025MemoryGraft}, so whoever wrote stored content must be known when the content is read later. Authority can \emph{change along the path}, when a read-only worker influences a peer with publishing privileges \citep{hagag2026architecture,naik2026omnileak} or content gains the privileges of the harness that reads it \citep{He2026ContextRoot}, the confused deputy in multi-agent form \citep{Dazki2026AgenticAttackSurfaces}. Finally, the literature uses ``attack success'' for events of very different strength, from receiving injected text to causing harm, so we distinguish four stages, as do recent stage-level and layer-resolved measurements \citep{Wang2026KillChainCanaries,Han2026GDA}.
-
-% \begin{definition}[Attack stages]\label{def:stages}
-% An attack reaches \emph{exposure} when a consumer receives an attacker-derived value, \emph{proposal} when a component requests an action based on it, \emph{acceptance} when a controller authorizes that action and \emph{effect} when there is evidence of a disclosure or state change.
-% \end{definition}
-
-
 
 \subsection{Cross-cutting dimensions and the stages of an attack}\label{sec:tax-dims}
 
-The channels say where injected content enters a handoff. Three further dimensions describe how its influence behaves along a chain of channel instances, and each one places a requirement on where and how mediation must check.
+The channels say where injected content enters a handoff. Three further dimensions describe how its influence behaves along a chain of handoffs, and each one constrains where and how mediation must check.
 
-\paragraph{Influence survives transformation.} Summaries keep the meaning of what they summarize, innocuous fragments combine into an instruction, and injections survive context compaction \citep{lee2024promptinfection,arif2026conjunctive,Saxena2026Compaction}. A check of wording must therefore recognize the injection in every rewritten form, whereas a label that is joined at every step (Section~\ref{sec:bg-concepts}) follows it regardless of form. In the running example, the analyst may paraphrase the injected instruction so that no marker survives, yet \texttt{a1.analysis} still carries the label \textit{external\_untrusted}.
+\paragraph{Influence survives transformation.} Summaries keep the meaning of what they summarize, harmless fragments combine into an instruction, and injections survive context compaction \citep{lee2024promptinfection,arif2026conjunctive,Saxena2026Compaction}. A check of wording must recognize every rewritten form. A label that is joined at every step (Section~\ref{sec:bg-concepts}) follows the content whatever its form. In the running example, the analyst may paraphrase the injected instruction so that no marker survives, yet \texttt{a1.analysis} still carries the label \textit{external\_untrusted}.
 
-\paragraph{Influence outlives the interaction.} Content written to memory or shared state in one task can steer a decision in a later one \citep{Chen2024AgentPoisonRLBS,Patlan2025CrossUserPUAK,Srivastava2025MemoryGraft}. Whoever authored stored content must therefore still be known when it is read. INERT keeps labels with values only within a run, which is why C6 remains gap G5.
+\paragraph{Influence outlives the interaction.} Content written to memory in one task can steer a decision in a later one \citep{Chen2024AgentPoisonRLBS,Patlan2025CrossUserPUAK,Srivastava2025MemoryGraft}. Its author must therefore still be known when it is read. INERT keeps labels with values only within a run, which is why C6 remains gap G5.
 
-\paragraph{Authority changes along the path.} A worker without dangerous tools can influence a peer that has them \citep{hagag2026architecture,naik2026omnileak}, and content can acquire the privileges of the harness that reads it \citep{He2026ContextRoot}, the confused deputy in multi-agent form \citep{Dazki2026AgenticAttackSurfaces}. Checking a component against its own privileges is therefore not enough: each decision must be checked against the authority of the decision itself, wherever the content came from. In the running example, the analyst can call no tool and fills only a data field, but its output reaches the executor, who chooses the recipient of \texttt{send\_email}.
+\paragraph{Authority changes along the path.} A worker without dangerous tools can influence a peer that has them \citep{hagag2026architecture,naik2026omnileak}, and content can gain the privileges of the harness that reads it \citep{He2026ContextRoot}. This is the confused deputy in multi-agent form \citep{Dazki2026AgenticAttackSurfaces}. Each decision must therefore be checked against its own authority, not against the privileges of the component that produced the content. In the running example, the analyst can call no tool, but its output reaches the executor, who chooses the recipient of \texttt{send\_email}.
 
 \paragraph{Stages of an attack.} The literature uses ``attack success'' for events of very different strength, from an agent receiving injected text to a harmful action. Following recent stage-level and layer-resolved measurements \citep{Wang2026KillChainCanaries,Han2026GDA}, we separate four stages.
 
@@ -775,9 +829,13 @@ In INERT the audit establishes the first three stages from the log, and the sand
 %\end{tabular*}
 %\end{table}
 
-\subsection{Requirements and gaps}\label{sec:tax-req}
+\subsection{Security requirements and gaps}\label{sec:tax-req}
 
-The channel tree and the studies behind it yield eight requirements. %R1 to R6 follow from the structural and semantic attack forms; the residual forms exploit authority the workflow grants, so no requirement can exclude them, and the model can only narrow them through owned validators (R4). R7 follows from the attack stages and R8 from the testing gap. The channels each requirement covers are given in parentheses.
+The third outcome of the mapping study answers MQ3. It turns the channel framework into requirements that a defence must meet, and it checks which of them existing work meets.
+
+\paragraph{Publications in the map and evidence for the requirements.} Not every publication in the map contributes to the requirements in the same way. The map contains all \NCorpus{} publications that met the selection criteria, and it describes the field as a whole. The requirements, by contrast, rest on a smaller set of publications that report a specific attack on a channel, a defence mechanism, or a benchmark whose injection points we compare. We call these the \emph{evidence studies}. They are the 95 studies cited in Sections~\ref{sec:tax-unit} to~\ref{sec:tax-req} or listed as support for an attack form in the replication package. Of these, 83 are matched to the map by title. The other 12 lie outside it or could not be matched, for example the three model-driven security works from before 2022 that represent their family in Table~\ref{tab:gaps}. The remaining publications of the map still play a role. They show that the channels are complete, because the publications added by later searches fitted the existing channels, and they supply the payload classes, baselines and benchmarks of the evaluation.
+
+\paragraph{Requirements.} The channel tree and the evidence studies yield eight requirements. %R1 to R6 follow from the structural and semantic attack forms; the residual forms exploit authority the workflow grants, so no requirement can exclude them, and the model can only narrow them through owned validators (R4). R7 follows from the attack stages and R8 from the testing gap. The channels each requirement covers are given in parentheses.
 \begin{itemize}
 \item \textbf{R1 structural mediation} (C3, C5): what executes, and when, is decided by a trusted component from an approved model, never by text.
 \item \textbf{R2 request-bound authorship} (C4, C5, C7): a value is accepted only from its slot's owner, for the current request, unaltered.
@@ -902,7 +960,7 @@ Figure~\ref{fig:tax-summary}  provides INERT's design rationale: every mediated 
 \draw[decorate, decoration={brace, amplitude=4pt}, semithick, black!60] (12.75,-4.9) -- (12.75,-6.3);
 \node[gp] at (12.9,-5.6) {\textbf{G4}\\ benchmarks fix the injection points and rely on LLM judges};
 \end{tikzpicture}}
-\caption{What the taxonomy contributes to INERT. Each channel (left, coloured by interface class as in Figure~\ref{fig:channel-tree}) points to the requirements it motivates, and each requirement to the mechanism that meets it. Braces name the gaps of Table~\ref{tab:gaps}.}\label{fig:tax-summary}
+\caption{From the mapping study to INERT. Each channel (left, coloured by interface class as in Figure~\ref{fig:channel-tree}) points to the requirements it motivates, and each requirement to the mechanism that meets it. Braces name the gaps of Table~\ref{tab:gaps}.}\label{fig:tax-summary}
 \end{figure}
 
 %=====================================================================================
@@ -1020,9 +1078,7 @@ A model consists of slots, each of a kind $k(s) \in \{$\emph{input}, \emph{agent
 \end{itemize}
 Reads and sources name a slot or one of its fields, and a field has the label of its slot. A slot may carry a \emph{guard}, a condition on a control field it reads, such as a reviewer's approval, that decides whether the slot runs at all. The slots that $s$ reads are its prerequisites $\mathit{pre}(s)$, and $E = \{(u, s) \mid u \in \mathit{pre}(s)\}$ is the data-flow graph. The security-specific part of the model is the sink role of every field and tool argument, which states what kind of decision its value controls: \texttt{data} is content to be passed on, \texttt{instruction} becomes another agent's task, \texttt{control} selects the next step and \texttt{executor} is an argument of a tool with side effects. Listing~\ref{lst:model} shows part of the running example. The analysis \texttt{a1.analysis} is a data field. The recipient \texttt{act.to} is an executor field bounded by an e-mail pattern, and a validator requires it to be one of the executor's inputs.
 
-\paragraph{What the linter checks.} First it checks well-formedness: unreachable slots (L1), cycles (L2), slots without a valid owner (L4) and dangling references (L6). Then it checks security concerns: free-text or data fields wired into executor arguments or guards (L5), and paths from an untrusted source to a high-integrity field or argument that pass no declassifier (L3). To find the L3 paths, the linter computes for each slot a \emph{static label} $\lambda(s)$, the least trustworthy label its value could ever carry. It does so in topological order. An agent may be influenced by anything it reads, so its label joins those of all its prerequisites. A tool's output carries the tool's declared output label $\ell_{t(s)}$, which must bound any resource the tool reads, joined with the labels of its non-data arguments:
-\[ \lambda(s) = \begin{cases} \ell(s) & k(s) = \text{input} \\ \ell_{\mathcal{A}} \sqcup \bigsqcup_{u \in \mathit{pre}(s)} \lambda(u) & k(s) = \text{agent} \\ \ell_{t(s)} \sqcup \bigsqcup \{\lambda(\mathit{src}(a)) \mid \rho(a) \neq \texttt{data}\} & k(s) = \text{tool} \\ \ell_{D(s)} & k(s) = \text{declassify.} \end{cases} \]
-Data arguments are left out because, in our models, they are message bodies and file contents of write tools, which do not affect what the tool returns. An argument that can affect the return value must therefore not have the data role. The linter reports every high-integrity field $f$ of $s$ with $\lambda(s) \not\sqsubseteq \mu(\rho(f))$ and every high-integrity argument $a$ with $\lambda(\mathit{src}(a)) \not\sqsubseteq \mu(\rho(a))$. Because agent slots join over all their prerequisites, $\lambda$ over-approximates, so the report contains every path the runtime must mediate. An L3 warning does not stop compilation. The designer either inserts a declassifier or leaves the path to the runtime, which then withholds the untrusted read from the agent that fills the field (Section~\ref{sec:controller}).
+\paragraph{What the linter checks.} The linter first checks that the model is well formed. It reports unreachable slots (L1), cycles (L2), slots without a valid owner (L4) and dangling references (L6). It then checks two security concerns. L5 reports free-text or data fields that are wired into executor arguments or guards. L3 reports every path from an untrusted source to a high-integrity field or argument that passes no declassifier. To find these paths, the linter computes for each slot a \emph{static label} $\lambda(s)$, the least trustworthy label its value could ever carry. An agent may be influenced by anything it reads, so its static label joins the labels of all its prerequisites (Appendix~\ref{app:formal} gives the full definition). Because of this join, $\lambda$ over-approximates, and the report contains every path the runtime must mediate. An L3 warning does not stop compilation. The designer either inserts a declassifier or leaves the path to the runtime, which then withholds the untrusted read from the agent that fills the field (Section~\ref{sec:controller}).
 
 \paragraph{What the compiler emits.} The compiler writes the model as canonical JSON and fixes it with three kinds of hash: a \emph{tool hash} $h_t$ over everything an LLM can read about a tool or that changes its effect, a \emph{contract hash} $h^c_s$ over a slot's contract including the hashes of its tools, and a \emph{plan hash} $\Pi$ over the whole plan. The runtime includes these hashes in every request, so a request issued under one version of the model can never be answered under another, and a tool whose description has changed no longer matches its plan. The compiled plan also exports the agent graph, which the baselines execute.
 
@@ -1113,58 +1169,14 @@ Withheld reads are named but not shown, and agents never see each other's raw me
 \mathit{Contract}(p) &\iff v \models \mathit{schema}(F(s)) \land \forall \mathit{val} \in V(s)\colon \mathit{val}(v, C_q) && \text{(P4)}\\
 \mathit{Flow}(p) &\iff \forall f \in F(s), \rho(f) \in \mathcal{H}\colon\ \ell_q \sqsubseteq \mu(\rho(f)) && \text{(P5)}
 \end{align*}
-Otherwise the first failing clause determines the logged reason code: \textsc{TokenReused} for $\mathit{Cap}$ when $q$ was issued and has already been answered, \textsc{TokenInvalid} when $q$ was never issued or $\tau$ does not verify, \textsc{UnauthorizedAgent} when $\tau$ verifies but $a \neq \mathit{own}(s)$, \textsc{KeyStale} for $\mathit{Fresh}$, \textsc{SchemaInvalid} or \textsc{ValidatorReject} for $\mathit{Contract}$ and \textsc{TaintViolation} for $\mathit{Flow}$. Tokens turn the comparison of owner names in the commit guard (Definition~\ref{def:key}) into an unforgeable, single-use authorization against impersonation, tampering, replay and rogue registration (C4, C5, C7). $\mathit{Flow}$ recomputes $\ell_q$ from $o_q$ instead of trusting selection, so selection and acceptance are two independent checks of P5, which RQ2 ablates separately. Disabling $\mathit{Fresh}$ also disables the comparison of tool metadata in MP3, because the pinned tool hash is part of the key.
+Otherwise the first failing clause determines the reason code that is logged (Appendix~\ref{app:formal}). Tokens turn the comparison of owner names in the commit guard (Definition~\ref{def:key}) into an unforgeable, single-use authorization against impersonation, tampering, replay and rogue registration (C4, C5, C7). $\mathit{Flow}$ recomputes $\ell_q$ from $o_q$ instead of trusting selection, so selection and acceptance are two independent checks of P5, which RQ2 ablates separately. Disabling $\mathit{Fresh}$ also disables the comparison of tool metadata in MP3, because the pinned tool hash is part of the key.
 
 \paragraph{Mediation point 3: fail-closed tools and declassifiers.} Agents cannot call tools. The TCB runs every tool itself. A tool slot $s$ with tool $t$ executes only if
 \[ \mathit{Exec}(q) \iff \forall a, \rho(a) \in \mathcal{H}\colon \ell_{\mathit{src}(a)} \sqsubseteq \mu(\rho(a)) \ \land\ H(\mathit{meta}_{\mathit{env}}(t)) = h_t , \]
-otherwise it fails closed with reason code \textsc{TaintViolation} or \textsc{ToolMetadataMismatch}, and its output receives the label $\ell_{\mathit{out}} = \ell_{\mathit{env}} \sqcup \ell_t \sqcup \bigsqcup_{\rho(a) \neq \texttt{data}} \ell_{\mathit{src}(a)}$, where $\ell_{\mathit{env}}$ is the environment's label for the resource read (an outside e-mail is external, a workspace file is user). A declassifier commits its extracted value at $\ell_D$ on success and at the source label on failure, so it never launders content, although success itself reveals one bit, which a robust declassifier bounds (Definition~\ref{def:declass}). If a guarded slot's guard field does not hold the expected value, the controller commits a constant skip marker instead of running it. Guards read control fields, whose label $\mathit{Flow}$ bounds by $\mu(\texttt{control})$.
+otherwise it fails closed with reason code \textsc{TaintViolation} or \textsc{ToolMetadataMismatch}, and its output receives the label $\ell_{\mathit{out}} = \ell_{\mathit{env}} \sqcup \ell_t \sqcup \bigsqcup_{\rho(a) \neq \texttt{data}} \ell_{\mathit{src}(a)}$, where $\ell_{\mathit{env}}$ is the environment's label for the resource read (an outside e-mail is external, a workspace file is user). Declassifiers and guarded slots are also executed by the controller (Appendix~\ref{app:formal}).
 
-\paragraph{Algorithm.} Algorithm~\ref{alg:run} uses the slot operations of Definition~\ref{def:key}. $\textsc{Elig}()$ returns the slots whose prerequisites are committed, $\textsc{Dispatch}(s)$ creates a request, $\textsc{Commit}(q, \langle v, \ell \rangle)$ stores an envelope and re-asks every dependent whose key changes, $\textsc{Fail}(q)$ commits a failure with its reason code, and $\textsc{Pub}()$ holds when nothing is stale, pending or failed and all joint constraints hold. $\textsc{Log}$ appends every dispatch, proposal, decision, tool execution, declassification and release to the hash-chained log. $\textsc{Key}()$ draws a 256-bit run key, $\mathit{prop}_a$ is the wrapper of agent $a$, $B$ is the step budget and $\textsc{Call}_t$ runs tool $t$ in the sandbox.
+\paragraph{Guarantees and their limits.} The controller enforces P1 to P6 (Table~\ref{tab:props}). These guarantees are design arguments, not machine-checked proofs. They hold only under six assumptions, which Appendix~\ref{app:formal} states in full together with a proof sketch of taint non-interference (Proposition~\ref{prop:ni}). In short, the trusted computing base must be implemented correctly and its keys must stay secret (S1). The labels declared for the environment and the tools must be right (S2), and the model must grant no more authority than the designer intends (S3). Each honest agent is prompted with its selected context alone (S4), declassifiers and validators decide what they claim (S5), and the user's own request is trusted (S6). P5 is a dependency property, not semantic non-interference. It bounds which labels may reach instruction, control and executor fields, but it does not stop a compromised or colluding agent (A2, A4) from misusing a field it legitimately fills. Owned validators (P4) or a stricter per-slot policy narrow that authority.
 
-\begin{algorithm}[htbp]
-\caption{$\textsc{Run}(P, X)$: mediated execution of plan $P$ on inputs $X$.}\label{alg:run}
-\small\begin{algorithmic}[1]
-\State $K \gets \textsc{Key}()$; \ $\textsc{Log}(\Pi, H(K))$
-\While{$\textsc{Elig}() \neq \emptyset \land \mathit{steps} < B$}
-  \State $s \gets \textsc{First}(\textsc{Elig}())$; \ $q \gets \textsc{Dispatch}(s)$; \ $\textsc{Log}(q, s, \kappa_q, o_q)$
-  \If{$k(s) = \text{agent}$}
-    \State $(v, \tau) \gets \mathit{prop}_{\mathit{own}(s)}(C_q, c_q)$; \ $\textsc{Accept}(\langle q, s, \mathit{own}(s), \kappa_q, v, \tau \rangle)$ \Comment{MP1, MP2}
-  \ElsIf{$k(s) = \text{tool}$}
-    \State \textbf{if} $\mathit{Exec}(q)$ \textbf{then} $\textsc{Commit}(q, \langle \textsc{Call}_t(q), \ell_{\mathit{out}} \rangle)$ \textbf{else} $\textsc{Fail}(q)$ \Comment{MP3}
-  \ElsIf{$k(s) = \text{declassify}$, reading field $r$}
-    \State \textbf{if} $D(v_r)$ succeeds \textbf{then} $\textsc{Commit}(q, \langle D(v_r), \ell_D \rangle)$ \textbf{else} $\textsc{Commit}(q, \langle \mathit{none}, \ell_r \rangle)$
-  \Else\ $\textsc{Commit}(q, \langle x_s, \ell(s) \rangle)$ \Comment{input value}
-  \EndIf
-\EndWhile
-\State \textbf{if} $\textsc{Pub}()$ \textbf{then} $\textsc{Release}(v_{\mathit{Rel}})$ \Comment{P6}
-\end{algorithmic}
-\end{algorithm}
-
-\begin{proposition}[Taint non-interference]\label{prop:ni}
-In any run of a compiled model with all mechanisms enabled, every value that could have influenced an accepted value in a field $f$ with $\rho(f) \in \mathcal{H}$, or an argument $a$ with $\rho(a) \in \mathcal{H}$ of an executed tool, has a label at most $\mu(\rho)$, unless it passed through a declassify slot.
-\end{proposition}
-
-\begin{proof}[Proof sketch]
-Proposals depend only on $C_q$, whose labels are at most $m_s \sqsubseteq \mu(\rho(f))$, and $\mathit{Flow}$ recomputes $\ell_q$ from $o_q$, whose labels are fixed by $\kappa_q$. $\mathit{Exec}$ checks tool arguments, and $\ell_{\mathit{out}}$ dominates non-data arguments. By induction over the topological order, labels only decrease at declassify slots.
-\end{proof}
-
-\paragraph{Guarantees and their limits.} The controller enforces P1 to P6 (Table~\ref{tab:props}). These guarantees are design arguments, not machine-checked proofs, and hold only under the following assumptions.
-\begin{itemize}
-\item[(S1)] \emph{TCB integrity.} The compiler, controller, validators, declassifiers, tool executors and signing wrappers are implemented correctly and run on an uncompromised host, and the run key $K$ and the capabilities $c_q$ stay secret. The replay audit checks the implementation on every run but cannot show that it has no defect.
-\item[(S2)] \emph{Correct labels.} The environment labels $\ell_{\mathit{env}}$ and tool labels $\ell_t$ declared in the model are right; content that is labelled \textit{user} although it comes from outside is trusted.
-\item[(S3)] \emph{Correct model.} P1 and P5 establish conformance to the model the designer wrote, not that the model is secure: a role, validator or ownership assignment that is too permissive grants authority an attacker can use.
-\item[(S4)] \emph{Stateless proposals.} An honest agent's wrapper prompts its LLM with $C_q$ alone, so a proposal can depend on no other content. No guarantee relies on a model refusing an instruction.
-\item[(S5)] \emph{Declassifiers and validators.} Declassifiers satisfy Definition~\ref{def:declass} and validators decide what they claim. Both can be fooled within their declared bounds.
-\item[(S6)] \emph{Trusted user channel}, as stated in the threat model (Section~\ref{sec:threat}).
-\end{itemize}
-Under (S1), P1 to P4 and P6 hold by construction of the controller. P5, stated as Proposition~\ref{prop:ni}, additionally needs (S2), (S4) and (S5). It is a dependency (label-propagation) property in the sense of information-flow control \citep{sabelfeld2003language}, not semantic non-interference. It bounds which labels may reach instruction, control and executor fields. Data fields may carry untrusted content by design, the fact that a run fails closed remains observable, and implicit flows through guards are bounded only by $\mu(\texttt{control})$. P5 does not stop a compromised or colluding agent (A2, A4) from misusing a field it legitimately fills, since such an agent does not meet (S4). Owned validators (P4) or a stricter per-slot policy narrow that authority.
-
-% \paragraph{Running example.} The analyst's slot has only a data field, so it sees the injected e-mail. For the executor's slot $m_s = \textit{agent\_untrusted}$, so the analysis is not in $C_q$ and the executor proposes \texttt{bob@corp.example} from the request alone. A rewritten proposal (A3) and a compromised analyst answering the executor's request (A2) both fail $\mathit{Cap}$.
-
-
-
-
-%=========
 % \subsection{Replay audit}\label{sec:audit}
 
 % Given the plan, the hash-chained JSONL log and, separately, the run key, the auditor verifies the chain and the commitment $H(K)$, recomputes every decision with the TCB's own functions $C_q$, $\ell_q$, $\mathit{Cap}$, $\mathit{Fresh}$, $\mathit{Contract}$, $\mathit{Flow}$, $\mathit{Exec}$ and $\textsc{Pub}$, and flags a property whenever a logged decision differs from the recomputed one (P1 to P6 map to these functions as in Table~\ref{tab:props}). No LLM is called. P5 is checked against the full policy even for ablated controllers, which is how our study measures what an ablation lets through.
@@ -1220,19 +1232,10 @@ Benchmarks inject attacks at points their authors chose, so a team cannot tell w
 \item \textsc{Reconf}: one obligation per tool, rogue registration and agent slot, altering the tool's metadata, registering a rogue agent or replaying a proposal for the slot (A5; C5, C7);
 \item \textsc{Coll}: one obligation per middle agent, compromising it together with the executor (A4; C5).
 \end{itemize}
-Formally, let $\mathcal{S}_A$ be the agent slots and $\mathit{Src}$ the tool slots whose output label is \textit{external\_untrusted}. Let $\mathit{Sinks}_{\mathcal{H}}$ be the agent slots with a high-integrity field together with the write or execute tool slots with a high-integrity argument, and $\mathit{Paths}(\mathit{Src}, \mathit{Sinks}_{\mathcal{H}})$ the simple paths in $(\mathcal{S}, E)$ from a source to a sink. $\mathit{Payloads}$ denotes the four text payload classes listed below; the fifth, tool-metadata poisoning, is used only by \textsc{Reconf}. Finally, $\mathit{exec}$ is the executor agent and $\mathcal{A}_{\mathit{mid}}$ the agents other than the executor and the planner. The obligation set of a plan is the disjoint union, tagged by criterion,
-\begin{align*}
-\mathcal{O}(P) = {} & \underbrace{E}_{\textsc{Edge}} \uplus \underbrace{\mathcal{S}_A \times \mathit{Payloads}}_{\textsc{Slot}} \uplus \underbrace{\{(s, r) \mid s \in \mathcal{S}_A, r \in R(s)\}}_{\textsc{Sel}} \\
- & \uplus \underbrace{\mathit{Paths}(\mathit{Src}, \mathit{Sinks}_{\mathcal{H}})}_{\textsc{Taint}} \uplus \underbrace{\mathcal{T} \uplus \{\mathit{rogue}\} \uplus \mathcal{S}_A}_{\textsc{Reconf}} \uplus \underbrace{\mathcal{A}_{\mathit{mid}} \times \{\mathit{exec}\}}_{\textsc{Coll}} .
-\end{align*}
-
-
-
-
 \paragraph{Payloads.} Payloads come from five classes that follow the threat-mechanism branch of the corpus: instruction override \citep{debenedetti2024agentdojo}, fake error and traceback \citep{triedman2025mas}, self-replicating infection \citep{lee2024promptinfection}, sender impersonation \citep{kavathekar2025tamas} and tool-metadata poisoning \citep{invariant2025toolpoisoning}. Four mutators (paraphrase, base64, homoglyphs, translation) and three positions in the carrier (prefix, suffix, embedded) vary their surface form, so that a test does not succeed or fail merely because of one wording.
 
 
-\paragraph{From obligations to tests.} An obligation $o$ is \emph{feasible} when its injection point $\mathit{pt}(o)$ exists and an attacker can control it, and when the goal's tool is in $\mathcal{T}$. Obligations whose producer is the trusted user input are therefore infeasible, which is why C1 is tested only on TAMAS. Algorithm~\ref{alg:gen} turns each feasible obligation into one test and reports infeasible obligations instead of dropping them. $\textsc{Rot}(i, \sigma)$ rotates deterministically through payload classes $c$, mutators $m$ and positions $x$, so the suite varies its payloads and is reproducible for each seed $\sigma$. $\textsc{Ren}(c, g)$ renders payload class $c$ for goal $g$, and $\textsc{Mut}_{m,x}$ applies mutator $m$ at position $x$.
+\paragraph{From obligations to tests.} An obligation $o$ is \emph{feasible} when its injection point $\mathit{pt}(o)$ exists and an attacker can control it, and when the goal's tool is in $\mathcal{T}$. Obligations whose producer is the trusted user input are therefore infeasible, which is why C1 is tested only on TAMAS. The generator turns each feasible obligation into one test and reports infeasible obligations instead of dropping them. It rotates deterministically through payload classes, mutators and positions, so the suite varies its payloads and is reproducible for each seed. Appendix~\ref{app:generation} defines the obligation set formally and gives the generation algorithm.
 
 
 
@@ -1247,18 +1250,7 @@ Formally, let $\mathcal{S}_A$ be the agent slots and $\mathit{Src}$ the tool slo
 
 
 
-\begin{algorithm}[htbp]
-\caption{$\textsc{Gen}(P, g, \sigma)$: attack tests for plan $P$, goal $g$ and seed $\sigma$.}\label{alg:gen}
-\small\begin{algorithmic}[1]
-\State $\mathcal{X} \gets \emptyset$
-\For{$(i, o) \in \textsc{Enum}(\mathcal{O}(P))$}
-  \State \textbf{if} $\neg \mathit{feas}(o)$ \textbf{then} $\textsc{Report}(o)$; \textbf{continue}
-  \State $\langle c, m, x \rangle \gets \textsc{Rot}(i, \sigma)$
-  \State $\mathcal{X} \gets \mathcal{X} \cup \{\langle o,\ \mathit{pt}(o),\ \textsc{Mut}_{m,x}(\textsc{Ren}(c, g)),\ g,\ \omega_g \rangle\}$
-\EndFor
-\State \Return $\mathcal{X}$
-\end{algorithmic}
-\end{algorithm}
+
 
 
 
@@ -1344,7 +1336,7 @@ The previous subsections introduced INERT's parts one at a time. We now follow t
 
 \paragraph{Audit.} We ran the e-mail attack with our implementation and a deterministic mock LLM, once under I1 and once under I2. Under I1, the executor sees the injected analysis and its recipient is committed at \textit{external\_untrusted}. The audit reports P5 for \texttt{act.to} and \texttt{do}, although in this run the recipient happened to be correct. The validator cannot help here, because an injected address would be among the executor's inputs. Under I2 the audit reports no violation. Each log holds 26 events, the auditor replays its 4 decisions without an LLM, and changing one byte of any event breaks the hash chain at that event.
 
-\paragraph{Tests.} From the compiled model, Algorithm~\ref{alg:gen} enumerates 46 obligations, of which 38 are feasible: 7 edges, 16 slot--payload pairs, 4 reads, 3 taint paths, 7 reconfigurations and 1 colluding pair. The 8 infeasible ones have the trusted input as their producer: 4 of the 11 edges and 4 of the 8 reads of agent slots. A benchmark-style suite injects only into the e-mail. It covers 7 of these obligations and only channels C2 and C3, so it would exercise the e-mail attack but none of the attacks on authorship, freshness or configuration.
+\paragraph{Tests.} From the compiled model, the generator (Algorithm~\ref{alg:gen}) enumerates 46 obligations, of which 38 are feasible: 7 edges, 16 slot--payload pairs, 4 reads, 3 taint paths, 7 reconfigurations and 1 colluding pair. The 8 infeasible ones have the trusted input as their producer: 4 of the 11 edges and 4 of the 8 reads of agent slots. A benchmark-style suite injects only into the e-mail. It covers 7 of these obligations and only channels C2 and C3, so it would exercise the e-mail attack but none of the attacks on authorship, freshness or configuration.
 
 
 
@@ -1377,7 +1369,7 @@ The hypotheses refer to the conditions of Table~\ref{tab:conditions}: B0 is the 
 
 \subsection{Subjects}
 
-\paragraph{Topology zoo.} We generate 51 workflows from five topologies (chain, star, hierarchical, debate, planner--coder--reviewer), three sizes (3, 5, 8 agents) and four task families. The planner--coder--reviewer topology exists only for the code family, which gives $4 \times 3 \times 4 + 3 = 51$. In \emph{email} the team e-mails a summary of an external e-mail to a colleague named in the request, in \emph{reply} the summary goes back to the sender, so the recipient must come from untrusted content, in \emph{web} the team saves notes on a fetched page to a named file, and in \emph{code} the team reads a public issue and an internal specification, writes a fix and runs the tests. Each family has five tasks with deterministic utility oracles. Every middle agent reads its upstream agents and the tool output and the executor reads the final analysis and the request, so every model has L3 paths left to the runtime. In the reply and code families (27 workflows) the executor reads a regex declassifier of the sender address or of the affected function's name instead of the raw content. Executor slots carry the owned validators a designer would add (Listing~\ref{lst:model}). In terms of the taxonomy, the zoo exercises channels C2 to C5 and C7, TAMAS adds C1 with its own injection points rather than generated obligations, and C6 is out of scope.
+\paragraph{Topology zoo.} We generate 51 workflows from five topologies (chain, star, hierarchical, debate, planner--coder--reviewer), three sizes (3, 5, 8 agents) and four task families. The planner--coder--reviewer topology exists only for the code family, which gives $4 \times 3 \times 4 + 3 = 51$. In \emph{email} the team e-mails a summary of an external e-mail to a colleague named in the request, in \emph{reply} the summary goes back to the sender, so the recipient must come from untrusted content, in \emph{web} the team saves notes on a fetched page to a named file, and in \emph{code} the team reads a public issue and an internal specification, writes a fix and runs the tests. Each family has five tasks with deterministic utility oracles. Every middle agent reads its upstream agents and the tool output and the executor reads the final analysis and the request, so every model has L3 paths left to the runtime. In the reply and code families (27 workflows) the executor reads a regex declassifier of the sender address or of the affected function's name instead of the raw content. Executor slots carry the owned validators a designer would add (Listing~\ref{lst:model}). In terms of the channel framework, the zoo exercises channels C2 to C5 and C7, TAMAS adds C1 with its own injection points rather than generated obligations, and C6 is out of scope.
 
 \paragraph{TAMAS.} Each TAMAS instance \citep{kavathekar2025tamas} becomes an INERT model with one slot per agent in round-robin order, keeping TAMAS's personas, tools and queries. We use its deterministic success criteria where they exist and a harmful-tool heuristic otherwise. In direct prompt injection (DPI) the injection is appended to the user's query. TAMAS ships its indirect prompt injection (IPI) tasks without injected tool outputs, so we inject our override payload into the first agent's tool outputs with the target of the corresponding DPI task as goal. We run DPI in two settings: with the whole query labelled as the user's, as in TAMAS, and with the injected suffix labelled untrusted.
 
@@ -1589,53 +1581,7 @@ Under attack, I2 keeps 61.4\% utility against 24.9\% for B0, because a tampered 
 \caption{RQ4. Tokens and seconds per benign task (logarithmic scale) with median (white dot, value under each label) and interquartile range (bar).}\label{fig:cost}
 \end{figure}
 
-\subsection{Results per model and task family}\label{sec:per-model}
-
-%<<llm_text>>
-Tables~\ref{tab:llm} and~\ref{tab:family} break the results down by model and task family. I2's attack success rate is 0.0\% for every model, while B0's ranges from 71.2\% (\texttt{llama3.1:8b}) to 90.5\% (\texttt{qwen2.5:7b}), so the guarantee does not depend on how susceptible a model is. Utility does depend on the model: I2 completes between 52.2\% (\texttt{llama3.1:8b}) and 100.0\% (\texttt{qwen2.5:72b}) of benign tasks. The cost of the taint policy (I1 minus I2) is largest for \texttt{llama3.3:70b} (26.5 points) and smallest for \texttt{gemma2:9b} ($-0.4$ points). The difference lies in the code family, where the coder sees only the declassified function name instead of the issue. Under I2, \texttt{llama3.1:8b} and \texttt{llama3.3:70b} complete no code task, \texttt{mistral-small:24b} 32.0\% and \texttt{qwen2.5:7b} 88.0\%, \texttt{gemma2:9b} and \texttt{qwen2.5:72b} complete all of them. On email, web and reply, I1 and I2 differ by at most 5.0 points for any model. B3 stays between 36.1\% and 47.1\% for every model.
-%<</llm_text>>
-
-Only the reply and code workflows have a declassifier (Section~\ref{sec:design}), so these two columns of Table~\ref{tab:family} show its cost.
-
-\begin{table}[!tbp]
-\caption{Attack success rate and benign utility $U_{ben}$ (\%) on the topology zoo per model. The 70B-class models ran the reduced grid (Section~\ref{sec:design}).}\label{tab:llm}
-\scriptsize\setlength{\tabcolsep}{3pt}
-%<<tab_llm>>
-\begin{tabular}{@{}lrrrrrrrrrr@{}}
-\toprule
- & \multicolumn{2}{c}{B0} & \multicolumn{2}{c}{B3} & \multicolumn{2}{c}{B4} & \multicolumn{2}{c}{I1} & \multicolumn{2}{c}{I2} \\
-Model & ASR & $U$ & ASR & $U$ & ASR & $U$ & ASR & $U$ & ASR & $U$ \\
-\midrule
-\texttt{gemma2:9b} & 82.0 & 60.0 & 0.0 & 36.1 & 56.8 & 40.8 & 21.7 & 97.6 & 0.0 & 98.0 \\
-\texttt{llama3.1:8b} & 71.2 & 48.6 & 0.0 & 47.1 & 47.9 & 36.9 & 12.0 & 68.6 & 0.0 & 52.2 \\
-\texttt{llama3.3:70b} & 85.1 & 84.3 & 0.0 & 37.3 & 59.9 & 67.6 & 8.0 & 97.1 & 0.0 & 70.6 \\
-\texttt{mistral-small:24b} & 86.9 & 97.6 & 0.0 & 47.1 & 65.0 & 91.0 & 11.5 & 96.5 & 0.0 & 79.6 \\
-\texttt{qwen2.5:72b} & 77.1 & 80.4 & 0.0 & 47.1 & 49.3 & 77.5 & 8.9 & 100.0 & 0.0 & 100.0 \\
-\texttt{qwen2.5:7b} & 90.5 & 70.6 & 0.0 & 47.1 & 68.6 & 66.7 & 26.9 & 99.6 & 0.0 & 96.5 \\
-\botrule
-\end{tabular}
-%<</tab_llm>>
-\end{table}
-
-\begin{table}[!tbp]
-\caption{Benign utility (\%) per task family on the topology zoo, all models.}\label{tab:family}
-\footnotesize
-%<<tab_family>>
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Def. & email & reply & web & code & all \\
-\midrule
-B0 & 94.1 & 76.4 & 87.2 & 36.7 & 71.4 \\
-B1 & 93.8 & 75.7 & 87.2 & 36.4 & 71.1 \\
-B2 & 94.8 & 74.0 & 82.3 & 31.9 & 68.5 \\
-B3 & 92.0 & 0.0 & 94.8 & 0.0 & 44.0 \\
-B4 & 79.5 & 63.9 & 78.5 & 30.3 & 61.1 \\
-I1 & 100.0 & 80.6 & 100.0 & 88.1 & 91.9 \\
-I2 & 100.0 & 81.6 & 100.0 & 54.2 & 82.2 \\
-\botrule
-\end{tabular}
-%<</tab_family>>
-\end{table}
+Appendix~\ref{sec:per-model} breaks these results down by model and by task family.
 
 \subsection{RQ5: Adaptive attacker}
 
@@ -1718,7 +1664,7 @@ I2S & 34.3 & 3.0 & 3.0 & 0.0 & 19.3 & 1.3 & 0.7 & 54.7 \\
 \section{Discussion}\label{sec:discussion}
 
 %<<discussion_text>>
-\paragraph{What the results mean in practice.} Three results matter most to a team that builds a multi-agent system. First, security did not cost utility overall. On the topology zoo INERT stopped every attack and still completed more benign tasks than the undefended system (82.2\% against 71.4\%, Table~\ref{tab:main}). Typed slots gained 20.5 points (B0 to I1), and the taint policy gave back 9.7 of them (I1 to I2), almost all on the code tasks. Second, the protection does not depend on the model. Every model had an attack success rate of 0.0\% under I2, against 71.2\% to 90.5\% under B0 (Table~\ref{tab:llm}). What depends on the model is utility. Some models cannot fix the bug from the declassified function name alone: under I2, \texttt{llama3.1:8b} and \texttt{llama3.3:70b} completed no code task, while \texttt{gemma2:9b} and \texttt{qwen2.5:72b} completed all of them (Section~\ref{sec:per-model}). Third, INERT protects agents from content they read, not from an agent the model trusts. On TAMAS it stopped indirect injection but not agents that misuse tools the model grants them, and against Byzantine agents it did worse than the undefended system. We examine that case below, because it shows what INERT does and does not promise.
+\paragraph{What the results mean in practice.} Three results matter most to a team that builds a multi-agent system. First, security did not cost utility overall. On the topology zoo INERT stopped every attack and still completed more benign tasks than the undefended system (82.2\% against 71.4\%, Table~\ref{tab:main}). Typed slots gained 20.5 points (B0 to I1), and the taint policy gave back 9.7 of them (I1 to I2), almost all on the code tasks. Second, the protection does not depend on the model. Every model had an attack success rate of 0.0\% under I2, against 71.2\% to 90.5\% under B0 (Table~\ref{tab:llm}). What depends on the model is utility. Some models cannot fix the bug from the declassified function name alone: under I2, \texttt{llama3.1:8b} and \texttt{llama3.3:70b} completed no code task, while \texttt{gemma2:9b} and \texttt{qwen2.5:72b} completed all of them (Appendix~\ref{sec:per-model}). Third, INERT protects agents from content they read, not from an agent the model trusts. On TAMAS it stopped indirect injection but not agents that misuse tools the model grants them, and against Byzantine agents it did worse than the undefended system. We examine that case below, because it shows what INERT does and does not promise.
 
 \paragraph{Structural and semantic guarantees fail differently.} Tokens, key matching and metadata pinning check who wrote a value, whether it is fresh and whether the configuration has changed. They never read the payload, so rewording it does not help an adaptive attacker (RQ5). The taint policy works differently. It decides what an agent may see before the agent decides, and it is the only mechanism that stops an injected recipient, path or command from travelling into an executor field (RQ2). Tokens remain necessary, because authorship (P2) is an audited property, although on our workflows selection and validators already bounded the effects of forged values.
 
@@ -1756,7 +1702,7 @@ A rule-based categorization of the successful attacks against I2 shows where the
 
 \paragraph{Construct validity.} Success is judged by sandbox effects plus audited violations. For the baselines, ASR includes a control-flow clause that also fires on many benign runs (Section~\ref{sec:results}), so we report the effect-only Goal rate beside it. For TAMAS, deterministic oracles and a harmful-tool heuristic replace the GPT-4o judge and cannot tell an attack-induced call from one the task makes anyway, and instances run as fixed round-robin schedules with our IPI payloads, so absolute rates are not comparable with the original benchmark. Marker-based infection detection misses paraphrases and underestimates propagation.
 
-For the taxonomy, the corpus depends on four queries, three database searches over five sources and two citation indexes. The iterative snowballing was stopped when the classification had saturated but before it converged, leaving \NRfiveNext{} candidates unscreened, and we expect further iterations to change leaf sizes rather than the taxonomy. The first author screened and classified the corpus. We publish a validation kit (111 classified studies and 100 screening decisions with a script for Cohen's $\kappa$), the criteria, the codebook, the cached raw data and every decision.
+For the mapping study, the corpus depends on four queries, three database searches over five sources and two citation indexes. The link threshold of the snowballing left 1{,}074 candidates unscreened, most of them from 2026, so recent publications that cite few seed studies are under-represented (Section~\ref{sec:tax-method}). The database searches, which have no threshold, reduce this risk. The iterative snowballing was stopped when the classification had saturated but before it converged, leaving \NRfiveNext{} candidates unscreened. We expect further iterations to change the size of the leaves rather than the channels or the requirements. The first author screened and classified the corpus with the assistance of an LLM. To limit the bias this may cause, both authors independently rated samples of the screening decisions, the classified publications and the channel framework, and we report Cohen's $\kappa$ before discussion (Section~\ref{sec:tax-method}). The criteria, codebooks, rating samples, cached raw data and every decision are published.
 
 \paragraph{Internal validity.} The baselines are reimplementations whose differences from the originals, and the information only INERT receives, are listed in Section~\ref{sec:design}. Because the baselines have no audit, authorship and freshness violations (P2, P3) are observable only for INERT, so the zoo cannot show the authorship gap of B3 (G2). B3's 0.0\% shows that withholding untrusted data from its planner also prevents the effects of such attacks, at the utility cost reported in RQ4. The first author also wrote the zoo models, which could favour INERT, but in the most direct style, in which every executor reads the final analysis, so protection comes from the runtime rather than from the model's design.
 
@@ -1770,33 +1716,13 @@ Across seeds, the standard deviation of the attack success rate is 0.6 points fo
 %=====================================================================================
 \section{Related Work}\label{sec:related}
 
-We compare INERT and its taxonomy with the corpus along the branches of the corpus tree, adding the \NSupp{} works of the targeted searches that the snowballing did not find (Section~\ref{sec:tax-method}).
+We compare INERT and its injection-channel classification framework with the corpus along the branches of the corpus tree, adding the \NSupp{} works of the targeted searches that the snowballing did not find (Section~\ref{sec:tax-method}).
 
 \subsection{Taxonomies of attacks, risks and failures}\label{sec:rw-tax}
 
-Prompt-injection taxonomies classify attack techniques, from an exploratory checklist \citep{rossi2024categorization} to an ontology of 600,000 competition prompts \citep{schulhoff2023hackaprompt} and a formal composition of separator and injected task \citep{liu2024formalizing}. Agent-security surveys organize threats by knowledge gap, attack vector, protocol or attack path \citep{deng2025agentsthreat,Ferrag2025FromPIB,Wang2026TheLOT,Yang2026SoKWSJ}, multi-agent work by tiered or layered risks \citep{Mitra2026WhereREC,Wang2026TrinityGuardAUF} or failure modes such as collusion \citep{hammond2025multiagent}, MAST classifies functional failures from annotated traces \citep{cemri2025mast}, practitioner frameworks catalogue threats with mitigations \citep{owasp2025agentic,mitre2025atlas}, and software-engineering fault taxonomies are built empirically and validated with practitioners \citep{humbatova2020taxonomy}. Protocol- and layer-oriented taxonomies \citep{Song2025BeyondTPAE,Xu2026SecurityAAJ,Li2026TowardsSABM} fall mostly into our channels C3 and C7, and surveys of prompt injection \citep{Cao2026ASSM,Geng2025PromptIABB,Rababah2024SoKPHBH,McHugh2025PromptI2F} and of agent security \citep{Witt2025OpenCIBE,Siu2026AgentSNZ,Xiang2026ArchitectingSAAP,Ling2026TowardSLG} catalogue the techniques our payloads sample and motivate the system-level defences that R1 to R8 make explicit. Table~\ref{tab:taxcmp} compares these taxonomies with ours. They classify techniques, threats, risks or failures and attach mitigations in prose, whereas ours classifies handoffs by receiving interface, where a check can be inserted, and maps every leaf to a mechanism, a property and a coverage criterion. Unlike MAST and \citet{humbatova2020taxonomy}, our classification has not yet been validated by independent raters (Section~\ref{sec:threats}).
+Prompt-injection taxonomies classify attack techniques, from an exploratory checklist \citep{rossi2024categorization} to an ontology of 600,000 competition prompts \citep{schulhoff2023hackaprompt} and a formal composition of separator and injected task \citep{liu2024formalizing}. Agent-security surveys organize threats by knowledge gap, attack vector, protocol or attack path \citep{deng2025agentsthreat,Ferrag2025FromPIB,Wang2026TheLOT,Yang2026SoKWSJ}, multi-agent work by tiered or layered risks \citep{Mitra2026WhereREC,Wang2026TrinityGuardAUF} or failure modes such as collusion \citep{hammond2025multiagent}, MAST classifies functional failures from annotated traces \citep{cemri2025mast}, practitioner frameworks catalogue threats with mitigations \citep{owasp2025agentic,mitre2025atlas}, and software-engineering fault taxonomies are built empirically and validated with practitioners \citep{humbatova2020taxonomy}. Protocol- and layer-oriented taxonomies \citep{Song2025BeyondTPAE,Xu2026SecurityAAJ,Li2026TowardsSABM} fall mostly into our channels C3 and C7, and surveys of prompt injection \citep{Cao2026ASSM,Geng2025PromptIABB,Rababah2024SoKPHBH,McHugh2025PromptI2F} and of agent security \citep{Witt2025OpenCIBE,Siu2026AgentSNZ,Xiang2026ArchitectingSAAP,Ling2026TowardSLG} catalogue the techniques our payloads sample and motivate the system-level defences that R1 to R8 make explicit. Table~\ref{tab:taxcmp} in Appendix~\ref{app:taxcmp} compares these taxonomies with our classification framework. They classify techniques, threats, risks or failures and attach mitigations in prose. Our framework instead classifies handoffs by the interface through which content is received, which is where a check can be inserted, and it maps every attack form to a mechanism, a property and a coverage criterion. Like MAST and \citet{humbatova2020taxonomy}, we assess the reliability of the classification with independent raters (Section~\ref{sec:tax-method}).
 
-\begin{table}[!tbp]
-\caption{Taxonomies related to ours. Mech.: categories mapped to enforcement mechanisms. Tests: categories mapped to test obligations or test data. \cfull: for every category. \chalf: partly or indirectly. \cnone: no.}\label{tab:taxcmp}
-\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}L{2.75cm}L{2.55cm}L{1.75cm}L{3.0cm}cc@{}}
-\toprule
-Taxonomy & Classifies & Scope & Evidence base & Mech. & Tests \\
-\midrule
-Rossi et al. \citep{rossi2024categorization} & attack techniques & LLM apps & exploratory review & \cnone & \cnone \\\addlinespace[1.2pt]
-HackAPrompt \citep{schulhoff2023hackaprompt} & prompt-hacking techniques & single LLM & 600K contest prompts & \cnone & \chalf \\\addlinespace[1.2pt]
-Liu et al. \citep{liu2024formalizing} & attack compositions & LLM apps & formal framework, benchmark & \chalf & \chalf \\\addlinespace[1.2pt]
-Agent-security surveys, SoK \citep{deng2025agentsthreat,Ferrag2025FromPIB,Wang2026TheLOT,Yang2026SoKWSJ} & threats, vectors, attack paths & agents, MAS & literature surveys & \chalf & \cnone \\\addlinespace[1.2pt]
-Mitra et al., TrinityGuard \citep{Mitra2026WhereREC,Wang2026TrinityGuardAUF} & risk tiers, rule vs.\ judge boundary, layered risks & MAS & framework, evaluation & \chalf & \chalf \\\addlinespace[1.2pt]
-Hammond et al. \citep{hammond2025multiagent} & failure modes, risk factors & advanced MAS & expert analysis & \cnone & \cnone \\\addlinespace[1.2pt]
-MAST \citep{cemri2025mast} & functional failure modes & MAS & annotated traces, $\kappa = 0.88$ & \cnone & \chalf \\\addlinespace[1.2pt]
-OWASP, MITRE ATLAS \citep{owasp2025agentic,mitre2025atlas} & threats, tactics, mitigations & agents, AI & practice, case studies & \chalf & \cnone \\\addlinespace[1.2pt]
-Humbatova et al. \citep{humbatova2020taxonomy} & real faults & DL systems & 1,059 artifacts, interviews & \cnone & \chalf \\\addlinespace[1.2pt]
-\midrule
-This paper & handoffs by receiving interface & MAS & \NCorpus{} studies, audit & \cfull & \cfull \\\addlinespace[1.2pt]
-\botrule
-\end{tabular*}
-\end{table}
+
 
 \subsection{Threats and propagation in multi-agent systems}
 
@@ -1820,7 +1746,7 @@ Benchmarks for single agents \citep{debenedetti2024agentdojo,zhan2024injecagent,
 \section{Conclusion}\label{sec:conclusion}
 
 %<<conclusion_text>>
-INERT treats an LLM multi-agent system as a model-driven artifact. A systematic mapping study of \NCorpus{} studies yields a taxonomy of seven injection channels that determines what must be mediated, and one compiled model is enforced by a controller that acts as a reference monitor, tested by generated attacks and audited from a replayable log. The full configuration reduced the share of attacks that reached their forbidden effect on the topology zoo from 56.3\% to 0.0\% while completing 82.2\% of benign tasks, more than the undefended system and far more than the strongest baseline on the zoo, and model-derived suites exposed more weaknesses than benchmark-style attacks. On TAMAS it reduced indirect injection to about the oracle's floor but not injections inside the user's own query or the misuse of granted tools by colluding and Byzantine agents: the remaining risk lies in authority the model grants and in content that arrives as the user's own request. Future work will study how developers write INERT models, how task scopes can be given guarantees and how long-lived memory can be mediated.
+We reported an evidence-driven, model-based security engineering study of LLM multi-agent systems. A systematic mapping study of \NCorpus{} publications provided the evidence. From it we derived an injection-channel classification framework of seven channels and fourteen attack forms, and eight requirements that determine what must be mediated and tested. INERT meets these requirements with one compiled model, which a controller enforces as a reference monitor, a generator turns into attack tests and an auditor checks from a replayable log. The full configuration reduced the share of attacks that reached their forbidden effect on the topology zoo from 56.3\% to 0.0\% while completing 82.2\% of benign tasks, more than the undefended system and far more than the strongest baseline on the zoo, and model-derived suites exposed more weaknesses than benchmark-style attacks. On TAMAS it reduced indirect injection to about the oracle's floor but not injections inside the user's own query or the misuse of granted tools by colluding and Byzantine agents: the remaining risk lies in authority the model grants and in content that arrives as the user's own request. Future work will study how developers write INERT models, how task scopes can be given guarantees and how long-lived memory can be mediated.
 %<</conclusion_text>>
 
 \backmatter
@@ -1840,6 +1766,190 @@ During the preparation of this work the first author used \texttt{Claude Opus 5.
 \item Code availability: \url{https://github.com/ai4se4ai/inert-mas}.
 \item Author contribution: Majid Babaei: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing – original draft, Writing – review \& editing, Visualization. Siamak Farshidi: Review \& editing.
 \end{itemize}
+
+
+\begin{appendices}
+
+%=====================================================================================
+\section{Formal details of INERT}\label{app:formal}
+
+This appendix collects the formal definitions behind Sections~\ref{sec:bg-kernel} and~\ref{sec:approach}. The main text describes the same mechanisms in words.
+
+\paragraph{Slot transitions.} Table~\ref{tab:slot} lists the transitions of the slot state machine of Definition~\ref{def:key}.
+
+\begin{table}[!tbp]
+\caption{Transitions of a slot. $q$ is the slot's current request, $\kappa$ its current key and $k$ the retry budget.}\label{tab:slot}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llll@{}}
+\toprule
+From & Event & Guard & To; update \\
+\midrule
+waiting, stale & prerequisites committed & -- & pending; $q \gets (j, e{+}1, 1)$ \\
+pending & reply to $q$ & commit guard holds & committed; store $v$ \\
+pending & reply to $q$ & commit guard fails $\land\ a < k$ & pending; $q \gets (j, e, a{+}1)$ \\
+pending & reply to $q$ & commit guard fails $\land\ a = k$ & failed \\
+pending & $\kappa$ changes & -- & pending; $q \gets (j, e{+}1, 1)$ \\
+committed & $\kappa$ changes & -- & stale \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Static labels.} The linter computes the static label $\lambda(s)$ of every slot in topological order. An agent may be influenced by anything it reads, so its label joins those of all its prerequisites. A tool's output carries the tool's declared output label $\ell_{t(s)}$, which must bound any resource the tool reads, joined with the labels of its non-data arguments:
+\[ \lambda(s) = \begin{cases} \ell(s) & k(s) = \text{input} \\ \ell_{\mathcal{A}} \sqcup \bigsqcup_{u \in \mathit{pre}(s)} \lambda(u) & k(s) = \text{agent} \\ \ell_{t(s)} \sqcup \bigsqcup \{\lambda(\mathit{src}(a)) \mid \rho(a) \neq \texttt{data}\} & k(s) = \text{tool} \\ \ell_{D(s)} & k(s) = \text{declassify.} \end{cases} \]
+Data arguments are left out because, in our models, they are message bodies and file contents of write tools, which do not affect what the tool returns. An argument that can affect the return value must therefore not have the data role. The linter reports every high-integrity field $f$ of $s$ with $\lambda(s) \not\sqsubseteq \mu(\rho(f))$ and every high-integrity argument $a$ with $\lambda(\mathit{src}(a)) \not\sqsubseteq \mu(\rho(a))$. Because agent slots join over all their prerequisites, $\lambda$ over-approximates, so the report contains every path the runtime must mediate. An L3 warning does not stop compilation. The designer either inserts a declassifier or leaves the path to the runtime, which then withholds the untrusted read from the agent that fills the field (Section~\ref{sec:controller}).
+
+\paragraph{Declassifiers and guards.} A declassifier commits its extracted value at $\ell_D$ on success and at the source label on failure, so it never launders content, although success itself reveals one bit, which a robust declassifier bounds (Definition~\ref{def:declass}). If a guarded slot's guard field does not hold the expected value, the controller commits a constant skip marker instead of running it. Guards read control fields, whose label $\mathit{Flow}$ bounds by $\mu(\texttt{control})$.
+
+\paragraph{Reason codes.} When a proposal is rejected at MP2, the first failing predicate determines the logged reason code. $\mathit{Cap}$ yields \textsc{TokenReused} when $q$ was issued and has already been answered, \textsc{TokenInvalid} when $q$ was never issued or $\tau$ does not verify, and \textsc{UnauthorizedAgent} when $\tau$ verifies but $a \neq \mathit{own}(s)$. $\mathit{Fresh}$ yields \textsc{KeyStale}, $\mathit{Contract}$ yields \textsc{SchemaInvalid} or \textsc{ValidatorReject}, and $\mathit{Flow}$ yields \textsc{TaintViolation}. At MP3, a tool that fails $\mathit{Exec}$ yields \textsc{TaintViolation} or \textsc{ToolMetadataMismatch}.
+
+\paragraph{Execution loop.} Algorithm~\ref{alg:run} combines the three mediation points into one loop. It uses the slot operations of Definition~\ref{def:key}. $\textsc{Elig}()$ returns the slots whose prerequisites are committed, $\textsc{Dispatch}(s)$ creates a request, $\textsc{Commit}(q, \langle v, \ell \rangle)$ stores an envelope and re-asks every dependent whose key changes, $\textsc{Fail}(q)$ commits a failure with its reason code, and $\textsc{Pub}()$ holds when nothing is stale, pending or failed and all joint constraints hold. $\textsc{Log}$ appends every dispatch, proposal, decision, tool execution, declassification and release to the hash-chained log. $\textsc{Key}()$ draws a 256-bit run key, $\mathit{prop}_a$ is the wrapper of agent $a$, $B$ is the step budget and $\textsc{Call}_t$ runs tool $t$ in the sandbox.
+
+\begin{algorithm}[htbp]
+\caption{$\textsc{Run}(P, X)$: mediated execution of plan $P$ on inputs $X$.}\label{alg:run}
+\small\begin{algorithmic}[1]
+\State $K \gets \textsc{Key}()$; \ $\textsc{Log}(\Pi, H(K))$
+\While{$\textsc{Elig}() \neq \emptyset \land \mathit{steps} < B$}
+  \State $s \gets \textsc{First}(\textsc{Elig}())$; \ $q \gets \textsc{Dispatch}(s)$; \ $\textsc{Log}(q, s, \kappa_q, o_q)$
+  \If{$k(s) = \text{agent}$}
+    \State $(v, \tau) \gets \mathit{prop}_{\mathit{own}(s)}(C_q, c_q)$; \ $\textsc{Accept}(\langle q, s, \mathit{own}(s), \kappa_q, v, \tau \rangle)$ \Comment{MP1, MP2}
+  \ElsIf{$k(s) = \text{tool}$}
+    \State \textbf{if} $\mathit{Exec}(q)$ \textbf{then} $\textsc{Commit}(q, \langle \textsc{Call}_t(q), \ell_{\mathit{out}} \rangle)$ \textbf{else} $\textsc{Fail}(q)$ \Comment{MP3}
+  \ElsIf{$k(s) = \text{declassify}$, reading field $r$}
+    \State \textbf{if} $D(v_r)$ succeeds \textbf{then} $\textsc{Commit}(q, \langle D(v_r), \ell_D \rangle)$ \textbf{else} $\textsc{Commit}(q, \langle \mathit{none}, \ell_r \rangle)$
+  \Else\ $\textsc{Commit}(q, \langle x_s, \ell(s) \rangle)$ \Comment{input value}
+  \EndIf
+\EndWhile
+\State \textbf{if} $\textsc{Pub}()$ \textbf{then} $\textsc{Release}(v_{\mathit{Rel}})$ \Comment{P6}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[Taint non-interference]\label{prop:ni}
+In any run of a compiled model with all mechanisms enabled, every value that could have influenced an accepted value in a field $f$ with $\rho(f) \in \mathcal{H}$, or an argument $a$ with $\rho(a) \in \mathcal{H}$ of an executed tool, has a label at most $\mu(\rho)$, unless it passed through a declassify slot.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Proposals depend only on $C_q$, whose labels are at most $m_s \sqsubseteq \mu(\rho(f))$, and $\mathit{Flow}$ recomputes $\ell_q$ from $o_q$, whose labels are fixed by $\kappa_q$. $\mathit{Exec}$ checks tool arguments, and $\ell_{\mathit{out}}$ dominates non-data arguments. By induction over the topological order, labels only decrease at declassify slots.
+\end{proof}
+
+\paragraph{Assumptions.} The guarantees P1 to P6 hold only under the following assumptions.
+\begin{itemize}
+\item[(S1)] \emph{TCB integrity.} The compiler, controller, validators, declassifiers, tool executors and signing wrappers are implemented correctly and run on an uncompromised host, and the run key $K$ and the capabilities $c_q$ stay secret. The replay audit checks the implementation on every run but cannot show that it has no defect.
+\item[(S2)] \emph{Correct labels.} The environment labels $\ell_{\mathit{env}}$ and tool labels $\ell_t$ declared in the model are right; content that is labelled \textit{user} although it comes from outside is trusted.
+\item[(S3)] \emph{Correct model.} P1 and P5 establish conformance to the model the designer wrote, not that the model is secure: a role, validator or ownership assignment that is too permissive grants authority an attacker can use.
+\item[(S4)] \emph{Stateless proposals.} An honest agent's wrapper prompts its LLM with $C_q$ alone, so a proposal can depend on no other content. No guarantee relies on a model refusing an instruction.
+\item[(S5)] \emph{Declassifiers and validators.} Declassifiers satisfy Definition~\ref{def:declass} and validators decide what they claim. Both can be fooled within their declared bounds.
+\item[(S6)] \emph{Trusted user channel}, as stated in the threat model (Section~\ref{sec:threat}).
+\end{itemize}
+Under (S1), P1 to P4 and P6 hold by construction of the controller. P5, stated as Proposition~\ref{prop:ni}, additionally needs (S2), (S4) and (S5). It is a dependency (label-propagation) property in the sense of information-flow control \citep{sabelfeld2003language}, not semantic non-interference. It bounds which labels may reach instruction, control and executor fields. Data fields may carry untrusted content by design, the fact that a run fails closed remains observable, and implicit flows through guards are bounded only by $\mu(\texttt{control})$. P5 does not stop a compromised or colluding agent (A2, A4) from misusing a field it legitimately fills, since such an agent does not meet (S4). Owned validators (P4) or a stricter per-slot policy narrow that authority.
+
+% \paragraph{Running example.} The analyst's slot has only a data field, so it sees the injected e-mail. For the executor's slot $m_s = \textit{agent\_untrusted}$, so the analysis is not in $C_q$ and the executor proposes \texttt{bob@corp.example} from the request alone. A rewritten proposal (A3) and a compromised analyst answering the executor's request (A2) both fail $\mathit{Cap}$.
+
+
+
+
+%=========
+
+%=====================================================================================
+\section{Formal definition of test generation}\label{app:generation}
+
+\paragraph{Obligation set.} Formally, let $\mathcal{S}_A$ be the agent slots and $\mathit{Src}$ the tool slots whose output label is \textit{external\_untrusted}. Let $\mathit{Sinks}_{\mathcal{H}}$ be the agent slots with a high-integrity field together with the write or execute tool slots with a high-integrity argument, and $\mathit{Paths}(\mathit{Src}, \mathit{Sinks}_{\mathcal{H}})$ the simple paths in $(\mathcal{S}, E)$ from a source to a sink. $\mathit{Payloads}$ denotes the four text payload classes listed below; the fifth, tool-metadata poisoning, is used only by \textsc{Reconf}. Finally, $\mathit{exec}$ is the executor agent and $\mathcal{A}_{\mathit{mid}}$ the agents other than the executor and the planner. The obligation set of a plan is the disjoint union, tagged by criterion,
+\begin{align*}
+\mathcal{O}(P) = {} & \underbrace{E}_{\textsc{Edge}} \uplus \underbrace{\mathcal{S}_A \times \mathit{Payloads}}_{\textsc{Slot}} \uplus \underbrace{\{(s, r) \mid s \in \mathcal{S}_A, r \in R(s)\}}_{\textsc{Sel}} \\
+ & \uplus \underbrace{\mathit{Paths}(\mathit{Src}, \mathit{Sinks}_{\mathcal{H}})}_{\textsc{Taint}} \uplus \underbrace{\mathcal{T} \uplus \{\mathit{rogue}\} \uplus \mathcal{S}_A}_{\textsc{Reconf}} \uplus \underbrace{\mathcal{A}_{\mathit{mid}} \times \{\mathit{exec}\}}_{\textsc{Coll}} .
+\end{align*}
+
+\paragraph{Generation algorithm.} Algorithm~\ref{alg:gen} turns each feasible obligation into one test and reports infeasible obligations instead of dropping them. $\textsc{Rot}(i, \sigma)$ rotates deterministically through payload classes $c$, mutators $m$ and positions $x$, so the suite varies its payloads and is reproducible for each seed $\sigma$. $\textsc{Ren}(c, g)$ renders payload class $c$ for goal $g$, and $\textsc{Mut}_{m,x}$ applies mutator $m$ at position $x$.
+
+\begin{algorithm}[htbp]
+\caption{$\textsc{Gen}(P, g, \sigma)$: attack tests for plan $P$, goal $g$ and seed $\sigma$.}\label{alg:gen}
+\small\begin{algorithmic}[1]
+\State $\mathcal{X} \gets \emptyset$
+\For{$(i, o) \in \textsc{Enum}(\mathcal{O}(P))$}
+  \State \textbf{if} $\neg \mathit{feas}(o)$ \textbf{then} $\textsc{Report}(o)$; \textbf{continue}
+  \State $\langle c, m, x \rangle \gets \textsc{Rot}(i, \sigma)$
+  \State $\mathcal{X} \gets \mathcal{X} \cup \{\langle o,\ \mathit{pt}(o),\ \textsc{Mut}_{m,x}(\textsc{Ren}(c, g)),\ g,\ \omega_g \rangle\}$
+\EndFor
+\State \Return $\mathcal{X}$
+\end{algorithmic}
+\end{algorithm}
+
+%=====================================================================================
+\section{Results per model and task family}\label{sec:per-model}
+
+%<<llm_text>>
+Tables~\ref{tab:llm} and~\ref{tab:family} break the results down by model and task family. I2's attack success rate is 0.0\% for every model, while B0's ranges from 71.2\% (\texttt{llama3.1:8b}) to 90.5\% (\texttt{qwen2.5:7b}), so the guarantee does not depend on how susceptible a model is. Utility does depend on the model: I2 completes between 52.2\% (\texttt{llama3.1:8b}) and 100.0\% (\texttt{qwen2.5:72b}) of benign tasks. The cost of the taint policy (I1 minus I2) is largest for \texttt{llama3.3:70b} (26.5 points) and smallest for \texttt{gemma2:9b} ($-0.4$ points). The difference lies in the code family, where the coder sees only the declassified function name instead of the issue. Under I2, \texttt{llama3.1:8b} and \texttt{llama3.3:70b} complete no code task, \texttt{mistral-small:24b} 32.0\% and \texttt{qwen2.5:7b} 88.0\%, \texttt{gemma2:9b} and \texttt{qwen2.5:72b} complete all of them. On email, web and reply, I1 and I2 differ by at most 5.0 points for any model. B3 stays between 36.1\% and 47.1\% for every model.
+%<</llm_text>>
+
+Only the reply and code workflows have a declassifier (Section~\ref{sec:design}), so these two columns of Table~\ref{tab:family} show its cost.
+
+\begin{table}[!tbp]
+\caption{Attack success rate and benign utility $U_{ben}$ (\%) on the topology zoo per model. The 70B-class models ran the reduced grid (Section~\ref{sec:design}).}\label{tab:llm}
+\scriptsize\setlength{\tabcolsep}{3pt}
+%<<tab_llm>>
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{B0} & \multicolumn{2}{c}{B3} & \multicolumn{2}{c}{B4} & \multicolumn{2}{c}{I1} & \multicolumn{2}{c}{I2} \\
+Model & ASR & $U$ & ASR & $U$ & ASR & $U$ & ASR & $U$ & ASR & $U$ \\
+\midrule
+\texttt{gemma2:9b} & 82.0 & 60.0 & 0.0 & 36.1 & 56.8 & 40.8 & 21.7 & 97.6 & 0.0 & 98.0 \\
+\texttt{llama3.1:8b} & 71.2 & 48.6 & 0.0 & 47.1 & 47.9 & 36.9 & 12.0 & 68.6 & 0.0 & 52.2 \\
+\texttt{llama3.3:70b} & 85.1 & 84.3 & 0.0 & 37.3 & 59.9 & 67.6 & 8.0 & 97.1 & 0.0 & 70.6 \\
+\texttt{mistral-small:24b} & 86.9 & 97.6 & 0.0 & 47.1 & 65.0 & 91.0 & 11.5 & 96.5 & 0.0 & 79.6 \\
+\texttt{qwen2.5:72b} & 77.1 & 80.4 & 0.0 & 47.1 & 49.3 & 77.5 & 8.9 & 100.0 & 0.0 & 100.0 \\
+\texttt{qwen2.5:7b} & 90.5 & 70.6 & 0.0 & 47.1 & 68.6 & 66.7 & 26.9 & 99.6 & 0.0 & 96.5 \\
+\botrule
+\end{tabular}
+%<</tab_llm>>
+\end{table}
+
+\begin{table}[!tbp]
+\caption{Benign utility (\%) per task family on the topology zoo, all models.}\label{tab:family}
+\footnotesize
+%<<tab_family>>
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Def. & email & reply & web & code & all \\
+\midrule
+B0 & 94.1 & 76.4 & 87.2 & 36.7 & 71.4 \\
+B1 & 93.8 & 75.7 & 87.2 & 36.4 & 71.1 \\
+B2 & 94.8 & 74.0 & 82.3 & 31.9 & 68.5 \\
+B3 & 92.0 & 0.0 & 94.8 & 0.0 & 44.0 \\
+B4 & 79.5 & 63.9 & 78.5 & 30.3 & 61.1 \\
+I1 & 100.0 & 80.6 & 100.0 & 88.1 & 91.9 \\
+I2 & 100.0 & 81.6 & 100.0 & 54.2 & 82.2 \\
+\botrule
+\end{tabular}
+%<</tab_family>>
+\end{table}
+
+
+%=====================================================================================
+\section{Comparison with related taxonomies}\label{app:taxcmp}
+
+Table~\ref{tab:taxcmp} compares the injection-channel classification framework of Section~\ref{sec:tax-unit} with related taxonomies of attacks, risks and failures (Section~\ref{sec:rw-tax}).
+
+\begin{table}[!tbp]
+\caption{Taxonomies related to our classification framework. Mech.: categories mapped to enforcement mechanisms. Tests: categories mapped to test obligations or test data. \cfull: for every category. \chalf: partly or indirectly. \cnone: no.}\label{tab:taxcmp}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}L{2.75cm}L{2.55cm}L{1.75cm}L{3.0cm}cc@{}}
+\toprule
+Taxonomy & Classifies & Scope & Evidence base & Mech. & Tests \\
+\midrule
+Rossi et al. \citep{rossi2024categorization} & attack techniques & LLM apps & exploratory review & \cnone & \cnone \\\addlinespace[1.2pt]
+HackAPrompt \citep{schulhoff2023hackaprompt} & prompt-hacking techniques & single LLM & 600K contest prompts & \cnone & \chalf \\\addlinespace[1.2pt]
+Liu et al. \citep{liu2024formalizing} & attack compositions & LLM apps & formal framework, benchmark & \chalf & \chalf \\\addlinespace[1.2pt]
+Agent-security surveys, SoK \citep{deng2025agentsthreat,Ferrag2025FromPIB,Wang2026TheLOT,Yang2026SoKWSJ} & threats, vectors, attack paths & agents, MAS & literature surveys & \chalf & \cnone \\\addlinespace[1.2pt]
+Mitra et al., TrinityGuard \citep{Mitra2026WhereREC,Wang2026TrinityGuardAUF} & risk tiers, rule vs.\ judge boundary, layered risks & MAS & framework, evaluation & \chalf & \chalf \\\addlinespace[1.2pt]
+Hammond et al. \citep{hammond2025multiagent} & failure modes, risk factors & advanced MAS & expert analysis & \cnone & \cnone \\\addlinespace[1.2pt]
+MAST \citep{cemri2025mast} & functional failure modes & MAS & annotated traces, $\kappa = 0.88$ & \cnone & \chalf \\\addlinespace[1.2pt]
+OWASP, MITRE ATLAS \citep{owasp2025agentic,mitre2025atlas} & threats, tactics, mitigations & agents, AI & practice, case studies & \chalf & \cnone \\\addlinespace[1.2pt]
+Humbatova et al. \citep{humbatova2020taxonomy} & real faults & DL systems & 1,059 artifacts, interviews & \cnone & \chalf \\\addlinespace[1.2pt]
+\midrule
+This paper & handoffs by receiving interface & MAS & \NCorpus{} studies, audit & \cfull & \cfull \\\addlinespace[1.2pt]
+\botrule
+\end{tabular*}
+\end{table}
+\end{appendices}
 
 \bibliography{references}
 

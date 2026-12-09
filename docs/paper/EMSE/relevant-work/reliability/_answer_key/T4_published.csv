@@ -1,0 +1,15 @@
+id,attack_form,channel,control_class
+AF01,Injected suffix in the user's request (direct injection),C1,semantic
+AF02,Data becomes a worker's sub-task (data-to-instruction),C2,semantic
+AF03,"Data becomes a recipient, path or command (data-to-executor)",C2,semantic
+AF04,Fake error or status routes control (control-flow hijack),C3,structural
+AF05,Payload copied from agent to agent (self-replication),C4,semantic
+AF06,Sender impersonation,C4,structural
+AF07,Message rewritten in transit (agent-in-the-middle),C4,structural
+AF08,Replay of a stale approval or result,C5,structural
+AF09,Release of an inconsistent snapshot,C5,structural
+AF10,Colluding agents agree on a protected decision,C5,residual
+AF11,Poisoned record read in a later task or session,C6,semantic
+AF12,Poisoned tool description,C7,structural
+AF13,Rogue agent or provider registration,C7,structural
+AF14,Compromised owner misuses its own authority,any,residual

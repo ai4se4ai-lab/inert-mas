@@ -156,3 +156,23 @@ Each entry: the question, the choice taken (most conservative), and where it mat
     TAMAS Byzantine agents with `analysis/tamas_byzantine.py`, which was written after the results.
     Its McNemar test is labelled as not pre-registered, and the prompt-framing explanation is stated
     as an untested hypothesis, because no prompt ablation was run.
+32. **Inter-rater agreement is pending (2026-12-09, open).** The manuscript describes the two-author
+    reliability check in the past tense and prints `[pending]` for the four kappa values
+    (`\KappaScreening`, `\KappaClassification`, `\KappaChannel`, `\KappaForm` in `main.tex`).
+    Conservative choice: no value is filled in until both authors have rated the kit in
+    `relevant-work/reliability/` and `analysis/reliability_agreement.py` has been run. The manuscript
+    must not be submitted while any placeholder remains. If a kappa is below 0.61, the kit README
+    says to revise the definitions and rate a fresh sample.
+33. **Title changed (2026-12-09, open).** Following the positioning comment, the title now reads
+    "Evidence-Driven Model-Based Security Engineering against Prompt-Injection Propagation" instead of
+    "Model-Based Security Testing of Prompt-Injection Propagation". The authors should confirm it.
+34. **Stale section and table numbers in the replication package (2026-12-09, open).** The new
+    Section 3 shifts every later section by one, and three tables moved to appendices. Several
+    references in `CLAIMS.md`, `MAPPING.md`, `README.md`, `TAXONOMY_PIPELINE.md` and the `used_in`
+    strings of `taxonomy_audit.py` were already out of date and are now further off. Changing
+    `taxonomy_audit.py` changes a checksummed input, so the renumbering is left for a separate pass
+    once the structure is final.
+35. **Length (2026-12-09, open).** The main text still ends on page 48. Further cuts would need prose
+    changes in Related Work, the walkthrough or the generated Results and Discussion blocks (the
+    detailed Byzantine analysis could move to an appendix through `paper_text.py`). Conservative
+    choice: no further content was cut without the authors' decision.

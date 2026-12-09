@@ -181,10 +181,18 @@ links each channel, attack form, requirement, gap and corpus leaf to the code an
 Manual decisions for routes 2 to 5 were made by the author with the assistance of an LLM and
 reviewed by the author; the manuscript reports this in Section 3.1 and in the threats to validity.
 They are recorded as data, so a reviewer can replace any decision in `manual_screening.csv`, rerun
-`bash analysis/taxonomy_pipeline.sh` and see the effect on every count and on the trees. An independent
-rater can check a stratified sample with the blind kit in
-[relevant-work/validation/](../relevant-work/validation/README.md) (`analysis/rater_kit.py`,
-`analysis/rater_agreement.py`); no second rating exists yet.
+`bash analysis/taxonomy_pipeline.sh` and see the effect on every count and on the trees. Both authors check
+samples of these decisions independently with the two-author reliability kit in
+[relevant-work/reliability/](../relevant-work/reliability/README.md): 100 screening decisions, 122
+classified studies, 60 studies coded by channel and attack form, and the 14 attack forms
+(`analysis/reliability_kit.py` draws the samples, `analysis/reliability_agreement.py` computes
+Cohen's kappa and lists the disagreements to reconcile). The older one-rater kit in
+`relevant-work/validation/` is superseded. No rating exists yet, so the manuscript prints
+`[pending]` where the kappa values go.
+
+The studies that directly support the channels, requirements and gaps (the *evidence studies*,
+95 of them, 83 matched to the corpus) are listed in `audit/17_requirement_evidence.csv`, written by
+`analysis/requirement_evidence.py`.
 
 ## 6. Re-running against the live APIs
 

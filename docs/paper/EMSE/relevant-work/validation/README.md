@@ -1,5 +1,9 @@
 # Independent validation of the taxonomy corpus
 
+> **Superseded.** This one-rater kit was drawn before the library searches enlarged the corpus.
+> Use the two-author kit in [`../reliability/`](../reliability/README.md) instead. This folder is
+> kept only so that earlier versions of the replication package remain reproducible.
+
 This kit lets a second rater check the corpus screening and classification independently. It
 answers the review comment on independent validation. Until a second rater has filled it in, the
 manuscript reports no inter-rater agreement (Threats to Validity).

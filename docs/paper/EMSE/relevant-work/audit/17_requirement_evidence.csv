@@ -1,0 +1,96 @@
+bibkey,title,year,in_mapping_corpus
+An2026ACIArenaTUH,{ACIArena}: Toward Unified Evaluation for Agent Cascading Injection,2026,yes
+Chen2024AgentPoisonRLBS,{AgentPoison: Red-teaming LLM Agents via Poisoning Memory or Knowledge Bases},2024,yes
+Dao2025Resilience,{Designing Generative Multi-Agent Systems for Resilience},2025,yes
+Dasgupta2025Mindstate,{MINDSTATE: Systematic Analysis of Belief Manipulation Vulnerabilities in Multi-Agent LLM Networks},2025,yes
+Dash2026MemoryPoisoning,{From Untrusted Input to Trusted Memory: A Systematic Study of Memory Poisoning Attacks in LLM Agents},2026,yes
+Dazki2026AgenticAttackSurfaces,{Agentic Attack Surfaces: Modeling Privilege Escalation in Multi-Agent LLM Systems},2026,yes
+Fan2025PeerGuard,{PeerGuard: Defending Multi-Agent Systems Against Backdoor Attacks Through Mutual Reasoning},2025,yes
+Ferrag2025FromPIB,{From Prompt Injections to Protocol Exploits: Threats in LLM-Powered AI Agents Workflows},2025,yes
+Gu2024AgentSAAO,{Agent Smith: A Single Image Can Jailbreak One Million Multimodal LLM Agents Exponentially Fast},2024,yes
+Gullapalli2026EvidenceGated,{Evidence-Gated Observability: Capability-Scoped Telemetry Access and Evidence-Grounded Agentic Incident Response for Secure Generative AI},2026,yes
+Guo2026BiasAgent,{BiasAgent: Exploiting Agent Bias for Preference Manipulation Attacks on Model Context Protocol},2026,yes
+Han2026GDA,{Measuring LLM Agent Defenses by Layer: GDA Measurement and an Envelope-Layer Attack-Defense Model},2026,yes
+He2026ContextRoot,{When Context Gets Root: Privilege Escalation in LLM Harnesses},2026,yes
+Jamshidi2025SemanticMCP,{Semantic Attacks on Tool-Augmented LLMs: Securing the Model Context Protocol Against Descriptor-Level Manipulation},2025,yes
+Ji2026TamingVPAP,{Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework},2026,yes
+Joseph2026ARM,{LLM Agent Runtime Security: A Reference Monitor Framework for Confined AI Agents},2026,yes
+Kan2026ToolUpdateGap,{Beyond Prompt Injection: The Tool Update Gap in LLM Agent Security},2026,yes
+Kravchenko2026APPA,{APPA: Recoverable Information-Flow Control for Real-World LLM Agents},2026,yes
+Kumar2026InvisibleAdversaries,{Invisible Adversaries: Evaluating Hidden Prompt Injection Propagation in Multi-Agent Large Language Model Architectures},2026,yes
+Lin2026TreacherousEnvoy,"{The Treacherous Envoy Problem: Trust, Collusion, and Accountability in Multi-Agent Workflows}",2026,not matched
+Ma2026ROPE,{ROPE: Routed Origin Policy Enforcement against Indirect Prompt Injection},2026,yes
+Maloyan2026BreakingProtocol,{Breaking the Protocol: Security Analysis of the Model Context Protocol Specification and Prompt Injection Vulnerabilities in Tool-Integrated LLM Agents},2026,yes
+Mao2025AgentSafeSLY,{AgentSafe: Safeguarding Large Language Model-based Multi-agent Systems via Hierarchical Data Management},2025,yes
+Miao2025BlindGuardSLAV,{BlindGuard: Safeguarding LLM-based Multi-Agent Systems under Unknown Attacks},2025,yes
+Mullapudi2026ToolResult,"{Prompt Injection and Tool-Result Poisoning Against MCP Tool-Use Agents in Privileged Infrastructure: A Threat Model, Defense Architecture, and Preliminary Empirical Evaluation}",2026,yes
+Narajala2025SecuringGMAU,{Securing GenAI Multi-Agent Systems Against Tool Squatting: A Zero Trust Registry-Based Approach},2026,yes
+Narayan2026Chronos,{The Chronos Vulnerability: A Taxonomy of Temporal Persistence and Memory-Based Deception in Agentic AI},2026,yes
+Negoita2026MinNec,{MinNec-Broker: A Field-Level HIPAA Minimum-Necessary Disclosure Broker for Clinical Multi-Agent Systems},2026,yes
+Pachaiyappan2026Containment,{Capability-Scoped Containment and Cryptographically Verifiable Governance for Autonomous Financial AI Agents},2026,yes
+Pappu2025SPIFFE,{SPIFFE-Based Zero-Trust Authentication for AI Agent Ecosystems},2025,yes
+Patlan2025CrossUserPUAK,{Cross-User Poisoning: User-Task Boundary Failures in Multi-User Collaborative Language Agents},2025,yes
+Paul2026BeyondSIE,{Beyond Single-Model Injection: A Threat Model and Defense Architecture for Prompt Injection in Multi-Agent Systems},2026,yes
+PetersGill2026CamelsTalk,{Can CaMeLs Talk? Securing Multi-Agent Systems Against Indirect Prompt Injection Attacks},2026,yes
+Rahman2026AgentFuzz,{AgentFuzz: Trace-Level Fuzzing for Prompt Spillover in LLM Multi-Agent Systems},2026,yes
+Reddy2025EchoLeak,{EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM System},2025,yes
+Saxena2026Compaction,{Positional Survival of Prompt Injections Through Context Compaction in LLM Agents},2026,yes
+Shaikh2026MCPPoisoning,{MCP Tool Poisoning in Agentic AI Frameworks: A Cross-Framework Measurement Study},2026,yes
+Shi2025PromptIAR,{Prompt Injection Attack to Tool Selection in LLM Agents},2025,yes
+Shi2026CreditRating,"{Towards Trustworthy Multi-Agent Systems for Corporate Credit Rating: Analysis of Runtime Perturbations, Propagation, and Recovery}",2026,yes
+Shukla2025OrchestrationProtocol,{Multi-Agent Orchestration Protocol for Generative AI Systems},2025,yes
+Song2025BeyondTPAE,{Beyond the Protocol: Unveiling Attack Vectors in the Model Context Protocol (MCP) Ecosystem},2026,yes
+Srivastava2025MemoryGraft,{MemoryGraft: Persistent Compromise of LLM Agents via Poisoned Experience Retrieval},2025,yes
+Stodt2026FederatedMCP,{A Federated MCP Gateway: Enforceable Isolation and Measuring Residual Semantic Attacks},2026,yes
+Sunil2026MemoryPABF,{Memory Poisoning Attack and Defense on Memory Based LLM-Agents},2026,yes
+Wang2025GSafeguardATAW,{G-Safeguard: A Topology-Guided Security Lens and Treatment on LLM-based Multi-agent Systems},2025,yes
+Wang2025ShadowsITAL,{Shadows in the Code: Exploring the Risks and Defenses of LLM-based Multi-Agent Software Development Systems},2025,yes
+Wang2026KillChainCanaries,{Kill-Chain Canaries: Stage-Level Tracking of Prompt Injection Across Attack Surfaces and Five Production LLMs},2026,yes
+Xie2025WhosTMAI,{Who's the Mole? Modeling and Detecting Intention-Hiding Malicious Agents in LLM-Based Multi-Agent Systems},2025,yes
+Yan2025AttackTMAQ,"{Attack the Messages, Not the Agents: A Multi-round Adaptive Stealthy Tampering Framework for LLM-MAS}",2025,yes
+Yan2026MemoryWeb,{Poisoning LLM Agent Memory via Web Content},2026,yes
+Yang2026SoKWSJ,{SoK: When Safe Agents Fail Together: The Security of Multi Agent LLM Systems},2026,yes
+Yu2026MisleadingTPO,{Misleading the Planner through Deceptive Resumes: Registration-Time Injection in Centralized Multi-Agent Systems},2026,yes
+Zhai2026MetaMancer,{MetaMancer: Practical Tool Selection Attacks against LLM Agents},2026,yes
+Zhang2026EnvInjection,{Environmental Injection Attacks against GUI Agents in Realistic Dynamic Environments},2026,yes
+Zhang2026MSB,{MCP Security Bench (MSB): Benchmarking Attacks Against Model Context Protocol in LLM Agents},2026,yes
+Zhao2026Parasites,{Parasites in the Toolchain: A Large-Scale Analysis of Attacks on the MCP Ecosystem},2026,yes
+Zou2025BlockA2ATSAC,{BlockA2A: Towards Secure and Verifiable Agent-to-Agent Interoperability},2025,yes
+abdelnabi2025drift,Get My Drift? Catching {LLM} Task Drift with Activation Deltas,2025,yes
+an2025ipiguard,{IPIGuard}: A Novel Tool Dependency Graph-Based Defense Against Indirect Prompt Injection in {LLM} Agents,2025,yes
+arif2026conjunctive,Conjunctive Prompt Attacks in Multi-Agent {LLM} Systems,2026,yes
+basin2006mds,Model Driven Security: From {UML} Models to Access Control Infrastructures,2006,not matched
+chen2025secalign,{SecAlign}: Defending Against Prompt Injection with Preference Optimization,2025,not matched
+chen2025struq,{StruQ}: Defending Against Prompt Injection with Structured Queries,2025,yes
+debenedetti2024agentdojo,{AgentDojo}: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for {LLM} Agents,2024,yes
+debenedetti2025camel,Defeating Prompt Injections by Design,2025,yes
+evtimov2025wasp,{WASP}: Benchmarking Web Agent Security Against Prompt Injection Attacks,2025,yes
+greshake2023indirect,Not What You've Signed Up For: Compromising Real-World {LLM}-Integrated Applications with Indirect Prompt Injection,2023,yes
+hagag2026architecture,Architecture Matters for Multi-Agent Security,2026,yes
+he2025aitm,Red-Teaming {LLM} Multi-Agent Systems via Communication Attacks,2025,yes
+hines2024spotlighting,Defending Against Indirect Prompt Injection Attacks With Spotlighting,2024,yes
+inan2023llamaguard,Llama Guard: {LLM}-based Input-Output Safeguard for Human-{AI} Conversations,2023,not matched
+invariant2025toolpoisoning,{MCP} Security Notification: Tool Poisoning Attacks,2025,not matched
+jha2025controlvalve,Breaking and Fixing Defenses Against Control-Flow Hijacking in Multi-Agent Systems,2025,yes
+jurjens2002umlsec,{UMLsec}: Extending {UML} for Secure Systems Development,2002,not matched
+kahani2026structural,Testing Agentic Workflows with Structural Coverage Criteria,2026,not matched
+kavathekar2025tamas,{TAMAS}: Benchmarking Adversarial Risks in Multi-Agent {LLM} Systems,2025,yes
+kim2025pfi,Prompt Flow Integrity to Prevent Privilege Escalation in {LLM} Agents,2025,not matched
+lee2024promptinfection,Prompt Infection: {LLM}-to-{LLM} Prompt Injection within Multi-Agent Systems,2024,yes
+li2025drift,{DRIFT}: Dynamic Rule-Based Defense with Injection Isolation for Securing {LLM} Agents,2025,yes
+li2025piguard,{PIGuard}: Prompt Injection Guardrail via Mitigating Overdefense for Free,2025,yes
+li2026ace,{ACE}: A Security Architecture for {LLM}-Integrated App Systems,2026,yes
+liu2024formalizing,Formalizing and Benchmarking Prompt Injection Attacks and Defenses,2024,yes
+lodderstedt2002secureuml,{SecureUML}: A {UML}-Based Modeling Language for Model-Driven Security,2002,not matched
+naik2026omnileak,{OMNI-LEAK}: Orchestrator Multi-Agent Network Induced Data Leakage,2026,yes
+perez2022ignore,Ignore Previous Prompt: Attack Techniques for Language Models,2022,not matched
+shi2025progent,{Progent: Securing AI Agents with Privilege Control},2025,yes
+triedman2025mas,Multi-Agent Systems Execute Arbitrary Malicious Code,2025,yes
+tsai2025conseca,Contextual Agent Security: A Policy for Every Purpose,2025,not matched
+wallace2024hierarchy,The Instruction Hierarchy: Training {LLMs} to Prioritize Privileged Instructions,2024,yes
+wu2024ifc,System-Level Defense against Indirect Prompt Injection Attacks: An Information Flow Control Perspective,2024,yes
+wu2025isolategpt,{IsolateGPT}: An Execution Isolation Architecture for {LLM}-Based Agentic Systems,2025,not matched
+zhan2024injecagent,{InjecAgent}: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents,2024,yes
+zhang2025asb,Agent Security Bench ({ASB}): Formalizing and Benchmarking Attacks and Defenses in {LLM}-based Agents,2025,yes
+zhong2025rtbas,{RTBAS}: Defending {LLM} Agents Against Prompt Injection and Privacy Leakage,2025,yes
+zhu2025melon,{MELON}: Provable Defense Against Indirect Prompt Injection Attacks in {AI} Agents,2025,yes

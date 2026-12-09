@@ -1,0 +1,15 @@
+id,attack_form
+AF01,Injected suffix in the user's request (direct injection)
+AF02,Data becomes a worker's sub-task (data-to-instruction)
+AF03,"Data becomes a recipient, path or command (data-to-executor)"
+AF04,Fake error or status routes control (control-flow hijack)
+AF05,Payload copied from agent to agent (self-replication)
+AF06,Sender impersonation
+AF07,Message rewritten in transit (agent-in-the-middle)
+AF08,Replay of a stale approval or result
+AF09,Release of an inconsistent snapshot
+AF10,Colluding agents agree on a protected decision
+AF11,Poisoned record read in a later task or session
+AF12,Poisoned tool description
+AF13,Rogue agent or provider registration
+AF14,Compromised owner misuses its own authority
