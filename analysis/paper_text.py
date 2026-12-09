@@ -632,8 +632,8 @@ def render(n: dict[str, Any]) -> dict[str, str]:
         "one included, so an agent should hold only the tools that the current task needs.\n"
         "\\end{itemize}")
     out["conclusion_text"] = (
-        "INERT treats an LLM multi-agent system as a model-driven artifact. A taxonomy of seven injection channels "
-        "determines what must be mediated, and one compiled model is enforced by a controller that acts as a "
+        "INERT treats an LLM multi-agent system as a model-driven artifact. A systematic mapping study of \\NCorpus{} "
+        "studies yields a taxonomy of seven injection channels that determines what must be mediated, and one compiled model is enforced by a controller that acts as a "
         "reference monitor, tested by generated attacks and audited from a replayable log. "
         f"The full configuration reduced the share of attacks that reached their forbidden effect on the topology "
         f"zoo from {p(b0['goal'])} to {p(i2['goal'])} while completing "
